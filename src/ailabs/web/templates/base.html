@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>{% block title %}AI Labs{% endblock %}</title>
   <link rel="icon" href="data:,">
   <script src="/static/theme.js"></script>
@@ -16,11 +16,25 @@
 <body{% block body %}{% endblock %}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <a class="brand" href="/">AI Labs</a>
-    <nav aria-label="Main"><a href="/">Map</a> {% if static %}<a href="/#run">Run it locally</a> <a href="https://github.com/moneytosms/ai-labs">GitHub</a>{% else %}<a href="/review">Review</a> <a href="/setup">Setup</a>{% endif %} <button type="button" data-theme-toggle>Theme</button></nav>
+    <div class="top-left">{% block top_left %}<a class="brand" href="/">AI Labs</a>{% endblock %}</div>
+    <nav class="top-nav" aria-label="Main">
+      <a href="/">Map</a>
+      {% if static %}
+      <a href="/#run">Run it locally</a>
+      <a href="https://github.com/moneytosms/ai-labs">GitHub</a>
+      {% else %}
+      <a href="/review">Review</a>
+      <a href="/setup">Setup</a>
+      {% endif %}
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41 1.41M19.07 4.93l1.41-1.41"/></svg>
+      </button>
+    </nav>
   </header>
   <p class="notice" id="sync" role="status" {% if not sync_problem %}hidden{% endif %}><strong>Sync problem:</strong> <span>{{ sync_problem }}</span> Your work is saved on this machine; you can keep going.</p>
   <main id="main">{% block main %}{% endblock %}</main>
   {% if static %}<footer class="site-footer">AI Labs. Free and open source, MIT licensed. <a href="https://github.com/moneytosms/ai-labs">Source on GitHub</a></footer>{% endif %}
+  {% block drawer %}{% endblock %}
 </body>
 </html>

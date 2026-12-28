@@ -1,3 +1,11 @@
+{% macro art(paths, size="md") -%}
+<span class="icon-tile tile-{{ size }}" aria-hidden="true">
+  <svg class="art" viewBox="-4 -4 108 108">
+    {% for p in paths %}<path class="art-path{% if p.fill %} fill{% endif %}" d="{{ p.d }}"/>{% endfor %}
+  </svg>
+</span>
+{%- endmacro %}
+
 {% macro card(stop, color) -%}
 <section class="card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}">
 <p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}" {% if static %}hidden{% endif %}>{{ stop.state }}</span></p>
@@ -7,21 +15,57 @@
 </section>
 {%- endmacro %}
 
-{% macro side(line, lesson, here) %}
-<nav class="side flow-{{ line.color }}" aria-label="This lesson">
-  <p class="side-track">{{ line.stage }} <span class="track-label">{{ line.track }}</span></p>
-  <p class="side-lesson"><a href="/lesson/{{ lesson.id }}">{{ lesson.title }}</a></p>
-  <ol class="stops">
-    {% for stop in line.stops %}
-    <li class="stop" data-state="{{ stop.state }}" data-stop="{{ stop.id }}">
-      <a href="{% if here == 'lesson' %}#ex-{{ stop.slug }}{% else %}/exercise/{{ stop.id }}{% endif %}" {% if stop.current %}aria-current="page"{% endif %}>{{ stop.title }}</a>
-      <span class="stop-state">{% if not static %}{{ stop.state }}{% if stop.current %}, you are here{% endif %}{% endif %}</span>
-    </li>
+{% macro drawer_button() -%}
+<button type="button" class="pill-btn drawer-trigger" data-drawer-open aria-controls="progress-drawer" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+  <span>Progress</span>
+</button>
+{%- endmacro %}
+
+{% macro drawer(nav, here) -%}
+<div class="drawer-scrim" data-drawer-close></div>
+<aside class="drawer" id="progress-drawer" role="dialog" aria-modal="true" aria-label="Course progress" aria-hidden="true" inert>
+  <div class="drawer-head">
+    <h2>Progress</h2>
+    <button type="button" class="icon-btn drawer-close" data-drawer-close aria-label="Close progress drawer">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    {% for stage in nav %}
+    <section class="nav-stage flow-{{ stage.color }}">
+      <p class="nav-stage-title">Stage {{ stage.number }} · {{ stage.title }}</p>
+      {% for item in stage.lessons %}
+      <details class="nav-lesson{% if item.done %} done{% endif %}{% if item.current %} current{% endif %}" data-nav-lesson="{{ item.id }}" data-exercises="{{ item.exercises|map(attribute='id')|join(' ') }}"{% if item.current %} open{% endif %}>
+        <summary class="nav-lesson-head">
+          {{ art(item.art, "sm") }}
+          <span class="nav-lesson-meta">
+            <span class="nav-lesson-title">{{ item.number }}. {{ item.title }}</span>
+            <span class="nav-progress">
+              <progress class="bar" value="{{ item.done_count }}" max="{{ item.total or 1 }}" aria-label="{{ item.done_count }} of {{ item.total }} exercises done"></progress>
+              <span class="nav-count">{{ item.done_count }}/{{ item.total }}</span>
+            </span>
+          </span>
+        </summary>
+        <div class="nav-lesson-body">
+          <a class="nav-overview" href="/lesson/{{ item.id }}"{% if item.current and here == 'lesson' %} aria-current="page"{% endif %}>Lesson overview</a>
+          <ol class="stops">
+            {% for ex in item.exercises %}
+            <li class="stop" data-state="{{ ex.state }}" data-stop="{{ ex.id }}">
+              <a href="{% if item.current and here == 'lesson' %}#ex-{{ ex.slug }}{% else %}/exercise/{{ ex.id }}{% endif %}"{% if ex.current %} aria-current="page"{% endif %}>{{ ex.title }}</a>
+              <span class="stop-state">{% if not static %}{{ ex.state }}{% if ex.current %}, you are here{% endif %}{% endif %}</span>
+            </li>
+            {% endfor %}
+            {% if item.has_quiz %}<li class="stop end"><a href="{% if item.current and here == 'lesson' %}#quiz{% else %}/lesson/{{ item.id }}#quiz{% endif %}">Quiz</a></li>{% endif %}
+          </ol>
+        </div>
+      </details>
+      {% endfor %}
+    </section>
     {% endfor %}
-    {% if lesson.quiz %}<li class="stop end"><a href="{% if here != 'lesson' %}/lesson/{{ lesson.id }}{% endif %}#quiz">Quiz</a></li>{% endif %}
-  </ol>
-</nav>
-{% endmacro %}
+  </div>
+</aside>
+{%- endmacro %}
 
 {% macro quiz(questions) %}
 {% for q in questions %}

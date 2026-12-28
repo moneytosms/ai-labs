@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Setup · AI Labs{% endblock %}
 {% block main %}
-<div class="prose narrow-page">
-  <h1>Your workspace</h1>
-  <p>A git repo of your own. Your work and progress live there. Everything in the repo you choose is committed automatically.</p>
-  {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% elif current %}<p>Now using <code>{{ current }}</code>.</p>{% endif %}
-  <form id="setup">
-    <fieldset>
-      <legend>Start</legend>
-      <label><input type="radio" name="mode" value="new" checked> <span>Start fresh</span></label>
-      <label><input type="radio" name="mode" value="existing"> <span>Use an existing repo</span></label>
-    </fieldset>
-    <p id="source-row" hidden><label for="source">Repo URL or path</label><input type="text" id="source" name="source" autocomplete="off" spellcheck="false"></p>
-    <p><label for="path">Workspace folder</label><input type="text" id="path" name="path" value="{{ default }}" autocomplete="off" spellcheck="false"></p>
-    <p class="hint">If the repo is already a folder on this machine, it is used where it is.</p>
-    <button class="primary">Save</button>
-    <div class="result" role="status"></div>
-  </form>
-</div>
+<article class="article-card narrow-page">
+  <div class="prose">
+    <h1>Your workspace</h1>
+    <p>A git repo of your own. Your work and progress live there. Everything in the repo you choose is committed automatically.</p>
+    {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% elif current %}<p>Now using <code>{{ current }}</code>.</p>{% endif %}
+    <form id="setup">
+      <fieldset>
+        <legend>Start</legend>
+        <label><input type="radio" name="mode" value="new" checked> <span>Start fresh</span></label>
+        <label><input type="radio" name="mode" value="existing"> <span>Use an existing repo</span></label>
+      </fieldset>
+      <p id="source-row" hidden><label for="source">Repo URL or path</label><input type="text" id="source" name="source" autocomplete="off" spellcheck="false"></p>
+      <p><label for="path">Workspace folder</label><input type="text" id="path" name="path" value="{{ default }}" autocomplete="off" spellcheck="false"></p>
+      <p class="hint">If the repo is already a folder on this machine, it is used where it is.</p>
+      <button class="primary">Save</button>
+      <div class="result" role="status"></div>
+    </form>
+  </div>
+</article>
 {% endblock %}

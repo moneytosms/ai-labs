@@ -9,12 +9,10 @@ import shutil
 import signal
 import socket
 import subprocess
-import textwrap
 import threading
 import tomllib
 import webbrowser
 from datetime import UTC, date, datetime
-from math import atan2, cos, sin
 from pathlib import Path
 
 import uvicorn
@@ -42,9 +40,8 @@ GRAPHICAL_EDITORS = {"code", "code-insiders", "codium", "cursor", "zed", "zedito
 GRAPHICAL_EDITORS |= {"subl", "mate", "gedit", "kate", "gvim", "mvim", "idea", "pycharm"}
 SCENE_FILE = re.compile(r"([a-z0-9-]+)\.scene\.json")
 ANSWER_FILES = {"answer.toml", "grades.toml"}
-# One sketch color per stage, repeating. Green and red are kept for pass and fail.
-STAGE_COLORS = ("blue", "orange", "teal", "ink")
-ROW = 4  # stops in one row of the wide map
+# One pastel stage tint per stage, repeating.
+STAGE_COLORS = ("green", "rose", "sand", "lime")
 
 
 class Setup(BaseModel):
@@ -289,23 +286,6 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
     return {"color": color, "stage": stage.title, "track": track.title, "stops": stops}
 
 
-def _arrow(x1: float, y1: float, x2: float, y2: float, bend: float) -> str:
-    """A hand-drawn arrow as SVG path data: two strokes that don't quite agree, then the head."""
-    length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5 or 1
-    cx = (x1 + x2) / 2 + bend * (y2 - y1) / length
-    cy = (y1 + y2) / 2 - bend * (x2 - x1) / length
-    angle = atan2(y2 - cy, x2 - cx)
-    left, right = (
-        f"M{x2 - 13 * cos(angle + turn):.1f} {y2 - 13 * sin(angle + turn):.1f}L{x2:.1f} {y2:.1f}"
-        for turn in (0.5, -0.45)
-    )
-    return (
-        f"M{x1:.1f} {y1:.1f}Q{cx:.1f} {cy:.1f} {x2:.1f} {y2:.1f}"
-        f"M{x1 + 1:.1f} {y1 + 2:.1f}Q{cx - 3:.1f} {cy + 3:.1f} {x2:.1f} {y2:.1f}"
-        f"{left}{right}"
-    )
-
-
 def _art(lesson: Lesson, used: set[str]) -> list[dict]:
     """The illustration for a lesson's stop: the first one from its scenes that is still unused."""
     names = []
@@ -323,30 +303,6 @@ def _art(lesson: Lesson, used: set[str]) -> list[dict]:
         used.add(name)
         return paths
     return []
-
-
-def _stop(course: Course, lesson: Lesson, number: int, events: list[dict], wrap: int) -> dict:
-    return {
-        "id": lesson.id,
-        "number": number,
-        "title": lesson.title,
-        "label": textwrap.wrap(f"{number}. {lesson.title}", wrap),
-        "track": next(t.title for t in course.tracks if lesson in t.lessons),
-        "done": progress.lesson_done(lesson, events),
-        "exercises": [ex.id for ex in lesson.exercises],
-        "seed": int(_version(lesson.id)[:6], 16) + 1,
-    }
-
-
-def _stage(index: int, stage: Stage, wrap_title: int, wrap_summary: int) -> dict:
-    return {
-        "number": index + 1,
-        "color": STAGE_COLORS[index % len(STAGE_COLORS)],
-        "title": textwrap.wrap(stage.title, wrap_title),
-        "summary": textwrap.wrap(stage.summary, wrap_summary),
-        "stops": [],
-        "arrows": [],
-    }
 
 
 def _next_step(course: Course, lesson: Lesson, exercise: Exercise) -> dict | None:
@@ -381,80 +337,101 @@ def _prev_step(lesson: Lesson, exercise: Exercise) -> dict:
     return {"url": f"/exercise/{before.id}", "title": before.title}
 
 
-def _wide_board(course: Course, events: list[dict], art: dict) -> dict:
-    """One band per stage, stops left to right, and the trail swinging back to the next band."""
-    stages, top, number, last = [], 0, 0, None
+def _nav(
+    course: Course, events: list[dict], current_lesson: str = "", current_exercise: str = ""
+) -> list[dict]:
+    """Every stage and lesson for the slide-in progress drawer."""
+    passed = progress.passed_ids(events)
+    opened = {e["id"] for e in events}
+    used: set[str] = set()
+    stages, number = [], 0
     for index, stage in enumerate(_stages(course)):
-        band = _stage(index, stage, 17, 28)
-        for n, lesson in enumerate(stage.lessons):
-            number += 1
-            stop = _stop(course, lesson, number, events, 21)
-            row, column = divmod(n, ROW)
-            stop |= {"x": 370 + column * 216, "y": top + 134 + row * 250 + (column % 2) * 22}
-            stop |= {"tx": stop["x"], "ty": stop["y"] + 72, "art": art[lesson.id]}
-            stop["row_start"] = bool(last and column == 0)
-            if last:
-                x, y, x2, y2 = last["x"], last["y"], stop["x"], stop["y"]
-                if column:
-                    trail = _arrow(x + 58, y, x2 - 60, y2, 16 if n % 2 else -16)
-                else:  # out to the right margin, back along the gap, down into the next row
-                    gap = y2 - 110
-                    trail = (
-                        f"M{x + 58} {y}C1150 {y} 1150 {gap} {x} {gap}L{x2 + 40} {gap}"
-                        f"Q{x2} {gap} {x2} {y2 - 58}m-7 -13l7 13l7 -13"
-                    )
-                band["arrows"].append(trail)
-            band["stops"].append(stop)
-            last = stop
-        band |= {"x": 0, "y": top + 112}
-        stages.append(band)
-        top += 46 + 250 * -(-len(stage.lessons) // ROW)
-    return {"width": 1120, "height": top + 20, "stages": stages}
-
-
-def _narrow_board(course: Course, events: list[dict], art: dict) -> dict:
-    """The same trail running down the left edge, with the words beside it."""
-    stages, y, number, last = [], 0, 0, None
-    for index, stage in enumerate(_stages(course)):
-        band = _stage(index, stage, 20, 30)
-        band |= {"x": 116, "y": y + 34}
-        y += 58 + 26 * len(band["title"]) + 20 * len(band["summary"])
+        items = []
         for lesson in stage.lessons:
             number += 1
-            stop = _stop(course, lesson, number, events, 24)
-            y += 62
-            stop |= {"x": 52, "y": y, "tx": 116, "art": art[lesson.id]}
-            stop["ty"] = y - 11 * len(stop["label"])
-            if last:
-                band["arrows"].append(_arrow(52, last["y"] + 52, 52, y - 54, 0))
-            band["stops"].append(stop)
-            last = stop
-            y += 62
-        stages.append(band)
-    return {"width": 360, "height": y + 20, "stages": stages}
+            exercises = [
+                {
+                    "id": ex.id,
+                    "slug": ex.id.rsplit("/", 1)[1],
+                    "title": ex.title,
+                    "kind": ex.kind,
+                    "state": "Passed"
+                    if ex.id in passed
+                    else "In progress"
+                    if ex.id in opened
+                    else "Not started",
+                    "current": ex.id == current_exercise,
+                }
+                for ex in lesson.exercises
+            ]
+            items.append(
+                {
+                    "id": lesson.id,
+                    "number": number,
+                    "title": lesson.title,
+                    "art": _art(lesson, used),
+                    "total": len(exercises),
+                    "done_count": sum(ex["state"] == "Passed" for ex in exercises),
+                    "done": progress.lesson_done(lesson, events),
+                    "current": lesson.id == current_lesson,
+                    "exercises": exercises,
+                    "has_quiz": bool(lesson.quiz),
+                }
+            )
+        stages.append(
+            {
+                "number": index + 1,
+                "color": STAGE_COLORS[index % len(STAGE_COLORS)],
+                "title": stage.title,
+                "summary": stage.summary,
+                "lessons": items,
+            }
+        )
+    return stages
 
 
 def _map(course: Course, events: list[dict]) -> dict:
-    """The home board, laid out twice from course data: wide and narrow screens."""
+    """The home page sections: one per stage, with a card per lesson."""
     lessons = course.path
     suggested = progress.next_exercise(course, events)
+    passed = progress.passed_ids(events)
     used: set[str] = set()
-    art = {lesson.id: _art(lesson, used) for lesson in lessons}
-    boards = (
-        {
-            "wide": _wide_board(course, events, art),
-            "narrow": _narrow_board(course, events, art),
-        }
-        if lessons
-        else {}
-    )
+    stages, number = [], 0
+    for index, stage in enumerate(_stages(course)):
+        cards = []
+        for lesson in stage.lessons:
+            number += 1
+            ex_ids = [ex.id for ex in lesson.exercises]
+            cards.append(
+                {
+                    "id": lesson.id,
+                    "number": number,
+                    "title": lesson.title,
+                    "summary": lesson.summary,
+                    "minutes": lesson.minutes,
+                    "track": next(t.title for t in course.tracks if lesson in t.lessons),
+                    "art": _art(lesson, used),
+                    "exercises": ex_ids,
+                    "total": len(ex_ids),
+                    "done_count": sum(ex_id in passed for ex_id in ex_ids),
+                    "done": progress.lesson_done(lesson, events),
+                }
+            )
+        stages.append(
+            {
+                "number": index + 1,
+                "color": STAGE_COLORS[index % len(STAGE_COLORS)],
+                "title": stage.title,
+                "summary": stage.summary,
+                "lessons": cards,
+            }
+        )
     return {
-        "boards": boards,
+        "stages": stages,
         "next": suggested,
         "here": suggested.id.rsplit("/", 1)[0] if suggested else "",
         "new": not events,
         "lessons": len(lessons),
-        "stages": len(_stages(course)),
         "hours": round(sum(lesson.minutes for lesson in lessons) / 60),
         "done": sum(progress.lesson_done(lesson, events) for lesson in lessons),
     }
@@ -619,7 +596,13 @@ def create_app(course: Course) -> FastAPI:
             for need in lesson.needs
             if need in known and not progress.lesson_done(known[need], events)
         ]
-        context = {"lesson": lesson, "line": line, "theory": theory, "missing": missing}
+        context = {
+            "lesson": lesson,
+            "line": line,
+            "nav": _nav(course, events, lesson.id),
+            "theory": theory,
+            "missing": missing,
+        }
         context["next_lesson"] = _next_lesson(course, lesson)
         context["prev_lesson"] = _prev_lesson(course, lesson)
         return page(request, "lesson.html", **context)
@@ -642,6 +625,7 @@ def create_app(course: Course) -> FastAPI:
     def exercise_page(request: Request, track: str, name: str, slug: str):
         exercise = find_exercise(f"{track}/{name}/{slug}")
         ws = _workspace()
+        events = ws.events()
         lesson = course.lesson(f"{track}/{name}")
         folder = ws.exercise_dir(exercise)
         context = {
@@ -649,7 +633,8 @@ def create_app(course: Course) -> FastAPI:
             # The page has its own title, so a brief's first heading would repeat it.
             "brief": _render_course_text(lesson, re.sub(r"\A\s*# .*", "", exercise.brief)),
             "lesson": lesson,
-            "line": _lesson_line(course, lesson, ws.events(), exercise.id),
+            "line": _lesson_line(course, lesson, events, exercise.id),
+            "nav": _nav(course, events, lesson.id, exercise.id),
             "folder": folder,
             "opened": folder.is_dir(),
             "has_editor": find_editor() is not None,

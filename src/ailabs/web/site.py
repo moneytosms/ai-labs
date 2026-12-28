@@ -49,6 +49,7 @@ def build(course: Course, out: Path, base: str = "") -> None:
             "lesson.html",
             lesson=lesson,
             line=line,
+            nav=server._nav(course, [], lesson.id),
             theory=server._render_course_text(
                 lesson, re.sub(r"\A\s*# .*", "", lesson.theory), cards
             ),
@@ -66,6 +67,7 @@ def build(course: Course, out: Path, base: str = "") -> None:
                 exercise=exercise,
                 lesson=lesson,
                 line=server._lesson_line(course, lesson, [], exercise.id),
+                nav=server._nav(course, [], lesson.id, exercise.id),
                 brief=server._render_course_text(lesson, brief),
                 files=server._review_files(exercise, exercise.starter),
                 prev_step=server._prev_step(lesson, exercise),

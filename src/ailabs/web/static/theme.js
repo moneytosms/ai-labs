@@ -1,32 +1,33 @@
 "use strict";
-/* Whiteboard or blackboard. Follows the system until you choose. Loaded in <head>, so the page
-   never flashes the wrong one. */
+/* Light mode is the default. Dark only after the user toggles. Loaded in <head>, so the page
+   never flashes the wrong theme. */
 (() => {
   const root = document.documentElement;
-  const dark = matchMedia("(prefers-color-scheme: dark)");
   let saved = null;
   try {
     saved = localStorage.getItem("ai-labs-theme");
   } catch {
     /* private mode */
   }
-  if (saved) root.dataset.theme = saved;
-
-  const now = () => root.dataset.theme || (dark.matches ? "dark" : "light");
+  root.dataset.theme = saved === "dark" ? "dark" : "light";
 
   addEventListener("DOMContentLoaded", () => {
     const button = document.querySelector("[data-theme-toggle]");
-    const label = () => (button.textContent = now() === "dark" ? "Whiteboard" : "Blackboard");
+    if (!button) return;
+    const sync = () => {
+      const next = root.dataset.theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      button.setAttribute("aria-label", next);
+      button.title = next;
+    };
     button.addEventListener("click", () => {
-      root.dataset.theme = now() === "dark" ? "light" : "dark";
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
       try {
         localStorage.setItem("ai-labs-theme", root.dataset.theme);
       } catch {
         /* the choice lasts until the page closes */
       }
-      label();
+      sync();
     });
-    dark.addEventListener("change", label);
-    label();
+    sync();
   });
 })();

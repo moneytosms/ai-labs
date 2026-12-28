@@ -1,91 +1,98 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% block title %}{{ exercise.title }} · AI Labs{% endblock %}
-{% block main %}
-<div class="with-side">
-  {{ parts.side(line, lesson, "exercise") }}
-  <article class="work{% if static %} static{% endif %}" data-exercise="{{ exercise.id }}" data-kind="{{ exercise.kind }}" {% if not opened %}data-needs-open{% endif %}>
-    <p class="meta"><span class="kind">{{ exercise.kind|capitalize }}</span> <span>{{ exercise.minutes }} min</span></p>
-    <h1>{{ exercise.title }}</h1>
-    <div class="prose">{{ brief }}</div>
-
-    {% if static %}
-    <h2>Do it on your machine</h2>
-    <p>This site runs no code. <a href="/#run">Install AI Labs</a>, then:</p>
-    <pre><code>lab open {{ exercise.id }}
-lab check {{ exercise.id }}</code></pre>
-    {% if files %}
-    <h2>Starter files</h2>
-    {% for file in files %}
-    <figure class="code">
-      <figcaption><code>{{ file.name }}</code></figcaption>
-      <div class="lines">
-        {% for text in file.lines %}
-        <div class="row"><span class="num">{{ loop.index }}</span><pre>{{ text }}</pre></div>
-        {% endfor %}
-      </div>
-    </figure>
-    {% endfor %}
-    {% endif %}
-    {% else %}
-    <h2>Your files</h2>
-    <p class="path"><code id="path">{{ folder }}</code> <button type="button" data-copy="path">Copy path</button></p>
-    {% if not opened %}<p><button type="button" data-open>Create the files</button></p>{% endif %}
-    <p class="actions">
-      {% if has_editor %}<button type="button" data-editor>Open in editor</button>{% endif %}
-      <button type="button" class="primary" data-check>Check</button>
-    </p>
-    <div class="result" role="status"></div>
-
-    {% endif %}
-
-    {% if opened and exercise.kind == "review" %}
-    <h2>Code</h2>
-    <p>Select a line number to add a finding. Say why it is wrong, in at least 15 characters.</p>
-    <p class="notice" id="file-error" role="alert" hidden></p>
-    {% for file in files %}
-    <figure class="code">
-      <figcaption><code>{{ file.name }}</code></figcaption>
-      <div class="lines" data-file="{{ file.name }}">
-        {% for text in file.lines %}
-        <div class="row" data-line="{{ loop.index }}"><button type="button" class="num" aria-label="Add finding on {{ file.name }} line {{ loop.index }}">{{ loop.index }}</button><pre>{{ text }}</pre></div>
-        {% endfor %}
-      </div>
-    </figure>
-    {% endfor %}
-    <h2>Findings</h2>
-    <p id="no-findings">No findings yet.</p>
-    <ul id="findings"></ul>
-    <script type="application/json" id="state">{{ state|tojson }}</script>
-    {% endif %}
-
-    {% if opened and exercise.kind == "design" %}
-    <h2><label for="design">design.md</label></h2>
-    <textarea id="design" rows="20" spellcheck="true">
-{{ state.text }}</textarea>
-    <p class="actions"><button type="button" data-save>Save</button> <span id="words"></span> <span id="saved" role="status"></span></p>
-    <p class="notice" id="file-error" role="alert" hidden></p>
-    <section id="grading" hidden>
-      <h2>Grade your design</h2>
-      <div id="criteria"></div>
-      <details class="predict"><summary>Model answer</summary><div class="prose" id="model"></div></details>
-    </section>
-    <script type="application/json" id="state">{{ state|tojson }}</script>
-    {% endif %}
-
-    {% if exercise.hints %}
-    <h2>Hints</h2>
-    <ol class="hints">{% for hint in exercise.hints %}<li hidden tabindex="-1">{{ hint }}</li>{% endfor %}</ol>
-    <button type="button" data-hint>Show a hint</button>
-    {% endif %}
-
-    {% if static %}
-    <p class="actions"><button type="button" data-done="{{ exercise.id }}" aria-pressed="false">Mark as done</button></p>
-    {% endif %}
-    <nav class="pager" aria-label="Exercises">
-      <a class="button" href="{{ prev_step.url }}">Previous: {{ prev_step.title }}</a>
-      {% if next_step %}<a class="button next" href="{{ next_step.url }}">Next: {{ next_step.title }}</a>{% endif %}
-    </nav>
-  </article>
-</div>
+{% block top_left %}
+{{ parts.drawer_button() }}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">AI Labs</a>
+  <span class="crumb-sep" aria-hidden="true">/</span>
+  <a href="/lesson/{{ lesson.id }}">{{ lesson.title }}</a>
+  <span class="crumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ exercise.title }}</span>
+</nav>
 {% endblock %}
+{% block main %}
+<article class="article-card work{% if static %} static{% endif %}" data-exercise="{{ exercise.id }}" data-kind="{{ exercise.kind }}" {% if not opened %}data-needs-open{% endif %}>
+  <p class="meta"><span class="kind">{{ exercise.kind|capitalize }}</span> <span>{{ exercise.minutes }} min</span></p>
+  <h1>{{ exercise.title }}</h1>
+  <div class="prose">{{ brief }}</div>
+
+  {% if static %}
+  <h2>Do it on your machine</h2>
+  <p>This site runs no code. <a href="/#run">Install AI Labs</a>, then:</p>
+  <pre><code>lab open {{ exercise.id }}
+lab check {{ exercise.id }}</code></pre>
+  {% if files %}
+  <h2>Starter files</h2>
+  {% for file in files %}
+  <figure class="code">
+    <figcaption><code>{{ file.name }}</code></figcaption>
+    <div class="lines">
+      {% for text in file.lines %}
+      <div class="row"><span class="num">{{ loop.index }}</span><pre>{{ text }}</pre></div>
+      {% endfor %}
+    </div>
+  </figure>
+  {% endfor %}
+  {% endif %}
+  {% else %}
+  <h2>Your files</h2>
+  <p class="path"><code id="path">{{ folder }}</code> <button type="button" data-copy="path">Copy path</button></p>
+  {% if not opened %}<p><button type="button" data-open>Create the files</button></p>{% endif %}
+  <p class="actions">
+    {% if has_editor %}<button type="button" data-editor>Open in editor</button>{% endif %}
+    <button type="button" class="primary" data-check>Check</button>
+  </p>
+  <div class="result" role="status"></div>
+  {% endif %}
+
+  {% if opened and exercise.kind == "review" %}
+  <h2>Code</h2>
+  <p>Select a line number to add a finding. Say why it is wrong, in at least 15 characters.</p>
+  <p class="notice" id="file-error" role="alert" hidden></p>
+  {% for file in files %}
+  <figure class="code">
+    <figcaption><code>{{ file.name }}</code></figcaption>
+    <div class="lines" data-file="{{ file.name }}">
+      {% for text in file.lines %}
+      <div class="row" data-line="{{ loop.index }}"><button type="button" class="num" aria-label="Add finding on {{ file.name }} line {{ loop.index }}">{{ loop.index }}</button><pre>{{ text }}</pre></div>
+      {% endfor %}
+    </div>
+  </figure>
+  {% endfor %}
+  <h2>Findings</h2>
+  <p id="no-findings">No findings yet.</p>
+  <ul id="findings"></ul>
+  <script type="application/json" id="state">{{ state|tojson }}</script>
+  {% endif %}
+
+  {% if opened and exercise.kind == "design" %}
+  <h2><label for="design">design.md</label></h2>
+  <textarea id="design" rows="20" spellcheck="true">
+{{ state.text }}</textarea>
+  <p class="actions"><button type="button" data-save>Save</button> <span id="words"></span> <span id="saved" role="status"></span></p>
+  <p class="notice" id="file-error" role="alert" hidden></p>
+  <section id="grading" hidden>
+    <h2>Grade your design</h2>
+    <div id="criteria"></div>
+    <details class="predict"><summary>Model answer</summary><div class="prose" id="model"></div></details>
+  </section>
+  <script type="application/json" id="state">{{ state|tojson }}</script>
+  {% endif %}
+
+  {% if exercise.hints %}
+  <h2>Hints</h2>
+  <ol class="hints">{% for hint in exercise.hints %}<li hidden tabindex="-1">{{ hint }}</li>{% endfor %}</ol>
+  <button type="button" data-hint>Show a hint</button>
+  {% endif %}
+
+  {% if static %}
+  <p class="actions"><button type="button" class="done-toggle" data-done="{{ exercise.id }}" aria-pressed="false">Mark as done</button></p>
+  {% endif %}
+  <nav class="pager" aria-label="Exercises">
+    <a class="button" href="{{ prev_step.url }}">Previous: {{ prev_step.title }}</a>
+    {% if next_step %}<a class="button next" href="{{ next_step.url }}">Next: {{ next_step.title }}</a>{% endif %}
+  </nav>
+</article>
+{% endblock %}
+{% block drawer %}{{ parts.drawer(nav, "exercise") }}{% endblock %}

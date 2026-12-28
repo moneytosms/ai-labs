@@ -1,10 +1,17 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% block title %}{{ lesson.title }} · AI Labs{% endblock %}
+{% block top_left %}
+{{ parts.drawer_button() }}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">AI Labs</a>
+  <span class="crumb-sep" aria-hidden="true">/</span>
+  <span aria-current="page">{{ lesson.title }}</span>
+</nav>
+{% endblock %}
 {% block main %}
-<div class="with-side">
-  {{ parts.side(line, lesson, "lesson") }}
-  <article class="prose">
+<article class="article-card">
+  <div class="prose">
     <h1>{{ lesson.title }}</h1>
     <p class="lead">{{ lesson.summary }} About {{ lesson.minutes }} minutes.</p>
     {% if missing %}
@@ -23,7 +30,7 @@
     {{ parts.quiz(lesson.quiz) }}
     {% endif %}
     {% if static %}
-    <p class="actions"><button type="button" data-done="{{ lesson.id }}" aria-pressed="false">Mark lesson as done</button></p>
+    <p class="actions"><button type="button" class="done-toggle" data-done="{{ lesson.id }}" aria-pressed="false">Mark lesson as done</button></p>
     {% endif %}
     <nav class="pager" aria-label="Lessons">
       {% if prev_lesson %}<a class="button" href="/lesson/{{ prev_lesson.id }}">Previous: {{ prev_lesson.title }}</a>{% endif %}
@@ -33,6 +40,7 @@
     <h2>Sources</h2>
     <ul class="sources">{% for url in lesson.sources %}<li><a href="{{ url }}" rel="noreferrer">{{ url }}</a></li>{% endfor %}</ul>
     {% endif %}
-  </article>
-</div>
+  </div>
+</article>
 {% endblock %}
+{% block drawer %}{{ parts.drawer(nav, "lesson") }}{% endblock %}

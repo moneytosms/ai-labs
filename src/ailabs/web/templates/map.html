@@ -1,77 +1,93 @@
 {% extends "base.html" %}
-{% block body %} class="board"{% endblock %}
+{% import "_parts.html" as parts %}
+{% block body %} class="home"{% endblock %}
 
 {% block main %}
-<script type="module" src="/static/sketched.js"></script>
-{% if static %}<div class="hero">{% endif %}
-<section class="welcome">
-  {% if not map.boards %}
-  <h1>Map</h1>
-  <p>No lessons yet.</p>
-  {% elif map.new %}
-  {% if static %}
-  <h1>Learn AI engineering by fixing real code</h1>
-  <p class="lead">A course for AI engineering, software engineering, system design and forward-deployed engineering. You predict, build, debug, review and design.</p>
-  {% else %}
-  <h1>Welcome. Start here.</h1>
-  {% endif %}
-  <p class="lead">You need basic Python. Everything else is explained as you go: {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }}, {{ map.stages }} {{ "stage" if map.stages == 1 else "stages" }}, about {{ map.hours }} {{ "hour" if map.hours == 1 else "hours" }}.</p>
-  {% if static %}
-  <p class="actions"><a class="button primary big" data-start href="/lesson/{{ map.here }}">Start reading</a> <span data-progress></span></p>
-  <p>Read the theory and take the quizzes here. To write and check code, run it on your machine:</p>
-  <pre id="run"><code>uv tool install git+https://github.com/moneytosms/ai-labs
-lab start</code></pre>
-  {% elif map.next %}
-  <p class="actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Start the first exercise</a> <a href="/lesson/{{ map.here }}">or read the lesson first</a></p>
-  <p class="hint">{{ map.next.title }}, {{ map.next.minutes }} minutes.</p>
-  {% endif %}
-  {% else %}
-  <h1>Your path</h1>
-  <p class="lead">{{ map.done }} of {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }} passed.</p>
-  {% if map.next %}
-  <p class="actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Continue</a> <span>{{ map.next.title }} ({{ map.next.minutes }} min)</span></p>
-  {% else %}
-  <p>Every exercise is passed.</p>
-  {% endif %}
-  <p class="summary">
-    <span>Streak: <strong>{{ streak }}</strong> {{ "day" if streak == 1 else "days" }}</span>
-    <span>{% if due %}<a href="/review">{{ due }} {{ "question" if due == 1 else "questions" }} due</a>{% else %}No questions due{% endif %}</span>
-  </p>
+<section class="hero">
+  <div class="hero-copy">
+    {% if not map.stages %}
+    <h1>Course <span class="hl">map</span></h1>
+    <p class="lead">No lessons yet.</p>
+    {% elif map.new %}
+      {% if static %}
+      <h1>Learn AI engineering <span class="hl">by fixing real code</span></h1>
+      <p class="lead">A course for AI engineering, software engineering, system design and forward-deployed engineering. You predict, build, debug, review and design.</p>
+      {% else %}
+      <h1>Welcome. <span class="hl">Start here.</span></h1>
+      {% endif %}
+      <p class="lead">You need basic Python. Everything else is explained as you go: {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }}, {{ map.stages|length }} {{ "stage" if map.stages|length == 1 else "stages" }}, about {{ map.hours }} {{ "hour" if map.hours == 1 else "hours" }}.</p>
+      {% if static %}
+      <p class="actions hero-actions"><a class="button primary big" data-start href="/lesson/{{ map.here }}">Start reading</a> <span class="hero-progress" data-progress></span></p>
+      {% elif map.next %}
+      <p class="actions hero-actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Start the first exercise</a> <a class="button quiet" href="/lesson/{{ map.here }}">Read the lesson first</a></p>
+      <p class="hint">{{ map.next.title }}, {{ map.next.minutes }} minutes.</p>
+      {% endif %}
+    {% else %}
+      <h1>Your <span class="hl">path</span></h1>
+      <p class="lead">{{ map.done }} of {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }} passed.</p>
+      {% if map.next %}
+      <p class="actions hero-actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Continue</a> <span class="hero-next">{{ map.next.title }} ({{ map.next.minutes }} min)</span></p>
+      {% else %}
+      <p class="lead">Every exercise is passed.</p>
+      {% endif %}
+      <p class="summary">
+        <span class="stat-pill">Streak: <strong>{{ streak }}</strong> {{ "day" if streak == 1 else "days" }}</span>
+        <span class="stat-pill">{% if due %}<a href="/review">{{ due }} {{ "question" if due == 1 else "questions" }} due</a>{% else %}No questions due{% endif %}</span>
+      </p>
+    {% endif %}
+  </div>
+  {% if static and hero %}
+  <div class="hero-visual">{{ hero }}</div>
   {% endif %}
 </section>
-{% if static %}<div>{{ hero }}</div></div>{% endif %}
 
-{% for size, board in map.boards.items() %}
-<svg class="map {{ size }}" viewBox="0 0 {{ board.width }} {{ board.height }}" role="group" aria-label="Course map">
-  {% for stage in board.stages %}
-  <g class="flow-{{ stage.color }}">
-    <text class="stage" x="{{ stage.x }}" y="{{ stage.y - 24 }}">Stage {{ stage.number }}</text>
-    <text class="stage-title" x="{{ stage.x }}" y="{{ stage.y + 4 }}">{% for part in stage.title %}<tspan x="{{ stage.x }}" {% if not loop.first %}dy="26"{% endif %}>{{ part }}</tspan>{% endfor %}</text>
-    <text class="stage-summary" x="{{ stage.x }}" y="{{ stage.y + 6 + 26 * stage.title|length }}">{% for part in stage.summary %}<tspan x="{{ stage.x }}" {% if not loop.first %}dy="20"{% endif %}>{{ part }}</tspan>{% endfor %}</text>
-    {% for d in stage.arrows %}<path class="arrow draw" pathLength="1" d="{{ d }}"/>{% endfor %}
-    {% for n in stage.stops %}
+{% for stage in map.stages %}
+<section class="stage-section flow-{{ stage.color }}">
+  <div class="stage-head">
+    <p class="stage-kicker">Stage {{ stage.number }}</p>
+    <h2>{{ stage.title }}</h2>
+    {% if stage.summary %}<p class="stage-summary">{{ stage.summary }}</p>{% endif %}
+  </div>
+  <div class="lesson-grid">
+    {% for n in stage.lessons %}
     {% set here = n.id == map.here %}
-    <a class="node{% if n.done %} done{% endif %}" data-lesson="{{ n.id }}" {% if static %}data-exercises="{{ n.exercises|join(' ') }}"{% endif %} href="/lesson/{{ n.id }}" aria-label="Lesson {{ n.number }}: {{ n.title }}{% if n.done %}, passed{% endif %}{% if here %}, {{ "start here" if map.new else "you are here" }}{% endif %}">
-      <g data-sketch="ellipse" data-x="{{ n.x - 50 }}" data-y="{{ n.y - 50 }}" data-w="100" data-h="100" data-color="{{ stage.color }}" data-seed="{{ n.seed }}" {% if n.done %}data-fill{% endif %}>
-        <ellipse class="plain" cx="{{ n.x }}" cy="{{ n.y }}" rx="50" ry="50"/>
-      </g>
-      <g class="art" aria-hidden="true" data-art="{{ n.art|tojson|forceescape }}" data-x="{{ n.x - 36 }}" data-y="{{ n.y - 36 }}" data-color="{{ stage.color }}">
-        <g transform="translate({{ n.x - 33 }} {{ n.y - 33 }}) scale(0.66)">
-          {% for p in n.art %}<path class="plain-art{% if p.fill %} fill{% endif %}" d="{{ p.d }}"/>{% endfor %}
-        </g>
-      </g>
-      <text class="label" x="{{ n.tx }}" y="{{ n.ty }}">{% for part in n.label %}<tspan x="{{ n.tx }}" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}<tspan class="track-label" x="{{ n.tx }}" dy="19">{{ n.track }}</tspan>{% if n.done %}<tspan class="passed" x="{{ n.tx }}" dy="20">✓ Passed</tspan>{% endif %}</text>
-      {% if here %}
-      {% set nx = (n.x + 18 if n.row_start else n.x - 68) if size == "wide" else n.x + 16 %}
-      <g data-sketch="note" data-x="{{ nx }}" data-y="{{ n.y - 88 }}" data-w="136" data-h="30" data-color="orange" data-seed="7">
-        <rect class="plain note" x="{{ nx }}" y="{{ n.y - 88 }}" width="136" height="30" rx="3"/>
-      </g>
-      <text class="here" x="{{ nx + 68 }}" y="{{ n.y - 67 }}">{{ "Start here" if map.new else "You are here" }}</text>
-      {% endif %}
+    <a class="lesson-card{% if n.done %} done{% endif %}{% if here %} here{% endif %}" data-lesson="{{ n.id }}"{% if static %} data-exercises="{{ n.exercises|join(' ') }}"{% endif %} href="/lesson/{{ n.id }}" aria-label="Lesson {{ n.number }}: {{ n.title }}{% if n.done %}, passed{% endif %}{% if here %}, {{ 'start here' if map.new else 'you are here' }}{% endif %}">
+      <div class="lesson-card-top">
+        {{ parts.art(n.art, "md") }}
+        <span class="lesson-badges">
+          {% if here %}<span class="badge here">{{ "Start here" if map.new else "You are here" }}</span>{% endif %}
+          {% if static or n.done %}<span class="badge done"{% if not n.done %} hidden{% endif %}>✓ Passed</span>{% endif %}
+        </span>
+      </div>
+      <p class="lesson-num">Lesson {{ n.number }} · {{ n.track }}</p>
+      <h3 class="lesson-title">{{ n.title }}</h3>
+      <p class="lesson-summary">{{ n.summary }}</p>
+      <div class="lesson-card-foot">
+        <p class="lesson-meta">
+          <span>{{ n.minutes }} min</span>
+          <span>{{ n.total }} {{ "exercise" if n.total == 1 else "exercises" }}</span>
+        </p>
+        <div class="lesson-progress">
+          <progress class="bar" value="{{ n.done_count }}" max="{{ n.total or 1 }}" aria-label="{{ n.done_count }} of {{ n.total }} exercises passed"></progress>
+          <span class="lesson-count">{{ n.done_count }}/{{ n.total }}</span>
+        </div>
+      </div>
     </a>
     {% endfor %}
-  </g>
-  {% endfor %}
-</svg>
+  </div>
+</section>
 {% endfor %}
+
+{% if static %}
+<section class="run-section" id="run">
+  <div class="stage-head">
+    <h2>Run it <span class="hl">on your machine</span></h2>
+    <p class="stage-summary">Read the theory and take the quizzes here. To write and check code, install AI Labs locally.</p>
+  </div>
+  <div class="run-card">
+    <pre><code>uv tool install git+https://github.com/moneytosms/ai-labs
+lab start</code></pre>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

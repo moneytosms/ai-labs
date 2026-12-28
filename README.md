@@ -4,7 +4,7 @@ AI Labs is a local course for learning AI engineering, software engineering, sys
 
 It is written for someone who can write basic Python (functions, lists, dictionaries). Nothing else is assumed: no HTTP, no AI, and no system design.
 
-![The course map: four stages of hand-drawn stops, one per lesson](docs/map.png)
+![The home page: your progress, then each stage of the course as lesson cards](docs/map.png)
 
 Read it online: <https://moneytosms.github.io/ai-labs/> (theory, diagrams and quizzes; code runs only on your machine).
 
