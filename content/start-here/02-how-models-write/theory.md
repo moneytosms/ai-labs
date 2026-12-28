@@ -58,7 +58,7 @@ You have now built a tiny text generator, with no AI service involved. Run `lab 
 
 The loop is the same: guess, pick, add, repeat. The guessing is far better, for two reasons.
 
-- **They learn from vast amounts of text**, not three repair notes. What they learn is stored as billions of numbers, not as a table of pairs.
+- **They learn from vast amounts of text**, not nine repair notes. What they learn is stored as billions of numbers, not as a table of pairs.
 - **They look at much more context.** Your generator sees only the last word, so after `the` it cannot know whether you meant brakes or wheels. A real model can use thousands of earlier words at once. **Context** is that visible text.
 
 ## Why it can be sure and wrong

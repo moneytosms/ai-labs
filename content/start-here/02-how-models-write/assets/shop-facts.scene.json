@@ -1,6 +1,6 @@
 {
   "title": "The same question without and with your price list",
-  "width": 900,
+  "width": 880,
   "height": 360,
   "nodes": [
     {
@@ -27,7 +27,7 @@
     {
       "id": "r1",
       "shape": "note",
-      "x": 610,
+      "x": 595,
       "y": 40,
       "w": 280,
       "h": 70,
@@ -58,7 +58,7 @@
     {
       "id": "r2",
       "shape": "note",
-      "x": 610,
+      "x": 595,
       "y": 240,
       "w": 280,
       "h": 70,

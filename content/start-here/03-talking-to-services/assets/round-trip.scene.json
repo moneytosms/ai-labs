@@ -1,6 +1,6 @@
 {
   "title": "One question to the stock service, and three ways it can end",
-  "width": 900,
+  "width": 880,
   "height": 480,
   "nodes": [
     {
@@ -18,7 +18,7 @@
       "id": "stock",
       "shape": "icon",
       "icon": "server",
-      "x": 720,
+      "x": 705,
       "y": 190,
       "w": 170,
       "h": 130,
