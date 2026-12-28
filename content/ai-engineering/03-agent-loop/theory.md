@@ -4,8 +4,6 @@ A mechanic at Spoke types: "Is there a chain for a 10-speed bike? If so, book th
 
 ## The model asks, your code acts
 
-[[scene: ask-or-act]]
-
 So you offer the model some **tools**. A tool is a Python function of yours. With your request you send its name, what it does and which arguments it takes.
 
 The model may now reply with a **tool call** instead of text. It looks like this:

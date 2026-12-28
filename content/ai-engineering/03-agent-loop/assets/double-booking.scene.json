@@ -1,25 +1,30 @@
 {
-  "title": "A retry after a timeout books the same slot twice",
-  "width": 820,
-  "height": 440,
+  "title": "The same timeout, without and with an idempotency key",
+  "width": 890,
+  "height": 540,
   "nodes": [
-    {"id": "code", "shape": "icon", "icon": "laptop", "x": 30, "y": 60, "w": 150, "h": 130, "label": "Your code", "color": "blue"},
-    {"id": "service", "shape": "icon", "icon": "server", "x": 600, "y": 60, "w": 190, "h": 130, "label": "Booking service"},
-    {"id": "wait", "shape": "icon", "icon": "hourglass", "x": 320, "y": 190, "w": 150, "h": 110, "label": "timeout", "color": "orange"},
-    {"id": "cal", "shape": "icon", "icon": "calendar", "x": 600, "y": 280, "w": 190, "h": 130, "label": "0 bookings"},
-    {"id": "twice", "shape": "icon", "icon": "double-booking", "x": 340, "y": 320, "w": 170, "h": 110, "label": "booked twice", "color": "red"},
-    {"id": "key", "shape": "icon", "icon": "key", "x": 30, "y": 280, "w": 150, "h": 130, "label": "no key"}
+    {"id": "code", "shape": "icon", "icon": "laptop", "x": 10, "y": 20, "w": 150, "h": 120, "label": "Your code", "color": "blue"},
+    {"id": "svc", "shape": "icon", "icon": "server", "x": 690, "y": 20, "w": 190, "h": 120, "label": "Booking service"},
+    {"id": "wait", "shape": "icon", "icon": "hourglass", "x": 375, "y": 115, "w": 150, "h": 100, "label": "reply lost", "color": "orange"},
+    {"id": "lane1", "shape": "frame", "x": 10, "y": 240, "w": 420, "h": 210, "label": "service's list, no key"},
+    {"id": "a1", "shape": "note", "x": 25, "y": 285, "w": 390, "h": 48, "label": "Kona, 9:00", "color": "green"},
+    {"id": "a2", "shape": "note", "x": 25, "y": 345, "w": 390, "h": 48, "label": "Kona, 9:00  (a second time)", "color": "red"},
+    {"id": "lane2", "shape": "frame", "x": 460, "y": 240, "w": 420, "h": 210, "label": "service's list, key k-81"},
+    {"id": "b1", "shape": "note", "x": 475, "y": 285, "w": 390, "h": 48, "label": "Kona, 9:00  [k-81]", "color": "green"},
+    {"id": "b2", "shape": "note", "x": 475, "y": 345, "w": 390, "h": 48, "label": "k-81 seen: no new booking", "color": "blue"},
+    {"id": "twice", "shape": "icon", "icon": "double-booking", "x": 130, "y": 455, "w": 170, "h": 84, "label": "billed twice", "color": "red"},
+    {"id": "once", "shape": "icon", "icon": "tick", "x": 590, "y": 455, "w": 170, "h": 84, "label": "billed once", "color": "green"}
   ],
   "edges": [
-    {"id": "first", "from": "code", "to": "service", "label": "book 9:00", "bend": -40},
-    {"id": "again", "from": "code", "to": "service", "label": "retry", "bend": 60},
-    {"id": "save", "from": "service", "to": "cal"}
+    {"id": "first", "from": "code", "to": "svc", "label": "book Kona 9:00", "bend": -30},
+    {"id": "again", "from": "code", "to": "svc", "label": "same again", "bend": 55}
   ],
   "steps": [
-    {"say": "Your code asks the service to book 9:00.", "show": ["first"], "flow": ["first"]},
-    {"say": "The service books it, but the answer is slow. Your code stops waiting.", "show": ["save", "wait"], "flow": ["save"], "label": {"cal": "1 booking"}},
-    {"say": "A timeout does not say whether it worked. Your code sends the request again.", "show": ["again"], "flow": ["again"], "highlight": ["wait"]},
-    {"say": "The service sees a new request and books it again. The customer is charged twice.", "show": ["twice"], "flow": ["save"], "label": {"cal": "2 bookings"}},
-    {"say": "Send the same idempotency key on every attempt and the service books only once.", "flow": ["first", "again", "save"], "highlight": ["key"], "label": {"key": "same key", "cal": "1 booking", "twice": "without a key:\nbooked twice"}}
+    {"say": "Your code asks to book the Kona at 9:00.", "show": ["first"], "flow": ["first"]},
+    {"say": "The service books it and writes it down.", "show": ["a1"], "highlight": ["a1"]},
+    {"say": "The reply never arrives. Your code cannot tell whether the booking was made.", "show": ["wait"], "highlight": ["wait"]},
+    {"say": "So it sends the request again. To the service it looks new, and it books again.", "show": ["again", "a2", "twice"], "flow": ["again"], "highlight": ["a2"]},
+    {"say": "Now the same story with a key: a ticket number sent with the request and saved with the booking.", "show": ["b1"], "flow": ["first"], "highlight": ["b1"], "label": {"code": "sends k-81"}},
+    {"say": "Reply lost again, and the retry carries k-81 again. The service knows it, and books nothing new.", "show": ["b2", "once"], "flow": ["again"], "highlight": ["b2"]}
   ]
 }
