@@ -124,7 +124,14 @@ def _check_design(exercise: Exercise, work_dir: Path) -> CheckResult:
         + ("" if grades[c["id"]] == "met" else f" {c['look_for']}")
         for c in graded
     ]
-    total = len(rubric["criterion"])
+    details += [
+        f"Not graded yet: {c['id']}. {c['text']}" for c in rubric["criterion"] if c not in graded
+    ]
+    known = {c["id"] for c in rubric["criterion"]}
+    details += [f"There is no criterion called {name}" for name in grades if name not in known]
+    if len(graded) < len(known):
+        details.append(f"In grades.toml, give each one a grade: {', '.join(GRADES)}")
+    total = len(known)
     return CheckResult(
         len(graded) == total, f"{len(graded)} of {total} criteria graded", details=details
     )
