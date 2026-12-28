@@ -15,6 +15,8 @@ sources = [
   "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
   "https://www.python-httpx.org/advanced/timeouts/",
   "https://platform.claude.com/docs/en/api/errors",
+  "https://platform.claude.com/docs/en/api/rate-limits",
+  "https://developers.openai.com/api/docs/guides/error-codes",
 ]
 
 [[quiz]]

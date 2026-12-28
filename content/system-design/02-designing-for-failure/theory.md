@@ -75,4 +75,4 @@ A timeout without a retry gives up early. A retry without a key books twice. Ret
 - **Wrong, not down.** A confident bad answer is a 200. Validate tool arguments, and have a person confirm actions that matter.
 - **Abandoned work.** You gave up, but the server keeps generating and you may still pay.
 - **A breaker per process.** Fifty processes each learn about the outage separately and send their own trials.
-- **A 429 that will not pass.** A spend limit can answer 429 for weeks. Someone has to be told.
+- **A refusal that will not pass.** A monthly spending cap blocks requests until it resets or is raised. It may arrive as a 429 or a 400, depending on the provider and who set it. Read the error code and tell someone.

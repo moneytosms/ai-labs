@@ -72,3 +72,14 @@ def test_losing_the_cache_moves_the_limit_to_input():
 def test_fully_cached_call_never_reaches_the_input_limit():
     name, _ = first_limit(Call(5000, 5000, 500), LIMITS)
     assert name == "otpm", "A limit that a call uses none of is never full. Don't divide by zero."
+
+
+def test_ties_go_to_the_first_limit_in_order():
+    name, _ = first_limit(Call(1000, 0, 200), Limits(rpm=50, itpm=50_000, otpm=10_000))
+    assert name == "rpm", "All three are full at 50 calls a minute. Order: rpm, itpm, otpm."
+    name, _ = first_limit(Call(1000, 0, 1000), Limits(rpm=100, itpm=50_000, otpm=50_000))
+    assert name == "itpm", "Input and output tie, and input comes first in the order."
+
+
+def test_a_call_with_no_tokens_is_limited_by_requests():
+    assert first_limit(Call(0, 0, 0), LIMITS) == ("rpm", pytest.approx(80 / 60))

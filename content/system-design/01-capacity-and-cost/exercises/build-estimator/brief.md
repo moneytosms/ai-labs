@@ -17,7 +17,8 @@ Rules:
 - `call.input_tokens` is **all** input sent. `call.cached_input_tokens` is the part of it read from the cache.
 - This provider does not count cached input against the input limit (ITPM). It still bills it, at the cached price.
 - Prices are dollars per **million** tokens.
-- A call can be fully cached, so it uses none of the input limit. That limit is then never reached.
+- A limit that a call uses none of is never full, so `first_limit` skips it. A fully cached call uses none of the input limit. Every call uses one request, so there is always an answer: a call with no tokens returns `("rpm", limits.rpm / 60)`.
+- If two limits are full at the same rate, `first_limit` returns the first of them in this order: `rpm`, `itpm`, `otpm`.
 - Return exact numbers. Do not round.
 
 ## Try it on a real model

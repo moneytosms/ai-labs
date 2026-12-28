@@ -84,7 +84,7 @@
       ]
     },
     {
-      "say": "After a cooldown it is half-open: one trial goes through.",
+      "say": "After a cooldown it is half-open: one trial goes through. Until it reports back, other calls still fail at once.",
       "show": [
         "cool"
       ],

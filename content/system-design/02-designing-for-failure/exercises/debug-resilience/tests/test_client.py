@@ -166,6 +166,17 @@ def test_failed_trial_reopens_for_a_full_cooldown():
     assert client.post(URL, {}) == {"ok": True}
 
 
+def test_a_trial_answered_with_a_4xx_closes_the_breaker():
+    client, server, clock = open_breaker(400, 200)
+    clock.t += 30
+    with pytest.raises(httpx.HTTPStatusError):
+        client.post(URL, {})
+    assert client.post(URL, {}) == {"ok": True}, (
+        "A 400 on the trial proves the service is answering. If the breaker is still waiting "
+        "for a result, it waits forever."
+    )
+
+
 def test_only_one_trial_at_a_time():
     clock = FakeClock()
     breaker = Breaker(clock, threshold=1, cooldown_s=30)
