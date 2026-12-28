@@ -1,6 +1,8 @@
 An agent wrote Spoke's parts-order sync. It reads well and its tests pass. Shops say that
 orders go missing, mostly after a Sunday.
 
+[[scene: sync-map]]
+
 Review `sync_orders.py` without running it. `supplier_api.md` is the supplier's own
 documentation: check the code against it, not against what the code seems to assume.
 

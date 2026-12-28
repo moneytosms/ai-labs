@@ -1,0 +1,15 @@
+{
+  "title": "The question to ask of every test",
+  "width": 850,
+  "height": 220,
+  "caption": "Picture a broken invoice_total. If the test stays green, what is it for?",
+  "nodes": [
+    {"id": "break", "shape": "icon", "icon": "mutant", "x": 20, "y": 50, "w": 160, "h": 104, "label": "break the code", "color": "orange"},
+    {"id": "test", "shape": "icon", "icon": "checklist", "x": 345, "y": 50, "w": 160, "h": 104, "label": "one test", "color": "ink"},
+    {"id": "red", "shape": "icon", "icon": "warning", "x": 660, "y": 50, "w": 150, "h": 104, "label": "red?", "color": "red"}
+  ],
+  "edges": [
+    {"id": "x", "from": "break", "to": "test", "label": "imagine"},
+    {"id": "y", "from": "test", "to": "red", "label": "does it go"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Mock the outside service and assert on what your code sent",
+  "width": 850,
+  "height": 220,
+  "caption": "Assert that charge got 1180. Asserting what the mock returns only tests your setup.",
+  "nodes": [
+    {"id": "test", "shape": "icon", "icon": "checklist", "x": 20, "y": 50, "w": 150, "h": 104, "label": "test", "color": "ink"},
+    {"id": "code", "shape": "icon", "icon": "gear", "x": 335, "y": 50, "w": 150, "h": 104, "label": "your code", "color": "blue"},
+    {"id": "mock", "shape": "cloud", "x": 640, "y": 50, "w": 200, "h": 100, "label": "mock pay", "color": "orange"}
+  ],
+  "edges": [
+    {"id": "call", "from": "test", "to": "code", "label": "pay invoice"},
+    {"id": "sent", "from": "code", "to": "mock", "label": "charge(1180)"}
+  ]
+}

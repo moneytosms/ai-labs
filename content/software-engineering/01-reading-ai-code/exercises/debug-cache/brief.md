@@ -2,6 +2,8 @@ The front desk quotes part prices through `price_cache.py`. Since an agent added
 quotes are sometimes another shop's price, sometimes out of date by days, and sometimes not a
 price at all. Its original tests only checked that a second lookup did not call the supplier.
 
+[[scene: cache-map]]
+
 Fix `PriceCache`. It must behave like this:
 
 - The supplier's price depends on the part **and** the shop.

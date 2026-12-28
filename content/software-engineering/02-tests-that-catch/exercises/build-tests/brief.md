@@ -4,6 +4,8 @@
 The rules are in the docstring of `invoice_total`. Test the rules, not the code. Work out each
 expected number yourself, from the rule, before you assert it.
 
+[[scene: grading]]
+
 A check is a function named `check_something(invoice_total)`. Call the function you are given,
 not one you imported.
 

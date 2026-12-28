@@ -1,38 +1,47 @@
 # Reading AI code
 
-An agent wrote the job that pulls Spoke's parts orders from the supplier. Small functions,
-type hints, docstrings, logging, green tests. It was merged the same day. Now a shop is
-waiting on brake pads that the supplier shipped against an order Spoke never recorded.
+An agent wrote the job that pulls Spoke's parts orders. Small functions, type hints, green
+tests. Merged the same day. Now a mechanic is waiting on brake pads that the supplier shipped
+against an order Spoke never recorded.
 
-Nothing in the style warned anyone. Clean style is what a model produces most reliably, so it
-tells you almost nothing. The bugs live in what the code assumes about the world.
-
-<details class="predict"><summary>Predict: a stock import saves each row inside try/except, logs failures, then marks the whole file as imported. What happens to a row that fails?</summary>
-
-It is gone. The file is marked done, so no later run reads that row again. The job reports
-success. The only trace is a warning in a log that nobody reads on Sunday.
-
-</details>
+Clean style is what a model produces most reliably, so it tells you almost nothing. The bugs
+live in what the code assumes about the world.
 
 ## Five questions
 
-Read the code once for what it means to do. Then go over it five more times, asking one
-question each time.
+Read once for what the code means to do. Then go over it five more times.
 
-**Input. What does it assume arrives?** Find every value that comes from outside: HTTP bodies,
-query strings, files, model output. What if it is missing, empty, huge, or contains a quote?
+[[scene: five-questions]]
 
-**Failure. What happens when a step does not work?** Follow each `except` to where control
-goes next. Then look for steps that fail without raising. `httpx` returns a 503 as an
-ordinary response. It raises for the status only if you call `raise_for_status()`.
+## Failure: where does control go?
 
-**Time. Which clock, which zone, which unit?** Python has naive datetimes (no zone) and aware
-ones. `replace(tzinfo=None)` does not convert to local time. It deletes the zone and keeps the
-digits. Look for seconds mixed with milliseconds, and for timestamps used as if unique.
+<details class="predict"><summary>Predict: a stock import saves each row inside try/except, logs failures, then marks the file as imported. What happens to a row that fails?</summary>
 
-**Concurrency. Who else is running this?** Slow cron jobs overlap themselves. Web servers run
-requests in parallel. For every "look, then act" pair, ask what happens if another caller acts
-in between.
+It is gone. The file is marked done, so nothing reads that row again, and the job reports
+success. The only trace is a warning that nobody reads on Sunday.
+
+</details>
+
+[[scene: swept-under]]
+
+Follow each `except` to what happens next. A cursor, offset or "done" flag must move only
+after the work it stands for has succeeded.
+
+Some failures never raise. `httpx` returns a 503 as an ordinary response until you call
+`raise_for_status()`.
+
+## Time: which clock, which unit?
+
+Python has naive datetimes (no zone) and aware ones.
+
+[[scene: lost-zone]]
+
+Look also for seconds mixed with milliseconds, and timestamps used as if they were unique.
+
+## Concurrency: who else is running this?
+
+Slow cron jobs overlap themselves. Web servers run requests in parallel. For every "look,
+then act" pair, ask what happens if someone acts in between.
 
 ```python
 if not db.execute("SELECT 1 FROM bookings WHERE slot = ?", (slot,)).fetchone():
@@ -43,27 +52,29 @@ if not db.execute("SELECT 1 FROM bookings WHERE slot = ?", (slot,)).fetchone():
 
 A unique index plus `ON CONFLICT` moves the check into the database, where it is atomic.
 
-**Trust. Who can influence this value?** Data from a supplier is not yours. If it is pasted
-into SQL text, a shell command or a file path, its author is now writing your program.
-Placeholders (`?`) send the value separately from the statement.
+## Trust: who can write this value?
 
-## Follow the data, then the errors
+Supplier data is not yours.
 
-Pick one record and trace it from where it enters to where it is stored. Write down each place
-it can be dropped, duplicated or changed. Then do the same for one exception: where is it
-raised, who catches it, and what state has already moved? Anything that marks progress (a
-cursor, an offset, a "done" flag) must move only after the work it stands for has succeeded.
+[[scene: paste-or-placeholder]]
+
+The same goes for shell commands and file paths.
 
 ## Check the other side
 
-Generated code calls APIs from memory. Sometimes the method, parameter or package does not
-exist. A study of code-generating models found them recommending packages that were never
-published, which an attacker can then register. More often the API exists and behaves
-differently from what the code assumes: a page limit, an exclusive filter, a token you were
-meant to follow. Open the documentation for every call that matters. "The tests pass" does not
-help when the fake in the test was written from the same wrong assumption.
+Generated code calls APIs from memory. A study of code-generating models found them
+recommending packages that were never published.
 
-Now use all of it on the sync.
+[[scene: ghost-package]]
+
+More often the API exists and behaves differently: a page limit, an exclusive filter, a token
+you were meant to follow. Read the docs for every call that matters. A fake written from the
+same wrong assumption will pass.
+
+## Your turn
+
+Trace one record from where it enters to where it is stored. Note every place it can be
+dropped, duplicated or changed. Then do the same for one exception.
 
 [[exercise: review-sync]]
 
@@ -71,26 +82,24 @@ Now use all of it on the sync.
 
 <details class="predict"><summary>Predict: a cache stores a dict and returns it. One caller applies a discount by editing that dict. What does the next caller see?</summary>
 
-The discounted price. Both hold the same object, so there is no "their copy". The bug shows up
-far from its cause, and only for whoever asks second.
+The discounted price. Both hold the same object, so there is no "their copy".
 
 </details>
 
-Caches deserve suspicion because one wrong entry is repeated to everyone until it expires. Ask
-what is in the key, what gets stored, who can modify it, and when it dies.
-
 [[scene: shared-quote]]
+
+One wrong cache entry is repeated to everyone until it expires. Ask what is in the key, what
+gets stored, who can change it, and when it dies.
 
 [[exercise: debug-cache]]
 
 ## Where it breaks
 
-- **The questions find assumptions, not wrong requirements.** Code can handle every failure and
-  still charge the wrong tax. Someone has to know what it was meant to do.
-- **Large diffs defeat review.** Attention runs out. Ask for smaller changes rather than
-  skimming big ones.
-- **Asking the author model to review itself** can repeat its own assumptions. It can help you
-  search, but verify each claim against the code and the docs.
+- **The questions find assumptions, not wrong requirements.** Code can handle every failure
+  and still charge the wrong tax.
+- **Large diffs defeat review.** Ask for smaller changes rather than skimming big ones.
+- **Asking the author model to review itself** can repeat its assumptions. Verify each claim
+  against the code and the docs.
 - **Races rarely reproduce.** Passing a hundred times proves little. You find them by reading.
-- **False alarms cost trust.** A finding should name the input or timing that breaks and what
-  goes wrong. If you cannot, it is a question, not a finding.
+- **False alarms cost trust.** A finding names the input or timing that breaks and what goes
+  wrong. Otherwise it is a question.

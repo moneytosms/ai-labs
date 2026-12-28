@@ -1,12 +1,12 @@
 {
   "title": "A test that passes on broken code, and one that does not",
-  "width": 860,
-  "height": 420,
+  "width": 840,
+  "height": 470,
   "nodes": [
-    {"id": "easy", "shape": "note", "x": 310, "y": 30, "w": 220, "h": 70, "label": "check: $80 order\nships free", "color": "ink"},
-    {"id": "edge", "shape": "note", "x": 310, "y": 320, "w": 220, "h": 70, "label": "check: $50 order\nships free", "color": "ink"},
-    {"id": "good", "shape": "box", "x": 20, "y": 170, "w": 220, "h": 80, "label": "right code\ntotal >= 50", "color": "blue"},
-    {"id": "bad", "shape": "box", "x": 610, "y": 170, "w": 220, "h": 80, "label": "broken code\ntotal > 50", "color": "orange"}
+    {"id": "easy", "shape": "icon", "icon": "checklist", "x": 330, "y": 10, "w": 170, "h": 128, "label": "$80 order\nships free", "color": "ink"},
+    {"id": "good", "shape": "icon", "icon": "page", "x": 20, "y": 180, "w": 170, "h": 128, "label": "right code\ntotal >= 50", "color": "blue"},
+    {"id": "bad", "shape": "icon", "icon": "mutant", "x": 650, "y": 180, "w": 170, "h": 128, "label": "mutant\ntotal > 50", "color": "orange"},
+    {"id": "edge", "shape": "icon", "icon": "checklist", "x": 330, "y": 340, "w": 170, "h": 128, "label": "$50 order\nships free", "color": "ink"}
   ],
   "edges": [
     {"id": "easy-good", "from": "easy", "to": "good", "label": "pass"},
@@ -15,10 +15,10 @@
     {"id": "edge-bad", "from": "edge", "to": "bad", "label": "FAIL"}
   ],
   "steps": [
-    {"say": "The rule: orders of $50 or more ship free. One copy of the code gets it wrong by one character.", "highlight": ["good", "bad"]},
-    {"say": "Check an $80 order. It runs every line, and the right code passes.", "show": ["easy-good"], "flow": ["easy-good"]},
-    {"say": "The broken code passes too. This check cannot tell them apart.", "show": ["easy-bad"], "flow": ["easy-bad"], "highlight": ["bad"]},
+    {"say": "Rule: orders of $50 or more ship free. A mutant is the code with one small change.", "highlight": ["good", "bad"]},
+    {"say": "Check an $80 order. The right code passes.", "show": ["easy-good"], "flow": ["easy-good"]},
+    {"say": "The mutant passes too. This check cannot tell them apart.", "show": ["easy-bad"], "flow": ["easy-bad"], "highlight": ["bad"]},
     {"say": "Now check exactly $50. The right code passes.", "show": ["edge", "edge-good"], "flow": ["edge-good"], "highlight": ["edge"]},
-    {"say": "The broken code fails. Only the boundary separates them.", "show": ["edge-bad"], "flow": ["edge-bad"], "highlight": ["bad"], "label": {"bad": "caught\ntotal > 50"}}
+    {"say": "The mutant fails. Only the edge separates them.", "show": ["edge-bad"], "flow": ["edge-bad"], "highlight": ["bad"], "label": {"bad": "caught\ntotal > 50"}}
   ]
 }

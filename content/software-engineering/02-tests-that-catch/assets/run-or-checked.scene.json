@@ -1,0 +1,15 @@
+{
+  "title": "Coverage measures lines run, not results checked",
+  "width": 840,
+  "height": 320,
+  "caption": "The suite ran the labour line and stayed green. Nothing compared its answer with the rule.",
+  "nodes": [
+    {"id": "run", "shape": "meter", "x": 30, "y": 40, "w": 260, "h": 80, "label": "lines run: 95%", "color": "green", "value": 0.95},
+    {"id": "chk", "shape": "meter", "x": 30, "y": 190, "w": 260, "h": 80, "label": "results checked: ?", "color": "red", "value": 0.2},
+    {"id": "mech", "shape": "icon", "icon": "mechanic", "x": 390, "y": 110, "w": 150, "h": 104, "label": "worked 1h 05m", "color": "blue"},
+    {"id": "bill", "shape": "icon", "icon": "receipt", "x": 660, "y": 110, "w": 150, "h": 104, "label": "billed 1h 00m", "color": "red"}
+  ],
+  "edges": [
+    {"id": "b", "from": "mech", "to": "bill", "label": "invoice"}
+  ]
+}

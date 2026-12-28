@@ -1,8 +1,9 @@
 # Tests that catch
 
-Spoke's billing has 95% test coverage and a green suite. A mechanic still noticed that a
-repair which ran five minutes past the hour was billed as exactly one hour. The line that
-computes labour was covered. Nothing ever checked what it computed.
+Spoke's billing has 95% coverage and a green suite. A mechanic still noticed that a repair
+which ran five minutes past the hour was billed as exactly one hour.
+
+[[scene: run-or-checked]]
 
 <details class="predict"><summary>Predict: a test calls every function in a module and asserts nothing. What coverage does it report?</summary>
 
@@ -11,35 +12,42 @@ the result. Such a test fails only if something raises.
 
 </details>
 
-Coverage is still useful in one direction: an uncovered line is certainly untested. A covered
-line is only possibly tested. So do not ask "did this run?" Ask **"which bug would turn this
-test red?"** If you cannot name one, the test is decoration.
+An uncovered line is certainly untested. A covered line is only possibly tested. So do not ask
+"did this run?" Ask **"which bug would turn this test red?"**
 
-You can ask that mechanically. Break the code on purpose, flip `>=` to `>`, delete a check,
-and see whether any test fails. This is mutation testing, and a mutant that survives is a bug
-your suite would ship.
+## Break the code on purpose
+
+Flip `>=` to `>`, delete a check, and see whether any test fails. This is mutation testing. A
+mutant that survives is a bug your suite would ship.
 
 [[scene: same-check]]
 
-## Where bugs live
+## Boundaries
 
-**Boundaries.** For every "at least", "up to" or "per started unit" in a rule, test the value
-on the edge and one step past it. Zero, one, empty and "exactly half a cent" are edges too.
+For every "at least", "up to" or "per started unit", test the edge and one step past it. Zero,
+one, empty and "exactly half a cent" are edges too.
 
-**Properties.** Some statements hold for every input: a discount never raises the total,
-adding a line never lowers it, calling twice gives the same answer, the input is left alone.
-One property can cover cases you would not think to write. Tools such as Hypothesis generate
-the inputs for you.
+[[scene: on-the-edge]]
 
-**Regressions.** When a real bug appears, first write a test that fails because of it, then
-fix the code. You have proof the test can fail, and the bug cannot quietly return.
+## Properties
 
-**Expected values from outside the code.** Write `assert tax == 5`, worked out by hand from
-the rule. If the test recomputes the formula, it agrees with the code by construction,
-including when both are wrong.
+Some statements hold for every input: a discount never raises the total, calling twice gives
+the same answer, the input is left alone. Tools such as Hypothesis generate the inputs for you.
 
-**Exact failures.** `pytest.raises(Exception)` passes on a typo in the test. Name the type
-you expect.
+[[scene: always-true]]
+
+## Regressions
+
+[[scene: regression]]
+
+A test you have never seen fail might not be able to.
+
+## Expected values and errors
+
+Write `assert tax == 5`, worked out by hand from the rule. A test that recomputes the formula
+agrees with the code even when both are wrong.
+
+`pytest.raises(Exception)` passes on a typo in the test. Name the type you expect.
 
 [[exercise: build-tests]]
 
@@ -52,18 +60,23 @@ code does rather than what it was meant to do.
 
 </details>
 
-[[scene: shared-blind-spot]]
+[[scene: blind-spot]]
 
-A test is a second opinion only if it comes from somewhere else: the requirement, a worked
-example from the accountant, a bug report. Ask a model for more cases by all means. Give it
-the rules, check each expected value yourself, and see the test fail once.
+A second opinion has to come from somewhere else: the requirement, a worked example from the
+accountant, a bug report. Ask a model for more cases, then check each expected value yourself.
 
-Mocks deserve the same suspicion. A mock returns what you told it to. Asserting on that value
-tests your setup. Mock the slow or external edge, such as the payment provider, and assert on
-what your code did with it.
+## Mocks
 
-Watch for state shared between tests too. If one test fills a list that another reads, the
-suite's result depends on order, and a failure points at the wrong place.
+A mock returns what you told it to. Mock the slow or external edge and assert on what your
+code did with it.
+
+[[scene: mock-the-edge]]
+
+## Shared state
+
+[[scene: shared-record]]
+
+Give each test its own data. Then order cannot matter and a failure points at the right place.
 
 [[exercise: review-tests]]
 
@@ -75,5 +88,5 @@ suite's result depends on order, and a failure points at the wrong place.
 - **Over-specified tests** break on every refactor, people stop reading the failures, then
   delete the tests. Assert behavior, not how it was done.
 - **Mutation testing is slow** on large codebases, and some mutants change nothing observable.
-  Use it on code where a wrong answer costs money.
-- **Green is not proof.** Tests show the presence of the cases you thought of, nothing more.
+  Use it where a wrong answer costs money.
+- **Green is not proof.** Tests only cover the cases you thought of.

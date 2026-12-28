@@ -1,26 +1,26 @@
 {
   "title": "Two requests book the same repair slot",
   "width": 840,
-  "height": 380,
+  "height": 430,
   "nodes": [
-    {"id": "a", "shape": "box", "x": 20, "y": 150, "w": 170, "h": 80, "label": "Request A", "color": "blue"},
-    {"id": "db", "shape": "cylinder", "x": 335, "y": 135, "w": 170, "h": 110, "label": "10:00 free", "color": "ink"},
-    {"id": "b", "shape": "box", "x": 650, "y": 150, "w": 170, "h": 80, "label": "Request B", "color": "orange"},
-    {"id": "gap", "shape": "note", "x": 300, "y": 300, "w": 240, "h": 60, "label": "nothing holds 10:00", "color": "red"}
+    {"id": "a", "shape": "icon", "icon": "clerk", "x": 20, "y": 150, "w": 150, "h": 104, "label": "Request A", "color": "blue"},
+    {"id": "db", "shape": "icon", "icon": "calendar", "x": 340, "y": 150, "w": 160, "h": 104, "label": "10:00 free", "color": "ink"},
+    {"id": "b", "shape": "icon", "icon": "clerk", "x": 670, "y": 150, "w": 150, "h": 104, "label": "Request B", "color": "orange"},
+    {"id": "gap", "shape": "icon", "icon": "warning", "x": 310, "y": 320, "w": 220, "h": 104, "label": "nothing holds 10:00", "color": "red"}
   ],
   "edges": [
-    {"id": "a-look", "from": "a", "to": "db", "label": "1. free?", "bend": 90},
-    {"id": "a-yes", "from": "db", "to": "a", "label": "yes", "bend": 0, "dashed": true},
-    {"id": "a-book", "from": "a", "to": "db", "label": "3. insert", "bend": -90},
-    {"id": "b-look", "from": "b", "to": "db", "label": "2. free?", "bend": -90},
-    {"id": "b-yes", "from": "db", "to": "b", "label": "yes", "bend": 0, "dashed": true},
-    {"id": "b-book", "from": "b", "to": "db", "label": "4. insert", "bend": 90}
+    {"id": "a-look", "from": "a", "to": "db", "label": "1. free?", "bend": 110},
+    {"id": "a-yes", "from": "db", "to": "a", "label": "yes", "dashed": true},
+    {"id": "a-book", "from": "a", "to": "db", "label": "3. book", "bend": -110},
+    {"id": "b-look", "from": "b", "to": "db", "label": "2. free?", "bend": -110},
+    {"id": "b-yes", "from": "db", "to": "b", "label": "yes", "dashed": true},
+    {"id": "b-book", "from": "b", "to": "db", "label": "4. book", "bend": 110}
   ],
   "steps": [
     {"say": "Two requests arrive for the 10:00 slot at almost the same moment.", "highlight": ["a", "b"]},
     {"say": "A asks whether the slot is free. It is.", "show": ["a-look", "a-yes"], "flow": ["a-look", "a-yes"]},
-    {"say": "Before A has written anything, B asks the same question and gets the same answer.", "show": ["b-look", "b-yes", "gap"], "flow": ["b-look", "b-yes"], "highlight": ["gap"]},
-    {"say": "A inserts its booking.", "show": ["a-book"], "flow": ["a-book"], "label": {"db": "10:00: A"}},
-    {"say": "B acts on an answer that is now out of date. The slot is booked twice and nothing raised an error.", "show": ["b-book"], "flow": ["b-book"], "highlight": ["db"], "label": {"db": "10:00: A, B"}}
+    {"say": "Before A writes anything, B asks and gets the same answer.", "show": ["b-look", "b-yes", "gap"], "flow": ["b-look", "b-yes"], "highlight": ["gap"]},
+    {"say": "A books it.", "show": ["a-book"], "flow": ["a-book"], "label": {"db": "10:00: A"}},
+    {"say": "B acts on an answer that is now stale. The slot is booked twice and nothing raised.", "show": ["b-book"], "flow": ["b-book"], "highlight": ["db"], "label": {"db": "10:00: A, B"}}
   ]
 }

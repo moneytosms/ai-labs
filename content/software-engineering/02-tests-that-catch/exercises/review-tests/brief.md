@@ -5,6 +5,8 @@ is wrong.
 Review the test file without running it. `invoice.py` is there to read; it is not what you are
 reviewing and has no planted flaws.
 
+[[scene: would-it-fail]]
+
 There are five flawed tests. Record a finding for each in `answer.toml` (or mark the line in
 the browser):
 

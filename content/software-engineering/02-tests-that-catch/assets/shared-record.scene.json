@@ -1,0 +1,20 @@
+{
+  "title": "One test leaves data that another depends on",
+  "width": 840,
+  "height": 420,
+  "nodes": [
+    {"id": "a", "shape": "icon", "icon": "checklist", "x": 20, "y": 60, "w": 150, "h": 104, "label": "test A", "color": "blue"},
+    {"id": "db", "shape": "icon", "icon": "database", "x": 345, "y": 160, "w": 160, "h": 104, "label": "no member", "color": "ink"},
+    {"id": "b", "shape": "icon", "icon": "checklist", "x": 670, "y": 260, "w": 150, "h": 104, "label": "test B", "color": "orange"}
+  ],
+  "edges": [
+    {"id": "add", "from": "a", "to": "db", "label": "adds Sam"},
+    {"id": "read", "from": "b", "to": "db", "label": "expects Sam"}
+  ],
+  "steps": [
+    {"say": "Two tests share one database.", "highlight": ["db"]},
+    {"say": "Test A adds a member, Sam.", "show": ["add"], "flow": ["add"], "label": {"db": "member: Sam"}},
+    {"say": "Test B looks Sam up and passes, but only because A ran first.", "show": ["read"], "flow": ["read"], "label": {"b": "B: green"}},
+    {"say": "Run B on its own and it fails. The code did not change.", "flow": ["read"], "highlight": ["b"], "label": {"db": "no member", "b": "B: RED"}}
+  ]
+}

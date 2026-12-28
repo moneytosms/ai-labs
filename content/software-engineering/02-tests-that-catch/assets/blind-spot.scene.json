@@ -1,0 +1,24 @@
+{
+  "title": "Code and test from one wrong idea agree with each other",
+  "width": 850,
+  "height": 500,
+  "nodes": [
+    {"id": "rule", "shape": "icon", "icon": "manager", "x": 20, "y": 20, "w": 200, "h": 104, "label": "late after 7 days", "color": "ink"},
+    {"id": "bot", "shape": "icon", "icon": "robot", "x": 340, "y": 140, "w": 180, "h": 104, "label": "assumes 14 days", "color": "orange"},
+    {"id": "code", "shape": "icon", "icon": "page", "x": 40, "y": 360, "w": 150, "h": 104, "label": "code: 14", "color": "blue"},
+    {"id": "test", "shape": "icon", "icon": "checklist", "x": 660, "y": 360, "w": 150, "h": 104, "label": "test: 14", "color": "blue"}
+  ],
+  "edges": [
+    {"id": "write-code", "from": "bot", "to": "code", "label": "writes"},
+    {"id": "write-test", "from": "bot", "to": "test", "label": "writes"},
+    {"id": "agree", "from": "test", "to": "code", "label": "passes"},
+    {"id": "check", "from": "rule", "to": "code", "label": "disagrees", "dashed": true}
+  ],
+  "steps": [
+    {"say": "The model never saw the shop's rule. It guesses a common value.", "highlight": ["bot"]},
+    {"say": "It writes the code from that guess.", "show": ["write-code"], "flow": ["write-code"]},
+    {"say": "Then it writes the test from the same guess.", "show": ["write-test"], "flow": ["write-test"]},
+    {"say": "The test passes. It only shows that the two copies of the guess match.", "show": ["agree"], "flow": ["agree"], "label": {"test": "test: green"}},
+    {"say": "Something from outside, the rule itself, shows that both are wrong.", "show": ["check"], "flow": ["check"], "highlight": ["rule"], "label": {"code": "code: wrong"}}
+  ]
+}

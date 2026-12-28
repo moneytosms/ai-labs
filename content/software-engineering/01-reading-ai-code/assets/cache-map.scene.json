@@ -1,0 +1,15 @@
+{
+  "title": "Where the price cache sits",
+  "width": 840,
+  "height": 180,
+  "caption": "The desk asks the cache. The cache asks the supplier only when it has to.",
+  "nodes": [
+    {"id": "desk", "shape": "icon", "icon": "clerk", "x": 20, "y": 30, "w": 150, "h": 104, "label": "front desk", "color": "blue"},
+    {"id": "cache", "shape": "icon", "icon": "price-tag", "x": 345, "y": 30, "w": 160, "h": 104, "label": "PriceCache", "color": "ink"},
+    {"id": "sup", "shape": "cloud", "x": 650, "y": 40, "w": 180, "h": 90, "label": "supplier", "color": "ink"}
+  ],
+  "edges": [
+    {"id": "ask", "from": "desk", "to": "cache", "label": "get(sku, shop)"},
+    {"id": "miss", "from": "cache", "to": "sup", "label": "on a miss"}
+  ]
+}
