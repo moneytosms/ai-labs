@@ -140,7 +140,8 @@
       ],
       "label": {
         "server": "200 OK",
-        "app": "got reply"
+        "app": "got reply",
+        "clock": "waited"
       }
     },
     {

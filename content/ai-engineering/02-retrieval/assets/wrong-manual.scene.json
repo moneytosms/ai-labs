@@ -17,50 +17,72 @@
     {
       "id": "e3",
       "shape": "icon",
-      "x": 350,
+      "x": 330,
       "y": 20,
       "w": 200,
-      "h": 150,
-      "label": "E3: 5 Nm",
+      "h": 140,
+      "label": "E3 manual",
       "color": "teal",
       "icon": "book"
     },
     {
       "id": "hawk",
       "shape": "icon",
-      "x": 350,
-      "y": 370,
+      "x": 330,
+      "y": 385,
       "w": 200,
-      "h": 150,
-      "label": "Trailhawk: 8 Nm",
+      "h": 140,
+      "label": "Trailhawk",
       "color": "orange",
       "icon": "book"
     },
     {
-      "id": "model",
+      "id": "good",
       "shape": "icon",
       "x": 660,
-      "y": 180,
+      "y": 20,
       "w": 200,
-      "h": 180,
-      "label": "Model",
-      "color": "ink",
+      "h": 140,
+      "label": "5 Nm [E3]",
+      "color": "green",
+      "icon": "robot"
+    },
+    {
+      "id": "guess",
+      "shape": "icon",
+      "x": 660,
+      "y": 200,
+      "w": 200,
+      "h": 140,
+      "label": "8 Nm, a guess",
+      "color": "orange",
+      "icon": "robot"
+    },
+    {
+      "id": "bad",
+      "shape": "icon",
+      "x": 660,
+      "y": 385,
+      "w": 200,
+      "h": 140,
+      "label": "failed: 8 Nm",
+      "color": "red",
       "icon": "robot"
     }
   ],
   "edges": [
     {
-      "id": "guess",
+      "id": "alone",
       "from": "mech",
-      "to": "model",
-      "label": "no manual",
+      "to": "guess",
+      "label": "no page",
       "bend": 0,
       "dashed": false
     },
     {
       "id": "wrong",
       "from": "hawk",
-      "to": "model",
+      "to": "bad",
       "label": "8 Nm page",
       "bend": 0,
       "dashed": false
@@ -68,7 +90,7 @@
     {
       "id": "right",
       "from": "e3",
-      "to": "model",
+      "to": "good",
       "label": "5 Nm page",
       "bend": 0,
       "dashed": false
@@ -82,16 +104,14 @@
       ]
     },
     {
-      "say": "With no manual in the request, the model produces a plausible number.",
+      "say": "With no manual page in the request, the model produces a plausible number.",
       "show": [
+        "alone",
         "guess"
       ],
       "flow": [
-        "guess"
-      ],
-      "label": {
-        "model": "8 Nm, a guess"
-      }
+        "alone"
+      ]
     },
     {
       "say": "The real figures are in the manuals, one per bike.",
@@ -103,26 +123,22 @@
     {
       "say": "Fetch the Trailhawk page and the answer is wrong, now with a source.",
       "show": [
-        "wrong"
+        "wrong",
+        "bad"
       ],
       "flow": [
         "wrong"
-      ],
-      "label": {
-        "model": "failed: 8 Nm"
-      }
+      ]
     },
     {
       "say": "Fetch the E3 page and the model can answer and cite it.",
       "show": [
-        "right"
+        "right",
+        "good"
       ],
       "flow": [
         "right"
-      ],
-      "label": {
-        "model": "5 Nm [E3]"
-      }
+      ]
     },
     {
       "say": "So first ask one thing: did the right page arrive?",

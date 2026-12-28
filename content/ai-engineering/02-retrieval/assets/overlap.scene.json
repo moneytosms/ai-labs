@@ -85,6 +85,8 @@
     {
       "say": "Cut it into two chunks with no overlap.",
       "show": [
+        "one",
+        "two",
         "cut1",
         "cut2"
       ],
@@ -98,6 +100,9 @@
     },
     {
       "say": "The search fails: one chunk has the part name, the other the value.",
+      "show": [
+        "mech"
+      ],
       "highlight": [
         "one",
         "two",
