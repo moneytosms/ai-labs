@@ -12,6 +12,8 @@ It is **2**.
 print(1 + 1)
 ```
 
+[[scene: adding]]
+
 [[exercise: build-add]]
 
 [[exercise: debug-add]]
