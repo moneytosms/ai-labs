@@ -1,0 +1,72 @@
+{
+  "title": "Retries at every layer multiply",
+  "caption": "Each layer repeats everything below it. The failing provider gets 27 times the traffic.",
+  "width": 880,
+  "height": 220,
+  "nodes": [
+    {
+      "id": "click",
+      "shape": "icon",
+      "x": 10,
+      "y": 40,
+      "w": 130,
+      "h": 110,
+      "label": "1 click",
+      "color": "blue",
+      "icon": "customer"
+    },
+    {
+      "id": "web",
+      "shape": "icon",
+      "x": 250,
+      "y": 40,
+      "w": 130,
+      "h": 110,
+      "label": "3 tries",
+      "color": "teal",
+      "icon": "browser"
+    },
+    {
+      "id": "api",
+      "shape": "icon",
+      "x": 490,
+      "y": 40,
+      "w": 130,
+      "h": 110,
+      "label": "9 tries",
+      "color": "orange",
+      "icon": "server"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 730,
+      "y": 40,
+      "w": 140,
+      "h": 110,
+      "label": "27 calls",
+      "color": "red",
+      "icon": "fire"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "click",
+      "to": "web",
+      "label": "x 3"
+    },
+    {
+      "id": "b",
+      "from": "web",
+      "to": "api",
+      "label": "x 3"
+    },
+    {
+      "id": "c",
+      "from": "api",
+      "to": "model",
+      "label": "x 3"
+    }
+  ]
+}

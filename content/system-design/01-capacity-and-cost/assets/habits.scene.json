@@ -1,0 +1,72 @@
+{
+  "title": "From people to model calls",
+  "caption": "One day: each shop has 5 staff, each asks 30 questions, each question takes 2 model calls.",
+  "width": 840,
+  "height": 200,
+  "nodes": [
+    {
+      "id": "shops",
+      "shape": "icon",
+      "x": 20,
+      "y": 40,
+      "w": 130,
+      "h": 110,
+      "label": "40 shops",
+      "color": "blue",
+      "icon": "shop"
+    },
+    {
+      "id": "people",
+      "shape": "icon",
+      "x": 250,
+      "y": 40,
+      "w": 130,
+      "h": 110,
+      "label": "200 staff",
+      "color": "blue",
+      "icon": "crowd"
+    },
+    {
+      "id": "chat",
+      "shape": "icon",
+      "x": 470,
+      "y": 40,
+      "w": 150,
+      "h": 110,
+      "label": "6,000 asks",
+      "color": "teal",
+      "icon": "chat"
+    },
+    {
+      "id": "robot",
+      "shape": "icon",
+      "x": 690,
+      "y": 40,
+      "w": 140,
+      "h": 110,
+      "label": "12,000 calls",
+      "color": "orange",
+      "icon": "robot"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "shops",
+      "to": "people",
+      "label": "x 5"
+    },
+    {
+      "id": "b",
+      "from": "people",
+      "to": "chat",
+      "label": "x 30"
+    },
+    {
+      "id": "c",
+      "from": "chat",
+      "to": "robot",
+      "label": "x 2"
+    }
+  ]
+}
