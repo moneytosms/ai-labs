@@ -1,0 +1,15 @@
+{
+  "title": "Deleting a time zone is not converting it",
+  "width": 840,
+  "height": 380,
+  "caption": "For a shop 5 hours behind UTC, replace() keeps the digits and moves the moment 5 hours.",
+  "nodes": [
+    {"id": "sent", "shape": "icon", "icon": "clock", "x": 20, "y": 130, "w": 170, "h": 128, "label": "supplier sends\n23:00 UTC", "color": "blue"},
+    {"id": "good", "shape": "icon", "icon": "tick", "x": 640, "y": 20, "w": 170, "h": 128, "label": "converted:\n18:00 local", "color": "green"},
+    {"id": "bad", "shape": "icon", "icon": "cross", "x": 640, "y": 240, "w": 170, "h": 128, "label": "zone deleted:\n23:00 local", "color": "red"}
+  ],
+  "edges": [
+    {"id": "conv", "from": "sent", "to": "good", "label": "astimezone()"},
+    {"id": "strip", "from": "sent", "to": "bad", "label": "replace(tzinfo=None)"}
+  ]
+}

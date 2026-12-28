@@ -1,0 +1,24 @@
+{
+  "title": "One cached dict, edited by one caller and read by another",
+  "width": 850,
+  "height": 420,
+  "nodes": [
+    {"id": "a", "shape": "icon", "icon": "clerk", "x": 20, "y": 60, "w": 150, "h": 104, "label": "Front desk A", "color": "blue"},
+    {"id": "dict", "shape": "icon", "icon": "price-tag", "x": 345, "y": 160, "w": 160, "h": 104, "label": "cache: 1250", "color": "ink"},
+    {"id": "b", "shape": "icon", "icon": "clerk", "x": 660, "y": 260, "w": 170, "h": 104, "label": "Front desk B", "color": "orange"},
+    {"id": "same", "shape": "icon", "icon": "warning", "x": 580, "y": 30, "w": 150, "h": 128, "label": "same dict,\nnot a copy", "color": "red"}
+  ],
+  "edges": [
+    {"id": "a-get", "from": "a", "to": "dict", "label": "get", "bend": 50},
+    {"id": "a-ref", "from": "dict", "to": "a", "label": "the dict", "bend": 50, "dashed": true},
+    {"id": "b-get", "from": "b", "to": "dict", "label": "get", "bend": 50},
+    {"id": "b-ref", "from": "dict", "to": "b", "label": "the dict", "bend": 50, "dashed": true}
+  ],
+  "steps": [
+    {"say": "The cache holds one price for a brake pad: 1250 cents."},
+    {"say": "Desk A asks for it and gets the stored dict itself.", "show": ["a-get", "a-ref", "same"], "flow": ["a-get", "a-ref"]},
+    {"say": "A takes 10% off for a member by editing that dict. The cache now says 1125.", "highlight": ["a", "dict"], "label": {"a": "A: -10%", "dict": "cache: 1125"}},
+    {"say": "Desk B asks for the same part, for a customer who is not a member.", "show": ["b-get"], "flow": ["b-get"]},
+    {"say": "B quotes the discounted price, far from the line that caused it.", "show": ["b-ref"], "flow": ["b-ref"], "highlight": ["b"], "label": {"b": "B: quotes 1125"}}
+  ]
+}

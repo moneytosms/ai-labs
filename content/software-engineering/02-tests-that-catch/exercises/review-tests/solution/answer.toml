@@ -1,0 +1,24 @@
+[[finding]]
+file = "test_invoice.py"
+line = 13
+why = "The mock is testing itself: see the lesson."
+
+[[finding]]
+file = "test_invoice.py"
+line = 27
+why = "No assertion: see the lesson."
+
+[[finding]]
+file = "test_invoice.py"
+line = 33
+why = "Any exception passes: see the lesson."
+
+[[finding]]
+file = "test_invoice.py"
+line = 42
+why = "Expected value copies the code: see the lesson."
+
+[[finding]]
+file = "test_invoice.py"
+line = 53
+why = "One test depends on another: see the lesson."

@@ -131,6 +131,13 @@ Every lesson has at least 3 in its theory, and at least one is animated. A reade
 - **Animate** what happens over time: a request, a retry, a queue filling, a breaker opening.
 - **Draw a still** for what has structure: an architecture, a comparison, where a budget goes, the parts of a request, a decision.
 - Put each visual right beside the text it explains, then cut the words it replaced. Not a list in boxes, and never decoration.
+- **Every visual must teach something its text cannot.** Name the one question it answers. If it only repeats the sentence beside it as icon, arrow, icon, deepen it or cut it. Four ways to give it substance:
+  - Show the real thing moving: the actual message, row, number or error on the arrow or in the node, not "data" or "request".
+  - Show state changing: use `label` steps so a counter climbs, a list grows, a meter fills, a balance goes wrong.
+  - Show the cause: the exact point where it breaks and what follows, or the same input with and without the fix.
+  - Show the inside: what one part does with what it receives, not only that it exists.
+- Each lesson has one **main visual**, animated, usually 5 to 8 steps, that follows one concrete example with real values from start to finish, including what goes wrong. The others can be smaller, but each still has a job.
+- Detail builds up. Start with the few parts the reader knows and add one thing per step, so the last frame is rich and no step is crowded. Every number agrees with the text and the exercise.
 - Briefs get one when a picture makes the task clearer, such as the data flow around the function to write. It must not give the answer away.
 
 `assets/agent-loop.scene.json`:

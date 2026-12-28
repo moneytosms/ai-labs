@@ -1,0 +1,120 @@
+title = "Tests that catch"
+summary = "A test is worth the bugs it would catch, not the lines it runs."
+minutes = 60
+objectives = [
+    "Explain why high coverage does not mean checked behavior",
+    "Write tests from rules that catch boundary, rounding, validation and mutation bugs",
+    "Spot tests that cannot fail or that copy the code's own assumptions",
+]
+needs = ["start-here/01-your-first-lab", "ai-engineering/03-agent-loop"]
+sources = [
+    "https://coverage.readthedocs.io/en/latest/",
+    "https://docs.pytest.org/en/stable/how-to/assert.html#assertions-about-expected-exceptions",
+    "https://docs.python.org/3/library/unittest.mock.html",
+    "https://docs.python.org/3/library/functions.html#round",
+    "https://hypothesis.readthedocs.io/en/latest/",
+    "https://mutmut.readthedocs.io/en/latest/",
+    "https://arxiv.org/abs/2410.21136",
+]
+
+[[term]]
+name = "test"
+meaning = "A small program that runs your code and complains if the answer is wrong."
+
+[[term]]
+name = "assert"
+meaning = "A line that says this must be true. If it is not, the test fails."
+
+[[term]]
+name = "coverage"
+meaning = "The share of your code's lines that ran during the tests, like counting rooms walked through, not rooms inspected."
+
+[[term]]
+name = "edge"
+meaning = "The exact value where a rule changes its answer, such as day 7 in 'late after 7 days'."
+
+[[term]]
+name = "mutant"
+meaning = "A copy of your code with one small bug planted on purpose, to see whether any test notices."
+
+[[term]]
+name = "mock"
+meaning = "A stand-in for a real service in a test, like a practice dummy. It answers what you told it to."
+
+[[quiz]]
+id = "coverage"
+prompt = "A line is reported as covered. What do you know?"
+options = [
+    "Its result was checked by an assertion",
+    "It ran at least once during the tests",
+    "It is correct for the inputs used",
+    "Deleting it would make a test fail",
+]
+answer = 1
+why = "Coverage records execution only. The other three need an assertion that depends on the line."
+
+[[quiz]]
+id = "boundary"
+prompt = "Rule: a late fee applies after more than 7 days. Which pair of cases pins the boundary?"
+options = ["1 day and 30 days", "0 days and 7 days", "8 days and 14 days", "7 days and 8 days"]
+answer = 3
+why = "7 must have no fee and 8 must have one. Values far from the edge pass for both > and >=."
+
+[[quiz]]
+id = "round"
+prompt = "In Python 3, what is round(4.5)?"
+options = ["4", "5", "4.5", "It raises an error"]
+answer = 0
+why = "round() sends exact halves to the even neighbour, so 4.5 gives 4 and 5.5 gives 6. Money rules often demand half up, which is a different function."
+
+[[quiz]]
+id = "raises"
+prompt = "Why is `with pytest.raises(Exception):` a weak assertion?"
+options = [
+    "pytest does not allow it",
+    "It is slower than naming a type",
+    "Any error passes, including a KeyError from a typo in the test",
+    "It only catches errors raised by assert",
+]
+answer = 2
+why = "The test can pass for a reason unrelated to the behavior, even with the validation removed."
+
+[[quiz]]
+id = "regression"
+prompt = "A customer reports a billing bug. What do you do first?"
+options = ["Fix it, then add a test that passes", "Raise the coverage target", "Write a test that fails because of the bug, then fix it", "Ask the model that wrote the code to review it"]
+answer = 2
+why = "A test you have never seen fail might not be able to. Writing it first proves it detects this bug."
+
+[[exercise]]
+slug = "first-check"
+kind = "build"
+title = "Write one check that catches a bug"
+minutes = 8
+hints = [
+    "Look at the rule in late.py, then at the two numbers already checked. Both are far from 7.",
+    "The broken copy differs at exactly one number of days. Which one?",
+    "Add an assert about is_late(7). What should the correct rule answer for it?",
+]
+
+[[exercise]]
+slug = "build-tests"
+kind = "build"
+title = "Write checks that catch six bugs"
+minutes = 25
+hints = [
+    "Take the rules one at a time. For each, ask how someone could get it slightly wrong.",
+    "Sit on the edge of each rule, not comfortably inside it. Check the parts of the invoice, not only the total.",
+    "Look for gaps at: the edge of the member discount, a partly used quarter hour, what the discount applies to, tax that lands on an exact half, quantities that should be refused, and your lines after the call.",
+]
+
+[[exercise]]
+slug = "review-tests"
+kind = "review"
+title = "Find the tests that cannot catch anything"
+minutes = 15
+hints = [
+    "Start with each test's last lines. What do they compare, and where did each side come from?",
+    "Ask of every test: does it call the real function, does it check anything, and would it pass run alone?",
+    "Look for: a stand-in checked against itself, a missing assert, a very broad error type, a formula copied into the test, and a list shared by two tests.",
+]

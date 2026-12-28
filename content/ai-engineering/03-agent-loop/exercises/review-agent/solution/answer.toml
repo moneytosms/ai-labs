@@ -1,0 +1,26 @@
+# model answer
+
+[[finding]]
+file = "booking_agent.py"
+line = 42
+why = "The model chooses what the customer is charged."
+
+[[finding]]
+file = "booking_agent.py"
+line = 46
+why = "Retrying without an idempotency key can book twice."
+
+[[finding]]
+file = "booking_agent.py"
+line = 64
+why = "All customers share one conversation history."
+
+[[finding]]
+file = "booking_agent.py"
+line = 73
+why = "Nothing stops the model looping forever."
+
+[[finding]]
+file = "booking_agent.py"
+line = 84
+why = "A failed tool is reported to the model as success."

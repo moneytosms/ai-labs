@@ -1,0 +1,18 @@
+{
+  "title": "One reply with two tool calls",
+  "width": 820,
+  "height": 360,
+  "nodes": [
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 110, "w": 150, "h": 130, "label": "model()", "color": "teal"},
+    {"id": "loop", "shape": "icon", "icon": "laptop", "x": 330, "y": 110, "w": 150, "h": 130, "label": "run_agent", "color": "blue"},
+    {"id": "t1", "shape": "icon", "icon": "database", "x": 650, "y": 20, "w": 150, "h": 130, "label": "check_stock"},
+    {"id": "t2", "shape": "icon", "icon": "calendar", "x": 650, "y": 200, "w": 150, "h": 130, "label": "book_repair"}
+  ],
+  "edges": [
+    {"id": "calls", "from": "model", "to": "loop", "label": "calls c1, c2", "bend": 60},
+    {"id": "back", "from": "loop", "to": "model", "label": "results c1, c2", "bend": 60, "dashed": true},
+    {"id": "a", "from": "loop", "to": "t1", "label": "c1"},
+    {"id": "b", "from": "loop", "to": "t2", "label": "c2"}
+  ],
+  "caption": "You write the middle. Each call goes to a tool, and each id comes back with one result."
+}

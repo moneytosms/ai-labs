@@ -1,0 +1,15 @@
+{
+  "title": "round() and half up can disagree on an exact half",
+  "width": 840,
+  "height": 380,
+  "caption": "round(2.5) is 2 but round(3.5) is 4. Under a half-up rule the books say 3 and 4.",
+  "nodes": [
+    {"id": "amount", "shape": "icon", "icon": "coins", "x": 20, "y": 130, "w": 150, "h": 104, "label": "2.5 cents", "color": "blue"},
+    {"id": "even", "shape": "icon", "icon": "cross", "x": 610, "y": 10, "w": 200, "h": 128, "label": "round(2.5)\ngives 2", "color": "red"},
+    {"id": "up", "shape": "icon", "icon": "tick", "x": 610, "y": 240, "w": 200, "h": 128, "label": "half up\ngives 3", "color": "green"}
+  ],
+  "edges": [
+    {"id": "r", "from": "amount", "to": "even", "label": "nearest even"},
+    {"id": "u", "from": "amount", "to": "up", "label": "rule in the books"}
+  ]
+}
