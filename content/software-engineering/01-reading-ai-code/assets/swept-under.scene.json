@@ -1,25 +1,21 @@
 {
-  "title": "A failed row is swept away and the file is still marked done",
-  "width": 820,
-  "height": 400,
+  "title": "A bad row is skipped and the job still reports success",
+  "width": 420,
+  "height": 470,
   "nodes": [
-    {"id": "file", "shape": "icon", "icon": "spreadsheet", "x": 20, "y": 50, "w": 150, "h": 128, "label": "stock file\n3 rows", "color": "blue"},
-    {"id": "job", "shape": "icon", "icon": "gear", "x": 320, "y": 50, "w": 150, "h": 104, "label": "import job", "color": "ink"},
-    {"id": "db", "shape": "icon", "icon": "database", "x": 630, "y": 50, "w": 150, "h": 128, "label": "stock\n0 rows", "color": "ink"},
-    {"id": "broom", "shape": "icon", "icon": "broom", "x": 250, "y": 260, "w": 170, "h": 128, "label": "except:\nlog, carry on", "color": "orange"},
-    {"id": "done", "shape": "icon", "icon": "flag", "x": 630, "y": 260, "w": 170, "h": 104, "label": "file: new", "color": "ink"}
-  ],
-  "edges": [
-    {"id": "read", "from": "file", "to": "job", "label": "rows"},
-    {"id": "save", "from": "job", "to": "db", "label": "save"},
-    {"id": "sweep", "from": "job", "to": "broom", "label": "row 2"},
-    {"id": "mark", "from": "job", "to": "done", "label": "done!"}
+    {"id": "file", "shape": "icon", "x": 0, "y": 0, "w": 190, "h": 104, "label": "stock file: 3", "color": "ink", "icon": "spreadsheet"},
+    {"id": "stock", "shape": "icon", "x": 220, "y": 0, "w": 180, "h": 104, "label": "stock: 0 rows", "color": "ink", "icon": "database"},
+    {"id": "r1", "shape": "box", "x": 0, "y": 120, "w": 190, "h": 62, "label": "BRK-01 pads\nwaiting", "color": "ink"},
+    {"id": "r2", "shape": "box", "x": 0, "y": 200, "w": 190, "h": 62, "label": "???\nwaiting", "color": "ink"},
+    {"id": "r3", "shape": "box", "x": 0, "y": 280, "w": 190, "h": 62, "label": "CHN-09 chain\nwaiting", "color": "ink"},
+    {"id": "broom", "shape": "icon", "x": 220, "y": 160, "w": 190, "h": 128, "label": "except:\nprint, go on", "color": "orange", "icon": "broom"},
+    {"id": "done", "shape": "icon", "x": 90, "y": 366, "w": 240, "h": 104, "label": "returns: ?", "color": "ink", "icon": "flag"}
   ],
   "steps": [
-    {"say": "A nightly job imports a stock file with three rows.", "show": ["read"], "flow": ["read"]},
-    {"say": "Rows 1 and 3 save fine.", "show": ["save"], "flow": ["save"], "label": {"db": "stock\n2 rows"}},
-    {"say": "Row 2 raises. The except block logs it and carries on.", "show": ["sweep"], "flow": ["sweep"], "highlight": ["broom"]},
-    {"say": "The loop ends, so the job marks the whole file as imported.", "show": ["mark"], "flow": ["mark"], "label": {"done": "file: DONE"}},
-    {"say": "No later run opens this file again. Row 2 is gone and the job reported success.", "highlight": ["broom", "done"]}
+    {"say": "save() will store good rows and raise ValueError on the bad one."},
+    {"say": "Row 1 saves.", "highlight": ["r1"], "label": {"r1": "BRK-01 pads\nsaved", "stock": "stock: 1 row"}},
+    {"say": "Row 2 raises. The except block prints it and carries on. Nothing keeps a note.", "show": ["broom"], "highlight": ["r2", "broom"], "label": {"r2": "???\nValueError"}},
+    {"say": "Row 3 saves. The stock table holds 2 of the 3 rows.", "highlight": ["r3"], "label": {"r3": "CHN-09 chain\nsaved", "stock": "stock: 2 rows"}},
+    {"say": "The function still returns True. Whoever called it files the job as done.", "highlight": ["done"], "label": {"done": "returns: True"}}
   ]
 }

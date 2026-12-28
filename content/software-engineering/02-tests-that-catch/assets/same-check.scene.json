@@ -1,24 +1,29 @@
 {
-  "title": "A test that passes on broken code, and one that does not",
-  "width": 840,
-  "height": 470,
+  "title": "Three inputs against the right rule and a mutant",
+  "width": 430,
+  "height": 440,
   "nodes": [
-    {"id": "easy", "shape": "icon", "icon": "checklist", "x": 330, "y": 10, "w": 170, "h": 128, "label": "$80 order\nships free", "color": "ink"},
-    {"id": "good", "shape": "icon", "icon": "page", "x": 20, "y": 180, "w": 170, "h": 128, "label": "right code\ntotal >= 50", "color": "blue"},
-    {"id": "bad", "shape": "icon", "icon": "mutant", "x": 650, "y": 180, "w": 170, "h": 128, "label": "mutant\ntotal > 50", "color": "orange"},
-    {"id": "edge", "shape": "icon", "icon": "checklist", "x": 330, "y": 340, "w": 170, "h": 128, "label": "$50 order\nships free", "color": "ink"}
-  ],
-  "edges": [
-    {"id": "easy-good", "from": "easy", "to": "good", "label": "pass"},
-    {"id": "easy-bad", "from": "easy", "to": "bad", "label": "pass"},
-    {"id": "edge-good", "from": "edge", "to": "good", "label": "pass"},
-    {"id": "edge-bad", "from": "edge", "to": "bad", "label": "FAIL"}
+    {"id": "ok", "shape": "icon", "x": 146, "y": 0, "w": 138, "h": 128, "label": "right code\ndays > 7", "color": "blue", "icon": "page"},
+    {"id": "bad", "shape": "icon", "x": 292, "y": 0, "w": 138, "h": 128, "label": "mutant\ndays >= 7", "color": "orange", "icon": "mutant"},
+    {"id": "test", "shape": "icon", "x": 0, "y": 0, "w": 138, "h": 104, "label": "your check", "color": "ink", "icon": "checklist"},
+    {"id": "d30", "shape": "box", "x": 0, "y": 140, "w": 138, "h": 38, "label": "is_late(30)", "color": "ink"},
+    {"id": "d30r", "shape": "box", "x": 146, "y": 140, "w": 138, "h": 38, "label": "True", "color": "green"},
+    {"id": "d30m", "shape": "box", "x": 292, "y": 140, "w": 138, "h": 38, "label": "True", "color": "green"},
+    {"id": "d1", "shape": "box", "x": 0, "y": 200, "w": 138, "h": 38, "label": "is_late(1)", "color": "ink"},
+    {"id": "d1r", "shape": "box", "x": 146, "y": 200, "w": 138, "h": 38, "label": "False", "color": "green"},
+    {"id": "d1m", "shape": "box", "x": 292, "y": 200, "w": 138, "h": 38, "label": "False", "color": "green"},
+    {"id": "d7", "shape": "box", "x": 0, "y": 260, "w": 138, "h": 38, "label": "is_late(7)", "color": "ink"},
+    {"id": "d7r", "shape": "box", "x": 146, "y": 260, "w": 138, "h": 38, "label": "False", "color": "green"},
+    {"id": "d7m", "shape": "box", "x": 292, "y": 260, "w": 138, "h": 38, "label": "True", "color": "red"},
+    {"id": "suite", "shape": "icon", "x": 65, "y": 330, "w": 300, "h": 104, "label": "suite: not run yet", "color": "ink", "icon": "flag"}
   ],
   "steps": [
-    {"say": "Rule: orders of $50 or more ship free. A mutant is the code with one small change.", "highlight": ["good", "bad"]},
-    {"say": "Check an $80 order. The right code passes.", "show": ["easy-good"], "flow": ["easy-good"]},
-    {"say": "The mutant passes too. This check cannot tell them apart.", "show": ["easy-bad"], "flow": ["easy-bad"], "highlight": ["bad"]},
-    {"say": "Now check exactly $50. The right code passes.", "show": ["edge", "edge-good"], "flow": ["edge-good"], "highlight": ["edge"]},
-    {"say": "The mutant fails. Only the edge separates them.", "show": ["edge-bad"], "flow": ["edge-bad"], "highlight": ["bad"], "label": {"bad": "caught\ntotal > 50"}}
+    {"say": "The rule: late after more than 7 days. The mutant differs by one character.", "highlight": ["ok", "bad"]},
+    {"say": "Check 30 days. Both versions say True.", "show": ["d30", "d30r", "d30m"], "highlight": ["d30"]},
+    {"say": "Check 1 day. Both say False.", "show": ["d1", "d1r", "d1m"], "highlight": ["d1"]},
+    {"say": "The suite is green on both. It cannot see the bug: the mutant survives.", "highlight": ["suite"], "label": {"suite": "green on both"}},
+    {"say": "Now try exactly 7 days. The right code says False.", "show": ["d7", "d7r"], "highlight": ["d7"]},
+    {"say": "The mutant says True. Only this input tells them apart.", "show": ["d7m"], "highlight": ["d7m"]},
+    {"say": "Assert is_late(7) is False. The mutant turns the suite red: caught.", "highlight": ["suite", "d7m"], "label": {"suite": "mutant: red, caught"}}
   ]
 }

@@ -1,21 +1,31 @@
 {
-  "title": "Five questions to ask of one change",
-  "width": 800,
-  "height": 500,
-  "caption": "Read once for intent. Then five more passes, one question each.",
+  "title": "Five questions asked along one booking request",
+  "width": 430,
+  "height": 540,
   "nodes": [
-    {"id": "change", "shape": "icon", "icon": "page", "x": 325, "y": 200, "w": 150, "h": 104, "label": "the change", "color": "ink"},
-    {"id": "input", "shape": "icon", "icon": "envelope", "x": 20, "y": 50, "w": 150, "h": 128, "label": "Input:\nwhat arrives?", "color": "blue"},
-    {"id": "failure", "shape": "icon", "icon": "fire", "x": 315, "y": 0, "w": 170, "h": 128, "label": "Failure:\nthen what?", "color": "red"},
-    {"id": "time", "shape": "icon", "icon": "clock", "x": 610, "y": 50, "w": 150, "h": 128, "label": "Time:\nwhose clock?", "color": "teal"},
-    {"id": "race", "shape": "icon", "icon": "crowd", "x": 110, "y": 360, "w": 150, "h": 128, "label": "Two at once:\nwho else?", "color": "orange"},
-    {"id": "trust", "shape": "icon", "icon": "attacker", "x": 530, "y": 360, "w": 150, "h": 128, "label": "Trust:\nwho wrote it?", "color": "red"}
+    {"id": "in", "shape": "icon", "x": 0, "y": 0, "w": 170, "h": 90, "label": "E3 at 10:00", "color": "ink", "icon": "envelope"},
+    {"id": "q0", "shape": "note", "x": 200, "y": 6, "w": 230, "h": 62, "label": "Input: what if\nthe time is missing?", "color": "blue"},
+    {"id": "when", "shape": "icon", "x": 0, "y": 112, "w": 170, "h": 90, "label": "slot \"10:00\"", "color": "ink", "icon": "clock"},
+    {"id": "q1", "shape": "note", "x": 200, "y": 118, "w": 230, "h": 62, "label": "Time: 10:00\nin which zone?", "color": "teal"},
+    {"id": "free", "shape": "icon", "x": 0, "y": 224, "w": 170, "h": 90, "label": "is it free?", "color": "ink", "icon": "magnifier"},
+    {"id": "q2", "shape": "note", "x": 200, "y": 230, "w": 230, "h": 62, "label": "Two at once: who\nelse asked just now?", "color": "orange"},
+    {"id": "save", "shape": "icon", "x": 0, "y": 336, "w": 170, "h": 90, "label": "INSERT E3", "color": "ink", "icon": "database"},
+    {"id": "q3", "shape": "note", "x": 200, "y": 342, "w": 230, "h": 62, "label": "Trust: who typed\nthe text E3?", "color": "red"},
+    {"id": "say", "shape": "icon", "x": 0, "y": 448, "w": 170, "h": 90, "label": "\"Booked!\"", "color": "ink", "icon": "chat"},
+    {"id": "q4", "shape": "note", "x": 200, "y": 454, "w": 230, "h": 62, "label": "Failure: did the\nINSERT really work?", "color": "red"}
   ],
   "edges": [
-    {"id": "e1", "from": "change", "to": "input"},
-    {"id": "e2", "from": "change", "to": "failure"},
-    {"id": "e3", "from": "change", "to": "time"},
-    {"id": "e4", "from": "change", "to": "race"},
-    {"id": "e5", "from": "change", "to": "trust"}
+    {"id": "e1", "from": "in", "to": "when"},
+    {"id": "e2", "from": "when", "to": "free"},
+    {"id": "e3", "from": "free", "to": "save"},
+    {"id": "e4", "from": "save", "to": "say"}
+  ],
+  "steps": [
+    {"say": "A booking request goes through five stops. Ask one question at each."},
+    {"say": "A request arrives: bike E3 at 10:00. What if a part is missing or strange?", "show": ["q0"], "highlight": ["in"]},
+    {"say": "The code reads the time. The text says 10:00 and nothing about where.", "show": ["q1", "e1"], "highlight": ["when"]},
+    {"say": "It checks the slot. Another request may be checking the same one.", "show": ["q2", "e2"], "highlight": ["free"]},
+    {"say": "It saves the bike's name, text that someone outside typed.", "show": ["q3", "e3"], "highlight": ["save"]},
+    {"say": "It answers the customer. Is that true if the save failed?", "show": ["q4", "e4"], "highlight": ["say"]}
   ]
 }

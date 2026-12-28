@@ -1,15 +1,20 @@
 {
-  "title": "Deleting a time zone is not converting it",
-  "width": 840,
-  "height": 380,
-  "caption": "For a shop 5 hours behind UTC, replace() keeps the digits and moves the moment 5 hours.",
+  "title": "The same digits, read in two zones, five hours apart",
+  "width": 430,
+  "height": 462,
+  "caption": "Converting changes the digits and keeps the moment. Deleting the zone keeps the digits and moves the moment.",
   "nodes": [
-    {"id": "sent", "shape": "icon", "icon": "clock", "x": 20, "y": 130, "w": 170, "h": 128, "label": "supplier sends\n23:00 UTC", "color": "blue"},
-    {"id": "good", "shape": "icon", "icon": "tick", "x": 640, "y": 20, "w": 170, "h": 128, "label": "converted:\n18:00 local", "color": "green"},
-    {"id": "bad", "shape": "icon", "icon": "cross", "x": 640, "y": 240, "w": 170, "h": 128, "label": "zone deleted:\n23:00 local", "color": "red"}
+    {"id": "sent", "shape": "icon", "x": 105, "y": 0, "w": 220, "h": 104, "label": "Sun 23:00 UTC", "color": "blue", "icon": "clock"},
+    {"id": "good", "shape": "box", "x": 0, "y": 160, "w": 214, "h": 62, "label": "astimezone(New York)\nSun 18:00 -05:00", "color": "green"},
+    {"id": "bad", "shape": "box", "x": 216, "y": 160, "w": 214, "h": 62, "label": "replace(tzinfo=None)\n23:00, no zone", "color": "red"},
+    {"id": "good-m", "shape": "box", "x": 0, "y": 280, "w": 214, "h": 62, "label": "still means\nSun 23:00 UTC", "color": "green"},
+    {"id": "bad-m", "shape": "box", "x": 216, "y": 280, "w": 214, "h": 62, "label": "read in New York:\nMon 04:00 UTC", "color": "red"},
+    {"id": "lost", "shape": "icon", "x": 216, "y": 356, "w": 214, "h": 104, "label": "5 hours later", "color": "red", "icon": "hourglass"}
   ],
   "edges": [
-    {"id": "conv", "from": "sent", "to": "good", "label": "astimezone()"},
-    {"id": "strip", "from": "sent", "to": "bad", "label": "replace(tzinfo=None)"}
+    {"id": "g", "from": "sent", "to": "good"},
+    {"id": "r", "from": "sent", "to": "bad"},
+    {"id": "g2", "from": "good", "to": "good-m"},
+    {"id": "r2", "from": "bad", "to": "bad-m"}
   ]
 }

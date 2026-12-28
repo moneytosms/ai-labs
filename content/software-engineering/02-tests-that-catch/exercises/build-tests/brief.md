@@ -4,8 +4,6 @@
 The rules are in the docstring of `invoice_total`. Test the rules, not the code. Work out each
 expected number yourself, from the rule, before you assert it.
 
-[[scene: grading]]
-
 `invoice_checks.py` starts with two finished examples. Copy their shape:
 
 1. Pick one rule. Say "labour costs $15.00 for every quarter hour started".

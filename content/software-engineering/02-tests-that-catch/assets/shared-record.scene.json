@@ -1,20 +1,23 @@
 {
-  "title": "One test leaves data that another depends on",
-  "width": 840,
-  "height": 420,
+  "title": "Two tests share one list, so order decides the result",
+  "width": 430,
+  "height": 480,
   "nodes": [
-    {"id": "a", "shape": "icon", "icon": "checklist", "x": 20, "y": 60, "w": 150, "h": 104, "label": "test A", "color": "blue"},
-    {"id": "db", "shape": "icon", "icon": "database", "x": 345, "y": 160, "w": 160, "h": 104, "label": "no member", "color": "ink"},
-    {"id": "b", "shape": "icon", "icon": "checklist", "x": 670, "y": 260, "w": 150, "h": 104, "label": "test B", "color": "orange"}
-  ],
-  "edges": [
-    {"id": "add", "from": "a", "to": "db", "label": "adds Sam"},
-    {"id": "read", "from": "b", "to": "db", "label": "expects Sam"}
+    {"id": "list", "shape": "icon", "x": 115, "y": 0, "w": 200, "h": 104, "label": "members = []", "color": "ink", "icon": "checklist"},
+    {"id": "a", "shape": "document", "x": 0, "y": 130, "w": 290, "h": 62, "label": "test_a:\nmembers.append('Sam')", "color": "blue"},
+    {"id": "b", "shape": "document", "x": 0, "y": 210, "w": 290, "h": 62, "label": "test_b:\nassert 'Sam' in members", "color": "orange"},
+    {"id": "both-a", "shape": "box", "x": 298, "y": 142, "w": 132, "h": 38, "label": "a: green", "color": "green"},
+    {"id": "both-b", "shape": "box", "x": 298, "y": 222, "w": 132, "h": 38, "label": "b: green", "color": "green"},
+    {"id": "alone", "shape": "frame", "x": 0, "y": 300, "w": 430, "h": 170, "label": "run test_b on its own", "color": "red"},
+    {"id": "empty", "shape": "box", "x": 10, "y": 350, "w": 180, "h": 38, "label": "members = []", "color": "ink"},
+    {"id": "red", "shape": "box", "x": 210, "y": 350, "w": 210, "h": 38, "label": "b: AssertionError", "color": "red"},
+    {"id": "fix", "shape": "box", "x": 55, "y": 412, "w": 320, "h": 38, "label": "fix: b adds Sam itself", "color": "green"}
   ],
   "steps": [
-    {"say": "Two tests share one database.", "highlight": ["db"]},
-    {"say": "Test A adds a member, Sam.", "show": ["add"], "flow": ["add"], "label": {"db": "member: Sam"}},
-    {"say": "Test B looks Sam up and passes, but only because A ran first.", "show": ["read"], "flow": ["read"], "label": {"b": "B: green"}},
-    {"say": "Run B on its own and it fails. The code did not change.", "flow": ["read"], "highlight": ["b"], "label": {"a": "A: not run", "db": "no member", "b": "B: RED"}}
+    {"say": "One list lives outside both tests."},
+    {"say": "test_a runs first and adds Sam.", "show": ["both-a"], "highlight": ["a"], "label": {"list": "members = ['Sam']"}},
+    {"say": "test_b finds Sam and passes, using what test_a left behind.", "show": ["both-b"], "highlight": ["b"]},
+    {"say": "Run test_b alone. The list starts empty, so it fails. No code changed.", "show": ["alone", "empty", "red"], "highlight": ["red"]},
+    {"say": "Give each test its own data. Then order cannot matter.", "show": ["fix"], "highlight": ["fix"]}
   ]
 }

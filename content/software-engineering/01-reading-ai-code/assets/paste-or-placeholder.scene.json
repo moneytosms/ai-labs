@@ -1,15 +1,19 @@
 {
-  "title": "Outside text pasted into SQL, or sent beside it",
-  "width": 840,
-  "height": 400,
-  "caption": "Pasted text becomes part of the program. A placeholder keeps it as data.",
+  "title": "The same hostile text pasted into SQL and sent beside it",
+  "width": 430,
+  "height": 480,
+  "caption": "Pasted, the quote ends the text early and OR '1'='1' matches every row. Sent with ?, the whole string is one odd code.",
   "nodes": [
-    {"id": "evil", "shape": "icon", "icon": "attacker", "x": 20, "y": 130, "w": 170, "h": 128, "label": "supplier sends\nx' OR '1'='1", "color": "red"},
-    {"id": "pasted", "shape": "icon", "icon": "fire", "x": 620, "y": 20, "w": 200, "h": 128, "label": "pasted in the SQL:\ntext runs as code", "color": "red"},
-    {"id": "held", "shape": "icon", "icon": "shield", "x": 620, "y": 250, "w": 200, "h": 128, "label": "sent with ?:\njust a value", "color": "green"}
+    {"id": "evil", "shape": "icon", "x": 75, "y": 0, "w": 280, "h": 104, "label": "code = x' OR '1'='1", "color": "red", "icon": "attacker"},
+    {"id": "pasted", "shape": "document", "x": 0, "y": 140, "w": 212, "h": 110, "label": "SELECT phone\nFROM customers\nWHERE code =\n'x' OR '1'='1'", "color": "red"},
+    {"id": "held", "shape": "document", "x": 218, "y": 140, "w": 212, "h": 110, "label": "SELECT phone\nFROM customers\nWHERE code = ?\nvalue sent apart", "color": "green"},
+    {"id": "leak", "shape": "icon", "x": 6, "y": 300, "w": 200, "h": 176, "label": "3 rows:\n555-0101\n555-0102\n555-0103", "color": "red", "icon": "database"},
+    {"id": "none", "shape": "icon", "x": 224, "y": 300, "w": 200, "h": 128, "label": "0 rows:\nno such code", "color": "green", "icon": "shield"}
   ],
   "edges": [
-    {"id": "p", "from": "evil", "to": "pasted", "label": "f\"... '{code}'\""},
-    {"id": "h", "from": "evil", "to": "held", "label": "\"... = ?\", (code,)"}
+    {"id": "p", "from": "evil", "to": "pasted"},
+    {"id": "h", "from": "evil", "to": "held"},
+    {"id": "p2", "from": "pasted", "to": "leak"},
+    {"id": "h2", "from": "held", "to": "none"}
   ]
 }
