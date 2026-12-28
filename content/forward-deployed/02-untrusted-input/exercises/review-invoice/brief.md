@@ -2,6 +2,8 @@
 
 `agent.py` reads a supplier invoice, asks a model what is in it, then acts: fetches the supplier's purchase order, downloads a status page and pays. Anyone who can email Spoke an invoice controls the text in it.
 
+[[scene: brief-agent]]
+
 Read it without running it. There are **five security flaws**. Record each in `answer.toml`:
 
 ```toml

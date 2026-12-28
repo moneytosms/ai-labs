@@ -1,0 +1,64 @@
+{
+  "title": "Baseline, target and guard metric",
+  "width": 800,
+  "height": 330,
+  "nodes": [
+    {
+      "id": "watch",
+      "shape": "icon",
+      "icon": "stopwatch",
+      "x": 20,
+      "y": 20,
+      "w": 140,
+      "h": 120,
+      "label": "Today",
+      "color": "ink"
+    },
+    {
+      "id": "base",
+      "shape": "meter",
+      "x": 200,
+      "y": 55,
+      "w": 420,
+      "h": 50,
+      "label": "baseline",
+      "color": "orange",
+      "value": 0.8
+    },
+    {
+      "id": "goal",
+      "shape": "icon",
+      "icon": "target",
+      "x": 20,
+      "y": 180,
+      "w": 140,
+      "h": 120,
+      "label": "Target",
+      "color": "ink"
+    },
+    {
+      "id": "aim",
+      "shape": "meter",
+      "x": 200,
+      "y": 215,
+      "w": 420,
+      "h": 50,
+      "label": "half of it",
+      "color": "green",
+      "value": 0.4
+    },
+    {
+      "id": "guard",
+      "shape": "icon",
+      "icon": "shield",
+      "x": 650,
+      "y": 110,
+      "w": 140,
+      "h": 120,
+      "label": "Wrong: 0",
+      "color": "red"
+    }
+  ],
+  "edges": [],
+  "caption": "Measure today, name the target and date, and name what must not get worse: here, wrong answers to customers."
+}

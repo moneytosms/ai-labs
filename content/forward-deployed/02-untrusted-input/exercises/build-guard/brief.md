@@ -2,6 +2,8 @@
 
 Spoke's agent can read invoices, look up suppliers, send email and mark invoices paid. The model only *proposes* calls. `Guard` in `guard.py` decides whether they happen. It never trusts anything the model says about permission.
 
+[[scene: brief-guard]]
+
 ## Rules
 
 1. **Roles.** A role may use only the tools listed for it. An unknown role or tool is refused.

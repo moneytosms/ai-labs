@@ -1,0 +1,133 @@
+{
+  "title": "Untrusted content switches the outbound tools off",
+  "width": 860,
+  "height": 400,
+  "nodes": [
+    {
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 330,
+      "y": 140,
+      "w": 160,
+      "h": 120,
+      "label": "Clean",
+      "color": "green"
+    },
+    {
+      "id": "pdf",
+      "shape": "icon",
+      "icon": "poisoned-page",
+      "x": 30,
+      "y": 140,
+      "w": 140,
+      "h": 120,
+      "label": "Invoice",
+      "color": "orange"
+    },
+    {
+      "id": "look",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 660,
+      "y": 10,
+      "w": 160,
+      "h": 120,
+      "label": "lookup: on",
+      "color": "green"
+    },
+    {
+      "id": "mail",
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 660,
+      "y": 140,
+      "w": 160,
+      "h": 120,
+      "label": "email: on",
+      "color": "green"
+    },
+    {
+      "id": "web",
+      "shape": "icon",
+      "icon": "browser",
+      "x": 660,
+      "y": 270,
+      "w": 160,
+      "h": 120,
+      "label": "web: on",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "read",
+      "from": "pdf",
+      "to": "bot",
+      "label": "read"
+    },
+    {
+      "id": "l",
+      "from": "bot",
+      "to": "look",
+      "label": ""
+    },
+    {
+      "id": "m",
+      "from": "bot",
+      "to": "mail",
+      "label": ""
+    },
+    {
+      "id": "w",
+      "from": "bot",
+      "to": "web",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "say": "A fresh session. Every tool this role has is available.",
+      "highlight": [
+        "look",
+        "mail",
+        "web"
+      ]
+    },
+    {
+      "say": "The agent reads a supplier's invoice. The session is now tainted.",
+      "show": [
+        "read"
+      ],
+      "flow": [
+        "read"
+      ],
+      "highlight": [
+        "bot"
+      ],
+      "label": {
+        "bot": "Tainted"
+      }
+    },
+    {
+      "say": "Every tool that can send data out is removed. Lookups still work.",
+      "flow": [
+        "l"
+      ],
+      "highlight": [
+        "mail",
+        "web"
+      ],
+      "label": {
+        "mail": "email: off",
+        "web": "web: off"
+      }
+    },
+    {
+      "say": "The flag never wears off: the hostile text is still in the context.",
+      "highlight": [
+        "bot"
+      ]
+    }
+  ]
+}

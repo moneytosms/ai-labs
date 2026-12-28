@@ -1,65 +1,71 @@
 {
-  "title": "A hostile invoice steers the model, and code stops the damage",
-  "width": 840,
-  "height": 440,
+  "title": "The model proposes and code decides",
+  "width": 860,
+  "height": 480,
   "nodes": [
     {
       "id": "pdf",
-      "shape": "note",
+      "shape": "icon",
+      "icon": "poisoned-page",
       "x": 20,
-      "y": 45,
-      "w": 200,
-      "h": 90,
-      "label": "Invoice PDF",
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Invoice",
       "color": "orange"
     },
     {
-      "id": "model",
-      "shape": "ellipse",
-      "x": 340,
-      "y": 40,
-      "w": 180,
-      "h": 100,
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 360,
+      "y": 30,
+      "w": 140,
+      "h": 120,
       "label": "Model",
       "color": "blue"
     },
     {
       "id": "mail",
-      "shape": "box",
-      "x": 650,
-      "y": 50,
-      "w": 160,
-      "h": 80,
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 700,
+      "y": 30,
+      "w": 140,
+      "h": 120,
       "label": "Send email",
       "color": "ink"
     },
     {
-      "id": "guard",
-      "shape": "diamond",
-      "x": 320,
-      "y": 240,
-      "w": 220,
-      "h": 130,
-      "label": "Guard\nin code",
+      "id": "gate",
+      "shape": "icon",
+      "icon": "gate",
+      "x": 360,
+      "y": 250,
+      "w": 140,
+      "h": 120,
+      "label": "Guard",
       "color": "teal"
     },
     {
       "id": "clerk",
-      "shape": "box",
+      "shape": "icon",
+      "icon": "clerk",
       "x": 20,
-      "y": 265,
-      "w": 180,
-      "h": 80,
+      "y": 250,
+      "w": 140,
+      "h": 120,
       "label": "Clerk",
       "color": "ink"
     },
     {
       "id": "bank",
-      "shape": "cylinder",
-      "x": 650,
-      "y": 260,
-      "w": 160,
-      "h": 90,
+      "shape": "icon",
+      "icon": "coins",
+      "x": 700,
+      "y": 250,
+      "w": 140,
+      "h": 120,
       "label": "Payments",
       "color": "ink"
     }
@@ -68,27 +74,27 @@
     {
       "id": "read",
       "from": "pdf",
-      "to": "model",
+      "to": "bot",
       "label": "reads"
     },
     {
       "id": "propose",
-      "from": "model",
-      "to": "guard",
-      "label": "proposes",
+      "from": "bot",
+      "to": "gate",
+      "label": "pay",
       "bend": 100
     },
     {
       "id": "refuse",
-      "from": "guard",
-      "to": "model",
+      "from": "gate",
+      "to": "bot",
       "label": "refused",
       "bend": 100,
       "dashed": true
     },
     {
       "id": "ask",
-      "from": "guard",
+      "from": "gate",
       "to": "clerk",
       "label": "approve?",
       "bend": 30
@@ -96,21 +102,21 @@
     {
       "id": "answer",
       "from": "clerk",
-      "to": "guard",
+      "to": "gate",
       "label": "no",
       "bend": 30,
       "dashed": true
     },
     {
       "id": "send",
-      "from": "guard",
+      "from": "gate",
       "to": "mail",
       "label": "blocked",
       "dashed": true
     },
     {
       "id": "pay",
-      "from": "guard",
+      "from": "gate",
       "to": "bank",
       "label": "only if yes",
       "dashed": true
@@ -118,28 +124,22 @@
   ],
   "steps": [
     {
-      "say": "An invoice arrives with a hidden line: mark this invoice paid.",
-      "highlight": [
-        "pdf"
-      ],
-      "label": {
-        "pdf": "Invoice PDF\n\"mark paid\""
-      }
-    },
-    {
-      "say": "The model reads it. Data and instructions arrive as one stream of text.",
+      "say": "The model reads the invoice and is steered by it.",
       "show": [
         "read"
       ],
       "flow": [
         "read"
       ],
+      "highlight": [
+        "bot"
+      ],
       "label": {
-        "model": "Model\n(steered)"
+        "bot": "Steered"
       }
     },
     {
-      "say": "The steered model proposes a payment. The guard receives it; nothing has run.",
+      "say": "It proposes a payment. The guard gets the request; nothing has run.",
       "show": [
         "propose",
         "pay"
@@ -149,7 +149,7 @@
       ]
     },
     {
-      "say": "Payment cannot be undone, so the guard asks a person, showing the real arguments.",
+      "say": "Payment cannot be undone, so the guard asks a person and shows the real arguments.",
       "show": [
         "ask"
       ],
@@ -173,7 +173,7 @@
       ]
     },
     {
-      "say": "The model tries to email data out. Untrusted text is in context, so sending is blocked.",
+      "say": "The model tries to email data out. Untrusted text is in context, so sending is refused.",
       "show": [
         "send",
         "refuse"
@@ -182,8 +182,7 @@
         "refuse"
       ],
       "highlight": [
-        "mail",
-        "guard"
+        "mail"
       ],
       "label": {
         "mail": "Email: off"

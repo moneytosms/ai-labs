@@ -1,0 +1,89 @@
+{
+  "title": "From a messy export to the three numbers",
+  "width": 860,
+  "height": 400,
+  "nodes": [
+    {
+      "id": "raw",
+      "shape": "icon",
+      "icon": "spreadsheet",
+      "x": 20,
+      "y": 140,
+      "w": 140,
+      "h": 120,
+      "label": "tickets.csv",
+      "color": "ink"
+    },
+    {
+      "id": "clean",
+      "shape": "icon",
+      "icon": "funnel",
+      "x": 250,
+      "y": 140,
+      "w": 140,
+      "h": 120,
+      "label": "clean",
+      "color": "blue"
+    },
+    {
+      "id": "tot",
+      "shape": "icon",
+      "icon": "stopwatch",
+      "x": 520,
+      "y": 10,
+      "w": 180,
+      "h": 120,
+      "label": "totals",
+      "color": "teal"
+    },
+    {
+      "id": "score",
+      "shape": "icon",
+      "icon": "target",
+      "x": 520,
+      "y": 140,
+      "w": 180,
+      "h": 120,
+      "label": "score",
+      "color": "teal"
+    },
+    {
+      "id": "best",
+      "shape": "icon",
+      "icon": "flag",
+      "x": 520,
+      "y": 270,
+      "w": 180,
+      "h": 120,
+      "label": "best_target",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "raw",
+      "to": "clean",
+      "label": ""
+    },
+    {
+      "id": "a",
+      "from": "clean",
+      "to": "tot",
+      "label": ""
+    },
+    {
+      "id": "b",
+      "from": "clean",
+      "to": "score",
+      "label": ""
+    },
+    {
+      "id": "c",
+      "from": "clean",
+      "to": "best",
+      "label": ""
+    }
+  ],
+  "caption": "Everything starts from the cleaned tickets. score also runs classify on each message."
+}

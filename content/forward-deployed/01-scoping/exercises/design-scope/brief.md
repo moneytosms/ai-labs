@@ -4,6 +4,8 @@ You interviewed two people at Spoke. Write the memo you would send back in `desi
 
 People contradict each other and themselves, and the most important fact may be said in passing. Read it twice.
 
+[[scene: brief-people]]
+
 ## Interview
 
 *Dana runs operations for all 40 shops. Kim works the front desk at one of them.*

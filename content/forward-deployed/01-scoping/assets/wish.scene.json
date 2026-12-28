@@ -1,0 +1,70 @@
+{
+  "title": "A wish compared with a project",
+  "width": 800,
+  "height": 300,
+  "nodes": [
+    {
+      "id": "dana",
+      "shape": "icon",
+      "icon": "manager",
+      "x": 30,
+      "y": 90,
+      "w": 140,
+      "h": 120,
+      "label": "Dana",
+      "color": "ink"
+    },
+    {
+      "id": "say",
+      "shape": "note",
+      "x": 210,
+      "y": 30,
+      "w": 200,
+      "h": 80,
+      "label": "\"We want AI\nfor the desk\"",
+      "color": "orange"
+    },
+    {
+      "id": "who",
+      "shape": "icon",
+      "icon": "crowd",
+      "x": 480,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Who?",
+      "color": "red"
+    },
+    {
+      "id": "task",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 630,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "What task?",
+      "color": "red"
+    },
+    {
+      "id": "num",
+      "shape": "icon",
+      "icon": "ruler",
+      "x": 555,
+      "y": 170,
+      "w": 140,
+      "h": 120,
+      "label": "What number?",
+      "color": "red"
+    }
+  ],
+  "edges": [
+    {
+      "id": "says",
+      "from": "dana",
+      "to": "say",
+      "label": ""
+    }
+  ],
+  "caption": "A wish names no user, no task and no number. You cannot build it, or tell whether you succeeded."
+}

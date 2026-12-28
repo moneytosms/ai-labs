@@ -1,0 +1,73 @@
+{
+  "title": "Ticket count and desk minutes rank differently",
+  "width": 800,
+  "height": 340,
+  "nodes": [
+    {
+      "id": "cal",
+      "shape": "icon",
+      "icon": "calendar",
+      "x": 20,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Bookings",
+      "color": "ink"
+    },
+    {
+      "id": "bn",
+      "shape": "text",
+      "x": 180,
+      "y": 70,
+      "w": 200,
+      "h": 40,
+      "label": "60 x 1 min",
+      "color": "ink"
+    },
+    {
+      "id": "bm",
+      "shape": "meter",
+      "x": 420,
+      "y": 65,
+      "w": 340,
+      "h": 50,
+      "label": "60 min",
+      "color": "blue",
+      "value": 0.4
+    },
+    {
+      "id": "bike",
+      "shape": "icon",
+      "icon": "bike",
+      "x": 20,
+      "y": 190,
+      "w": 140,
+      "h": 120,
+      "label": "Status calls",
+      "color": "ink"
+    },
+    {
+      "id": "sn",
+      "shape": "text",
+      "x": 180,
+      "y": 230,
+      "w": 200,
+      "h": 40,
+      "label": "30 x 5 min",
+      "color": "ink"
+    },
+    {
+      "id": "sm",
+      "shape": "meter",
+      "x": 420,
+      "y": 225,
+      "w": 340,
+      "h": 50,
+      "label": "150 min",
+      "color": "orange",
+      "value": 1.0
+    }
+  ],
+  "edges": [],
+  "caption": "Bookings are twice as common, but status calls cost two and a half times the minutes. Rank by minutes, not count."
+}

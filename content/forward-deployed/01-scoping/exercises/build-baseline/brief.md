@@ -4,6 +4,8 @@
 
 Implement the functions in `baseline.py`. Each takes plain data and returns plain data.
 
+[[scene: brief-numbers]]
+
 ## Cleaning rules
 
 The columns are `id, created, category, message, minutes`.
