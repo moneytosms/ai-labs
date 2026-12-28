@@ -1,58 +1,77 @@
 {
-  "title": "A queue fills when calls arrive faster than the limit allows",
-  "width": 880,
-  "height": 420,
+  "title": "A Monday rush, and the line that will not clear",
+  "width": 436,
+  "height": 470,
   "nodes": [
     {
-      "id": "arrive",
+      "id": "in",
       "shape": "icon",
-      "x": 20,
-      "y": 130,
-      "w": 170,
+      "x": 0,
+      "y": 0,
+      "w": 145,
       "h": 120,
-      "label": "60 a minute",
+      "label": "in\n0.33 a sec",
       "color": "blue",
       "icon": "crowd"
     },
     {
       "id": "line",
       "shape": "icon",
-      "x": 350,
-      "y": 130,
-      "w": 180,
-      "h": 130,
-      "label": "Queue\nempty",
+      "x": 0,
+      "y": 170,
+      "w": 145,
+      "h": 120,
+      "label": "0 waiting",
       "color": "orange",
       "icon": "queue"
     },
     {
-      "id": "neck",
+      "id": "out",
       "shape": "icon",
-      "x": 690,
-      "y": 130,
-      "w": 170,
+      "x": 0,
+      "y": 340,
+      "w": 145,
       "h": 120,
-      "label": "40 a minute",
+      "label": "out\n0.33 a sec",
       "color": "teal",
       "icon": "bottleneck"
     },
     {
-      "id": "clock",
-      "shape": "icon",
-      "x": 355,
+      "id": "time",
+      "shape": "box",
+      "x": 233,
       "y": 10,
-      "w": 170,
+      "w": 194,
+      "h": 60,
+      "label": "08:59",
+      "color": "ink"
+    },
+    {
+      "id": "math",
+      "shape": "box",
+      "x": 233,
+      "y": 100,
+      "w": 194,
       "h": 100,
-      "label": "no wait",
-      "color": "ink",
-      "icon": "hourglass"
+      "label": "all get through",
+      "color": "ink"
+    },
+    {
+      "id": "wait",
+      "shape": "box",
+      "x": 223,
+      "y": 230,
+      "w": 213,
+      "h": 60,
+      "label": "wait: 0 s",
+      "color": "ink"
     },
     {
       "id": "busy",
       "shape": "icon",
-      "x": 20,
-      "y": 300,
-      "w": 170,
+      "x": 262,
+      "y": 340,
+      "w": 136,
       "h": 110,
       "label": "told: busy",
       "color": "red",
@@ -61,69 +80,126 @@
   ],
   "edges": [
     {
-      "id": "in",
-      "from": "arrive",
+      "id": "a",
+      "from": "in",
       "to": "line"
     },
     {
-      "id": "out",
+      "id": "b",
       "from": "line",
-      "to": "neck"
+      "to": "out"
     },
     {
       "id": "no",
-      "from": "arrive",
+      "from": "line",
       "to": "busy"
     }
   ],
   "steps": [
     {
-      "say": "Calls arrive at 60 a minute. The limit lets 40 a minute through.",
-      "highlight": [
-        "neck"
-      ],
+      "say": "A quiet minute. 0.33 calls a second arrive and all get through. Nobody waits.",
       "flow": [
-        "in",
-        "out"
+        "a",
+        "b"
       ]
     },
     {
-      "say": "After one minute, 20 are waiting. The last in line waits 30 seconds.",
+      "say": "The rush: 1 a second arrives. The output limit lets 40 a minute out, which is 0.67 a second.",
+      "highlight": [
+        "out"
+      ],
       "flow": [
-        "in"
+        "a",
+        "b"
       ],
       "label": {
-        "line": "Queue\n20 waiting",
-        "clock": "30 s"
+        "time": "09:00 rush",
+        "out": "out\n0.67 a sec",
+        "math": "1.0 - 0.67\n= 0.33 more\nin line each sec",
+        "in": "in\n1.0 a sec"
       }
     },
     {
-      "say": "After ten minutes, 200 are waiting. That is a 5 minute wait.",
+      "say": "One minute on, 20 are in line. A new call waits behind all of them: 30 seconds.",
+      "highlight": [
+        "wait"
+      ],
+      "flow": [
+        "a",
+        "b"
+      ],
+      "label": {
+        "time": "09:01",
+        "line": "20 waiting",
+        "wait": "wait: 30 s"
+      }
+    },
+    {
+      "say": "Ten minutes on, if nobody asks twice: 200 in line and a 5 minute wait.",
       "highlight": [
         "line",
-        "clock"
+        "wait"
       ],
       "flow": [
-        "in"
+        "a",
+        "b"
       ],
       "label": {
-        "line": "Queue\n200 waiting",
-        "clock": "5 minutes"
+        "time": "09:10",
+        "line": "200 waiting",
+        "wait": "wait: 5 min"
       }
     },
     {
-      "say": "So cap the wait at 6 seconds: 4 may queue, and the rest are told at once.",
+      "say": "If the rush ends now, the line shrinks by 0.33 a second. Slow, but it would be empty by 09:20.",
+      "highlight": [
+        "math"
+      ],
+      "flow": [
+        "a",
+        "b"
+      ],
+      "label": {
+        "time": "09:10 calm",
+        "math": "0.67 - 0.33\n= empty in\n10 minutes",
+        "in": "in\n0.33 a sec"
+      }
+    },
+    {
+      "say": "But mechanics give up after 20 s and ask again. Old calls stay in line: 0.33 new + 0.33 repeats in, 0.67 out.",
+      "highlight": [
+        "math",
+        "line"
+      ],
+      "flow": [
+        "a",
+        "b"
+      ],
+      "label": {
+        "math": "0.67 - 0.67\n= the line\nnever shrinks",
+        "in": "in\n0.67 a sec"
+      }
+    },
+    {
+      "say": "Replay the rush with a rule: at most 4 may wait, which is 6 seconds. The rest are told at once.",
       "show": [
         "no",
         "busy"
       ],
+      "highlight": [
+        "line",
+        "busy"
+      ],
       "flow": [
         "no",
-        "out"
+        "b"
       ],
       "label": {
-        "line": "Queue\n4 at most",
-        "clock": "6 s cap"
+        "time": "09:00, capped",
+        "in": "in\n1.0 a sec",
+        "line": "4 at most",
+        "wait": "wait: 6 s at most",
+        "math": "4 / 0.67\n= 6 s"
       }
     }
   ]

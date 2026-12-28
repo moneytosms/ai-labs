@@ -1,39 +1,39 @@
 {
-  "title": "The three states of a circuit breaker",
-  "caption": "Failures open it. After a cooldown, one trial: success closes it, failure opens it again.",
-  "width": 860,
-  "height": 460,
+  "title": "What moves the breaker from state to state",
+  "caption": "allow() answers: may I send? record_success() and record_failure() report how it went.",
+  "width": 436,
+  "height": 430,
   "nodes": [
     {
       "id": "closed",
       "shape": "icon",
-      "x": 20,
-      "y": 40,
-      "w": 180,
-      "h": 130,
-      "label": "Closed\ncalls pass",
+      "x": 0,
+      "y": 0,
+      "w": 152,
+      "h": 140,
+      "label": "CLOSED\nallow: yes",
       "color": "green",
       "icon": "breaker-closed"
     },
     {
       "id": "open",
       "shape": "icon",
-      "x": 650,
-      "y": 40,
-      "w": 180,
-      "h": 130,
-      "label": "Open\nfail at once",
+      "x": 284,
+      "y": 0,
+      "w": 152,
+      "h": 140,
+      "label": "OPEN\nallow: no",
       "color": "red",
       "icon": "breaker-open"
     },
     {
       "id": "half",
       "shape": "icon",
-      "x": 340,
-      "y": 310,
-      "w": 180,
-      "h": 130,
-      "label": "Half-open\none trial",
+      "x": 123,
+      "y": 280,
+      "w": 190,
+      "h": 140,
+      "label": "HALF-OPEN\nallow: yes once",
       "color": "orange",
       "icon": "magnifier"
     }
@@ -43,26 +43,26 @@
       "id": "trip",
       "from": "closed",
       "to": "open",
-      "label": "failures"
+      "label": "3 failures"
     },
     {
       "id": "cool",
       "from": "open",
       "to": "half",
-      "label": "cooldown"
+      "label": "30 s pass"
     },
     {
       "id": "bad",
       "from": "half",
       "to": "open",
-      "label": "trial fails",
-      "bend": 130
+      "label": "failure",
+      "bend": 110
     },
     {
       "id": "ok",
       "from": "half",
       "to": "closed",
-      "label": "it works"
+      "label": "success"
     }
   ]
 }

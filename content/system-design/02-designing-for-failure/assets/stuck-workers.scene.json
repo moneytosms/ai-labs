@@ -1,60 +1,59 @@
 {
-  "title": "A slow model takes the whole booking site down",
-  "width": 880,
+  "title": "A slow model takes every worker",
+  "width": 436,
   "height": 440,
   "nodes": [
     {
       "id": "chat",
       "shape": "icon",
-      "x": 20,
-      "y": 40,
-      "w": 160,
-      "h": 110,
-      "label": "Assistant",
+      "x": 0,
+      "y": 0,
+      "w": 152,
+      "h": 120,
+      "label": "1 question\na second",
       "color": "teal",
       "icon": "chat"
     },
     {
-      "id": "cust",
-      "shape": "icon",
-      "x": 20,
-      "y": 300,
-      "w": 160,
-      "h": 110,
-      "label": "Booking",
-      "color": "blue",
-      "icon": "customer"
-    },
-    {
-      "id": "site",
-      "shape": "icon",
-      "x": 340,
-      "y": 160,
-      "w": 180,
-      "h": 130,
-      "label": "20 workers",
-      "color": "ink",
-      "icon": "server"
-    },
-    {
       "id": "model",
       "shape": "icon",
-      "x": 690,
-      "y": 40,
-      "w": 170,
+      "x": 284,
+      "y": 0,
+      "w": 152,
       "h": 120,
-      "label": "Model: 2 s",
+      "label": "model\n2 s a reply",
       "color": "ink",
       "icon": "robot"
     },
     {
+      "id": "pool",
+      "shape": "box",
+      "x": 123,
+      "y": 180,
+      "w": 190,
+      "h": 100,
+      "label": "20 workers\n\u25a0\u25a0\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\n\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1",
+      "color": "ink"
+    },
+    {
+      "id": "cust",
+      "shape": "icon",
+      "x": 0,
+      "y": 320,
+      "w": 152,
+      "h": 120,
+      "label": "booking",
+      "color": "blue",
+      "icon": "customer"
+    },
+    {
       "id": "fire",
       "shape": "icon",
-      "x": 360,
-      "y": 10,
-      "w": 140,
-      "h": 110,
-      "label": "Site down",
+      "x": 284,
+      "y": 320,
+      "w": 152,
+      "h": 120,
+      "label": "no worker",
       "color": "red",
       "icon": "fire"
     }
@@ -63,32 +62,29 @@
     {
       "id": "q",
       "from": "chat",
-      "to": "site"
+      "to": "pool"
     },
     {
       "id": "m",
-      "from": "site",
+      "from": "pool",
       "to": "model"
     },
     {
       "id": "b",
       "from": "cust",
-      "to": "site"
+      "to": "pool"
     }
   ],
   "steps": [
     {
-      "say": "One assistant question a second, 2 seconds each: 2 of 20 workers are busy.",
+      "say": "A normal day. Each question holds a worker for 2 seconds, so 2 of the 20 are busy.",
       "flow": [
         "q",
         "m"
-      ],
-      "label": {
-        "site": "20 workers\n2 busy"
-      }
+      ]
     },
     {
-      "say": "The model slows to 40 seconds. Each question now holds its worker 20 times longer.",
+      "say": "The model slows to 40 seconds. No question finishes soon, but one more arrives every second.",
       "highlight": [
         "model"
       ],
@@ -97,35 +93,47 @@
         "m"
       ],
       "label": {
-        "model": "Model: 40 s"
+        "model": "model\n40 s a reply"
       }
     },
     {
-      "say": "Within 20 seconds every worker is waiting on the model.",
+      "say": "About 10 seconds in, 10 workers are waiting.",
       "highlight": [
-        "site"
+        "pool"
       ],
       "flow": [
         "q"
       ],
       "label": {
-        "site": "20 workers\n20 busy"
+        "pool": "20 workers\n\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\n\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1\u25a1"
       }
     },
     {
-      "say": "A customer booking a repair needs no model, and still cannot get a worker.",
+      "say": "About 20 seconds in, all 20 are waiting. The questions wanted 40.",
+      "highlight": [
+        "pool"
+      ],
+      "flow": [
+        "q"
+      ],
+      "label": {
+        "pool": "20 workers\n\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\n\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0\u25a0"
+      }
+    },
+    {
+      "say": "A customer books a repair. That needs no model, only a worker, and there is none.",
       "show": [
         "fire"
       ],
       "highlight": [
-        "cust",
-        "fire"
+        "fire",
+        "cust"
       ],
       "flow": [
         "b"
       ],
       "label": {
-        "cust": "Waiting"
+        "cust": "booking\nwaits"
       }
     }
   ]

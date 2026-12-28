@@ -1,122 +1,167 @@
 {
-  "title": "One busy minute fills the output limit first",
-  "width": 880,
-  "height": 420,
+  "title": "Counting one minute against three limits",
+  "width": 436,
+  "height": 470,
   "nodes": [
     {
-      "id": "shops",
+      "id": "calls",
       "shape": "icon",
-      "x": 20,
-      "y": 150,
-      "w": 150,
-      "h": 120,
-      "label": "60 calls\nin a minute",
+      "x": 0,
+      "y": 90,
+      "w": 133,
+      "h": 110,
+      "label": "call 1",
       "color": "blue",
       "icon": "crowd"
     },
     {
       "id": "rpm",
-      "shape": "meter",
-      "x": 320,
-      "y": 50,
-      "w": 380,
-      "h": 50,
-      "label": "requests 60 of 80",
-      "color": "teal",
-      "value": 0.75
+      "shape": "box",
+      "x": 209,
+      "y": 0,
+      "w": 227,
+      "h": 90,
+      "label": "requests\n1 of 80",
+      "color": "teal"
     },
     {
       "id": "itpm",
-      "shape": "meter",
-      "x": 320,
-      "y": 185,
-      "w": 380,
-      "h": 50,
-      "label": "input 60k of 100k",
-      "color": "teal",
-      "value": 0.6
+      "shape": "box",
+      "x": 209,
+      "y": 120,
+      "w": 227,
+      "h": 90,
+      "label": "fresh input tokens\n1,000 of 100,000",
+      "color": "teal"
     },
     {
       "id": "otpm",
-      "shape": "meter",
-      "x": 320,
-      "y": 320,
-      "w": 380,
-      "h": 50,
-      "label": "output 30k of 20k",
-      "color": "red",
-      "value": 1.0
+      "shape": "box",
+      "x": 209,
+      "y": 240,
+      "w": 227,
+      "h": 90,
+      "label": "output tokens\n500 of 20,000",
+      "color": "orange"
     },
     {
       "id": "no",
       "shape": "icon",
-      "x": 740,
-      "y": 290,
-      "w": 120,
+      "x": 0,
+      "y": 260,
+      "w": 133,
       "h": 110,
-      "label": "429",
+      "label": "refused",
       "color": "red",
       "icon": "cross"
+    },
+    {
+      "id": "err",
+      "shape": "box",
+      "x": 28,
+      "y": 400,
+      "w": 379,
+      "h": 60,
+      "label": "429 rate_limit_error: output tokens",
+      "color": "red"
     }
   ],
   "edges": [
     {
       "id": "r",
-      "from": "shops",
+      "from": "calls",
       "to": "rpm"
     },
     {
       "id": "i",
-      "from": "shops",
+      "from": "calls",
       "to": "itpm"
     },
     {
       "id": "o",
-      "from": "shops",
+      "from": "calls",
       "to": "otpm"
     }
   ],
   "steps": [
     {
-      "say": "At the Monday peak, 60 calls arrive in a minute. Each draws on three limits.",
-      "highlight": [
-        "shops"
-      ]
-    },
-    {
-      "say": "Requests: 75% used. Fine.",
-      "show": [
+      "say": "Each call uses 1 request, 1,000 fresh input tokens and 500 output tokens. All are counted per minute.",
+      "flow": [
         "r",
-        "rpm"
-      ],
-      "flow": [
-        "r"
-      ]
-    },
-    {
-      "say": "Uncached input, the biggest token count: 60% used. Fine.",
-      "show": [
         "i",
-        "itpm"
-      ],
-      "flow": [
-        "i"
-      ]
-    },
-    {
-      "say": "Output, the smallest count, is 150% of its limit. Calls are rejected.",
-      "show": [
-        "o",
-        "otpm",
-        "no"
-      ],
-      "highlight": [
-        "otpm",
-        "no"
-      ],
-      "flow": [
         "o"
       ]
+    },
+    {
+      "say": "After 10 calls there is plenty of room everywhere.",
+      "flow": [
+        "r",
+        "i",
+        "o"
+      ],
+      "label": {
+        "calls": "call 10",
+        "rpm": "requests\n10 of 80",
+        "itpm": "fresh input tokens\n10,000 of 100,000",
+        "otpm": "output tokens\n5,000 of 20,000"
+      }
+    },
+    {
+      "say": "After 20 calls, output is half used. The others are far behind.",
+      "highlight": [
+        "otpm"
+      ],
+      "flow": [
+        "r",
+        "i",
+        "o"
+      ],
+      "label": {
+        "calls": "call 20",
+        "rpm": "requests\n20 of 80",
+        "itpm": "fresh input tokens\n20,000 of 100,000",
+        "otpm": "output tokens\n10,000 of 20,000"
+      }
+    },
+    {
+      "say": "After 40 calls output is full, with requests at half and input at 40%.",
+      "highlight": [
+        "otpm"
+      ],
+      "flow": [
+        "r",
+        "i",
+        "o"
+      ],
+      "label": {
+        "calls": "call 40",
+        "rpm": "requests\n40 of 80",
+        "itpm": "fresh input tokens\n40,000 of 100,000",
+        "otpm": "output tokens\n20,000 of 20,000\nFULL"
+      }
+    },
+    {
+      "say": "Call 41 in the same minute is refused, although two limits still have room.",
+      "show": [
+        "no",
+        "err"
+      ],
+      "highlight": [
+        "err"
+      ],
+      "label": {
+        "calls": "call 41"
+      }
+    },
+    {
+      "say": "At the peak 60 calls a minute arrive. Output would need 30,000, 150%, so only 40 get through and 20 get a 429.",
+      "highlight": [
+        "otpm"
+      ],
+      "label": {
+        "calls": "60 a minute",
+        "otpm": "output tokens\nneeds 30,000\nhas 20,000"
+      }
     }
   ]
 }

@@ -1,123 +1,183 @@
 {
-  "title": "A timeout per attempt against one deadline for the call",
-  "caption": "Timeouts that restart add up past any promise. A deadline gives each attempt only what is left.",
-  "width": 860,
-  "height": 420,
+  "title": "Ten seconds, spent one attempt at a time",
+  "width": 436,
+  "height": 530,
   "nodes": [
     {
-      "id": "bad",
+      "id": "watch",
       "shape": "icon",
-      "x": 20,
-      "y": 40,
-      "w": 180,
-      "h": 110,
-      "label": "Timeout each",
-      "color": "red",
-      "icon": "cross"
+      "x": 0,
+      "y": 0,
+      "w": 133,
+      "h": 120,
+      "label": "budget 10 s",
+      "color": "teal",
+      "icon": "stopwatch"
     },
     {
-      "id": "a1",
+      "id": "gets",
       "shape": "box",
-      "x": 240,
-      "y": 60,
-      "w": 150,
-      "h": 60,
-      "label": "wait 4 s",
-      "color": "red"
-    },
-    {
-      "id": "a2",
-      "shape": "box",
-      "x": 410,
-      "y": 60,
-      "w": 150,
-      "h": 60,
-      "label": "wait 4 s",
-      "color": "red"
-    },
-    {
-      "id": "a3",
-      "shape": "box",
-      "x": 580,
-      "y": 60,
-      "w": 150,
-      "h": 60,
-      "label": "wait 4 s",
-      "color": "red"
-    },
-    {
-      "id": "late",
-      "shape": "icon",
-      "x": 750,
-      "y": 30,
-      "w": 100,
-      "h": 110,
-      "label": "12 s+",
-      "color": "red",
-      "icon": "hourglass"
-    },
-    {
-      "id": "good",
-      "shape": "icon",
-      "x": 20,
-      "y": 260,
-      "w": 180,
-      "h": 110,
-      "label": "One deadline",
-      "color": "green",
-      "icon": "tick"
-    },
-    {
-      "id": "d",
-      "shape": "frame",
-      "x": 230,
-      "y": 220,
-      "w": 510,
-      "h": 160,
-      "label": "10 s for everything",
+      "x": 171,
+      "y": 20,
+      "w": 265,
+      "h": 80,
+      "label": "next try may wait\nmin(4, 10) = 4 s",
       "color": "ink"
     },
     {
-      "id": "b1",
-      "shape": "box",
-      "x": 250,
-      "y": 285,
-      "w": 180,
-      "h": 60,
-      "label": "wait 4 s",
-      "color": "green"
+      "id": "r0",
+      "shape": "meter",
+      "x": 0,
+      "y": 140,
+      "w": 436,
+      "h": 40,
+      "label": "start: 10 s left",
+      "color": "teal",
+      "value": 1.0
     },
     {
-      "id": "b2",
-      "shape": "box",
-      "x": 450,
-      "y": 285,
-      "w": 180,
-      "h": 60,
-      "label": "wait 4 s",
-      "color": "green"
+      "id": "r1",
+      "shape": "meter",
+      "x": 0,
+      "y": 190,
+      "w": 436,
+      "h": 40,
+      "label": "try 1 waits 4 s: 6 left",
+      "color": "teal",
+      "value": 0.6
     },
     {
-      "id": "b3",
-      "shape": "box",
-      "x": 650,
-      "y": 285,
-      "w": 70,
-      "h": 60,
-      "label": "2 s",
-      "color": "green"
+      "id": "r2",
+      "shape": "meter",
+      "x": 0,
+      "y": 240,
+      "w": 436,
+      "h": 40,
+      "label": "pause 0.5 s: 5.5 left",
+      "color": "teal",
+      "value": 0.55
     },
     {
-      "id": "stop",
-      "shape": "icon",
-      "x": 750,
-      "y": 250,
-      "w": 100,
-      "h": 110,
-      "label": "10 s",
-      "color": "green",
-      "icon": "stopwatch"
+      "id": "r3",
+      "shape": "meter",
+      "x": 0,
+      "y": 290,
+      "w": 436,
+      "h": 40,
+      "label": "try 2 waits 4 s: 1.5 left",
+      "color": "teal",
+      "value": 0.15
+    },
+    {
+      "id": "r4",
+      "shape": "meter",
+      "x": 0,
+      "y": 340,
+      "w": 436,
+      "h": 40,
+      "label": "pause 1 s: 0.5 left",
+      "color": "teal",
+      "value": 0.05
+    },
+    {
+      "id": "r5",
+      "shape": "meter",
+      "x": 0,
+      "y": 390,
+      "w": 436,
+      "h": 40,
+      "label": "try 3 waits 0.5 s: 0 left",
+      "color": "teal",
+      "value": 0.0
+    },
+    {
+      "id": "bad",
+      "shape": "box",
+      "x": 0,
+      "y": 450,
+      "w": 436,
+      "h": 80,
+      "label": "a fresh 4 s for every try:\n4 + 0.5 + 4 + 1 + 4 = 13.5 s",
+      "color": "red"
     }
   ],
-  "edges": []
+  "edges": [],
+  "steps": [
+    {
+      "say": "One call has 10 seconds. Each try may wait 4 s, or the time left if that is less.",
+      "highlight": [
+        "gets"
+      ]
+    },
+    {
+      "say": "The first try gets no reply. 4 seconds are gone.",
+      "show": [
+        "r1"
+      ],
+      "highlight": [
+        "r1"
+      ],
+      "label": {
+        "gets": "next try may wait\nmin(4, 6) = 4 s"
+      }
+    },
+    {
+      "say": "A short pause before retrying comes out of the same 10 seconds.",
+      "show": [
+        "r2"
+      ],
+      "highlight": [
+        "r2"
+      ],
+      "label": {
+        "gets": "next try may wait\nmin(4, 5.5) = 4 s"
+      }
+    },
+    {
+      "say": "The second try also times out.",
+      "show": [
+        "r3"
+      ],
+      "highlight": [
+        "r3"
+      ],
+      "label": {
+        "gets": "next try may wait\nmin(4, 1.5) = 1.5 s"
+      }
+    },
+    {
+      "say": "A longer pause. Half a second is left.",
+      "show": [
+        "r4"
+      ],
+      "highlight": [
+        "r4"
+      ],
+      "label": {
+        "gets": "next try may wait\nmin(4, 0.5) = 0.5 s"
+      }
+    },
+    {
+      "say": "The third try gets only 0.5 s. At 10 s the caller is told it failed, as promised.",
+      "show": [
+        "r5"
+      ],
+      "highlight": [
+        "r5",
+        "gets"
+      ],
+      "label": {
+        "gets": "stop:\nno time left"
+      }
+    },
+    {
+      "say": "With a new 4 s for every try and no deadline, the same failures take 13.5 s.",
+      "show": [
+        "bad"
+      ],
+      "highlight": [
+        "bad"
+      ]
+    }
+  ]
 }

@@ -8,9 +8,11 @@ You can answer before Monday with a little multiplication. The answer will be ro
 
 Count people and their habits, not computers. Write every number down, even the guesses.
 
-[[scene: habits]]
+- 40 shops x 5 staff = 200 people
+- 200 people x 30 questions a day = 6,000 questions
+- 6,000 questions x 2 = 12,000 **model calls** a day
 
-One question takes 2 **model calls** here: one where the model asks your code to look something up, and one where it writes the answer.
+A question takes 2 calls here: one where the model asks your code to look something up, and one where it writes the answer.
 
 12,000 calls over a 10 hour day is one call every 3 seconds, or 0.33 a second. Your first exercise is that last step.
 
@@ -80,6 +82,8 @@ A week of records from the first shop replaces the guesses with real numbers. Ch
 ## Wait or refuse
 
 When calls arrive faster than the limit allows, you can make them wait in a **queue** or refuse them. A short queue turns a brief rush into a small delay. It cannot create more room.
+
+Watch it with Spoke's numbers. A mechanic will wait about 20 seconds.
 
 [[scene: queue]]
 
