@@ -12,15 +12,18 @@
 .ex-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 32px; align-items: start; }
 .ex-brief { min-width: 0; max-width: 68ch; }
 .ex-brief > .prose > :last-child { margin-bottom: 0; }
-.ex-wide { grid-column: 1 / -1; min-width: 0; margin-top: 40px; }
+.ex-below { width: 100%; margin-top: 40px; }
+.ex-below-scenes { width: 100%; margin-top: 32px; }
+.ex-below-scenes[hidden] { display: none; }
 
-@media (min-width: 1200px) {
-  .ex-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 0 48px; }
+@media (min-width: 1100px) {
+  .ex-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 0 40px; }
   .ex-panel { position: sticky; top: calc(var(--topbar-h) + 24px); margin-top: 0; }
+  .ex-brief .scene.scene-fit .scene-stage svg { min-width: 0; max-width: 100%; width: 100%; }
 }
 
 .exercise-work h2 { margin: 40px 0 16px; font-size: 1.5rem; }
-.ex-brief .prose h2:first-child, .ex-brief > h2:first-child, .ex-wide > h2:first-child, .ex-review-code > h2:first-child, .ex-findings > h2:first-child { margin-top: 0; }
+.ex-brief .prose h2:first-child, .ex-below > h2:first-child, .ex-review-code > h2:first-child, .ex-findings > h2:first-child { margin-top: 0; }
 
 /* Right-hand work panel (drawn green frame via whiteboard.js) */
 .ex-panel { margin: 32px 0 0; padding: 24px 24px 26px; }
@@ -85,6 +88,8 @@
 .hints { margin: 0 0 12px; padding: 0; list-style: none; }
 .hints li { margin: 0 0 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.5; }
 .hints li:first-child { border-top: 0; padding-top: 0; }
+.hints li:focus { outline: none; }
+.hints li code { font-size: 0.92em; padding: 0.08em 0.32em; border-radius: 4px; background: var(--panel); color: var(--ink); }
 
 /* Starter files & review code lines */
 figure.code { margin: 20px 0; }

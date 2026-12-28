@@ -322,3 +322,54 @@ if (tocLinks.length) {
   );
   updateSpy();
 }
+
+/* --- Exercise brief scenes: scale to column from 1100px, or span full width
+   when text inside the SVG would shrink below 13px. ------------------------- */
+
+const briefCol = document.querySelector(".ex-brief");
+const wideSlot = document.getElementById("brief-scenes-wide");
+if (briefCol && wideSlot) {
+  const desktopBrief = matchMedia("(min-width: 1100px)");
+  const entries = [...briefCol.querySelectorAll(".scene")].map((scene) => {
+    const marker = document.createComment("scene-home");
+    scene.before(marker);
+    return { scene, marker };
+  });
+
+  const mo = new MutationObserver(layoutBriefScenes);
+  function observe() {
+    mo.observe(briefCol, { childList: true, subtree: true });
+    mo.observe(wideSlot, { childList: true, subtree: true });
+  }
+
+  function layoutBriefScenes() {
+    mo.disconnect();
+    let promoted = 0;
+    const colW = briefCol.getBoundingClientRect().width;
+    for (const { scene, marker } of entries) {
+      const svg = scene.querySelector(".scene-stage svg");
+      const naturalW = svg ? parseFloat(svg.style.getPropertyValue("--w")) : 0;
+      if (desktopBrief.matches && naturalW > 0 && colW > 0) {
+        const renderedFont = (17 * colW) / naturalW;
+        if (renderedFont < 13) {
+          scene.classList.remove("scene-fit");
+          if (scene.parentElement !== wideSlot) wideSlot.append(scene);
+          promoted += 1;
+        } else {
+          if (scene.parentElement !== marker.parentElement) marker.after(scene);
+          scene.classList.add("scene-fit");
+        }
+      } else {
+        scene.classList.remove("scene-fit");
+        if (scene.parentElement !== marker.parentElement) marker.after(scene);
+      }
+    }
+    wideSlot.hidden = promoted === 0;
+    observe();
+  }
+
+  // Wait for scene.js to mount the SVGs asynchronously, then re-check on resize.
+  desktopBrief.addEventListener("change", layoutBriefScenes);
+  window.addEventListener("resize", layoutBriefScenes);
+  layoutBriefScenes();
+}

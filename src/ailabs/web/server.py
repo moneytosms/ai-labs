@@ -133,9 +133,54 @@ def _fence(tokens, idx, options, env) -> str:
 MARKDOWN.renderer.rules["fence"] = _fence
 
 
-def render_markdown(text: str) -> Markup:
-    """Course markdown to HTML. Course content is trusted; learner text never goes through here."""
-    return Markup(MARKDOWN.render(text))
+def render_inline_markdown(text: str) -> Markup:
+    """Inline markdown (e.g. backtick code inside hints)."""
+    return Markup(MARKDOWN.renderInline(text))
+
+
+def _short_exercise_id(course: Course, exercise: Exercise) -> str:
+    """Shortest part of exercise.id that uniquely matches one exercise in the CLI."""
+    all_ids = [ex.id for ex in course.exercises]
+    parts = exercise.id.split("/")
+    for cand in (parts[-1], "/".join(parts[-2:]), exercise.id):
+        if sum(1 for eid in all_ids if cand in eid) == 1:
+            return cand
+    return exercise.id
+
+
+def _exercise_context(
+    course: Course,
+    exercise: Exercise,
+    lesson: Lesson,
+    events: list[dict],
+    folder: Path | None = None,
+    *,
+    static_mode: bool = False,
+) -> dict:
+    opened = bool(folder and folder.is_dir())
+    brief_source = re.sub(r"\A\s*# .*", "", exercise.brief)
+    ctx = {
+        "exercise": exercise,
+        "short_id": _short_exercise_id(course, exercise),
+        "brief": _render_course_text(lesson, brief_source),
+        "lesson": lesson,
+        "line": _lesson_line(course, lesson, events, exercise.id),
+        "nav": _nav(course, events, lesson.id, exercise.id),
+        "prev_step": _prev_step(lesson, exercise),
+        "next_step": _next_step(course, lesson, exercise),
+    }
+    if static_mode:
+        ctx["files"] = _review_files(exercise, exercise.starter)
+    else:
+        ctx["folder"] = folder
+        ctx["opened"] = opened
+        ctx["has_editor"] = find_editor() is not None
+        if opened and exercise.kind == "review":
+            ctx["files"] = _review_files(exercise, folder)
+            ctx["state"] = _findings_state(folder)
+        if opened and exercise.kind == "design":
+            ctx["state"] = _design_state(exercise, folder)
+    return ctx
 
 
 def find_editor() -> list[str] | None:
@@ -938,6 +983,7 @@ def create_app(course: Course) -> FastAPI:
     app.state.sync_problem = ""
     templates = Jinja2Templates(HERE / "templates")
     templates.env.filters["markdown"] = render_markdown
+    templates.env.filters["inline_markdown"] = render_inline_markdown
     templates.env.filters["brush"] = brush_heading
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
@@ -1076,24 +1122,7 @@ def create_app(course: Course) -> FastAPI:
         events = ws.events()
         lesson = course.lesson(f"{track}/{name}")
         folder = ws.exercise_dir(exercise)
-        context = {
-            "exercise": exercise,
-            # The page has its own title, so a brief's first heading would repeat it.
-            "brief": _render_course_text(lesson, re.sub(r"\A\s*# .*", "", exercise.brief)),
-            "lesson": lesson,
-            "line": _lesson_line(course, lesson, events, exercise.id),
-            "nav": _nav(course, events, lesson.id, exercise.id),
-            "folder": folder,
-            "opened": folder.is_dir(),
-            "has_editor": find_editor() is not None,
-            "prev_step": _prev_step(lesson, exercise),
-            "next_step": _next_step(course, lesson, exercise),
-        }
-        if folder.is_dir() and exercise.kind == "review":
-            context["files"] = _review_files(exercise, folder)
-            context["state"] = _findings_state(folder)
-        if folder.is_dir() and exercise.kind == "design":
-            context["state"] = _design_state(exercise, folder)
+        context = _exercise_context(course, exercise, lesson, events, folder, static_mode=False)
         return page(request, "exercise.html", **context)
 
     @app.post("/api/open")

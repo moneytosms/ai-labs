@@ -94,6 +94,8 @@ async function check(container) {
       } else {
         say(errorBox, ...detailParts);
         errorBox.hidden = false;
+        const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        errorBox.scrollIntoView({ behavior: instant ? "instant" : "smooth", block: "nearest" });
       }
     } else {
       say(box, ...panelParts, ...detailParts);
