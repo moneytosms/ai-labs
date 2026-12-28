@@ -8,13 +8,13 @@
   <style>
     body {
       margin: 0 auto;
-      max-width: 60rem;
-      padding: 1rem;
+      max-width: 1240px;
+      padding: 1.5rem;
       background: var(--sketch-paper);
       color: var(--sketch-ink);
-      font-family: system-ui, sans-serif;
+      font-family: var(--font-ui, system-ui);
     }
-    :root { color-scheme: light dark; }
+    :root { color-scheme: light; }
   </style>
 </head>
 <body>
@@ -23,7 +23,12 @@
   <script type="module">
     import { mountScene } from "./scene.js";
 
-    const src = new URLSearchParams(location.search).get("src");
+    const params = new URLSearchParams(location.search);
+    const theme = params.get("theme");
+    if (theme === "dark" || theme === "light") {
+      document.documentElement.dataset.theme = theme;
+    }
+    const src = params.get("src");
     const element = document.getElementById("scene");
     if (src) {
       try {
