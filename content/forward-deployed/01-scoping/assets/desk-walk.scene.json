@@ -1,62 +1,127 @@
 {
-  "title": "Where the minutes of one status call go",
-  "width": 860,
-  "height": 460,
+  "title": "The minutes of one status call, adding up",
+  "width": 820,
+  "height": 510,
   "nodes": [
     {
       "id": "cust",
       "shape": "icon",
-      "icon": "customer",
       "x": 20,
-      "y": 40,
-      "w": 140,
-      "h": 120,
+      "y": 20,
+      "w": 130,
+      "h": 110,
       "label": "Customer",
-      "color": "ink"
+      "color": "ink",
+      "icon": "customer"
     },
     {
       "id": "clerk",
       "shape": "icon",
-      "icon": "clerk",
-      "x": 300,
-      "y": 40,
-      "w": 140,
-      "h": 120,
+      "x": 340,
+      "y": 20,
+      "w": 130,
+      "h": 110,
       "label": "Kim",
-      "color": "blue"
+      "color": "blue",
+      "icon": "clerk"
     },
     {
       "id": "screen",
       "shape": "icon",
-      "icon": "laptop",
-      "x": 680,
-      "y": 40,
-      "w": 160,
-      "h": 120,
+      "x": 660,
+      "y": 20,
+      "w": 140,
+      "h": 110,
       "label": "Screen",
-      "color": "ink"
+      "color": "ink",
+      "icon": "laptop"
     },
     {
       "id": "mech",
       "shape": "icon",
-      "icon": "mechanic",
-      "x": 680,
-      "y": 300,
-      "w": 160,
-      "h": 120,
+      "x": 660,
+      "y": 200,
+      "w": 140,
+      "h": 110,
       "label": "Sam",
-      "color": "teal"
+      "color": "teal",
+      "icon": "mechanic"
     },
     {
       "id": "rack",
       "shape": "icon",
-      "icon": "pickup-rack",
-      "x": 300,
-      "y": 300,
+      "x": 330,
+      "y": 200,
       "w": 170,
-      "h": 120,
+      "h": 110,
       "label": "Pickup rack",
-      "color": "green"
+      "color": "green",
+      "icon": "pickup-rack"
+    },
+    {
+      "id": "t1",
+      "shape": "meter",
+      "x": 35,
+      "y": 360,
+      "w": 75,
+      "h": 74,
+      "label": "phone\n0.5",
+      "color": "blue",
+      "value": 1
+    },
+    {
+      "id": "t2",
+      "shape": "meter",
+      "x": 110,
+      "y": 360,
+      "w": 75,
+      "h": 74,
+      "label": "screen\n0.5",
+      "color": "blue",
+      "value": 1
+    },
+    {
+      "id": "t3",
+      "shape": "meter",
+      "x": 185,
+      "y": 360,
+      "w": 225,
+      "h": 74,
+      "label": "walk there\n1.5",
+      "color": "orange",
+      "value": 1
+    },
+    {
+      "id": "t4",
+      "shape": "meter",
+      "x": 410,
+      "y": 360,
+      "w": 150,
+      "h": 74,
+      "label": "find bike\n1",
+      "color": "teal",
+      "value": 1
+    },
+    {
+      "id": "t5",
+      "shape": "meter",
+      "x": 560,
+      "y": 360,
+      "w": 225,
+      "h": 74,
+      "label": "walk back, tell\n1.5",
+      "color": "orange",
+      "value": 1
+    },
+    {
+      "id": "total",
+      "shape": "text",
+      "x": 35,
+      "y": 455,
+      "w": 750,
+      "h": 40,
+      "label": "this call so far: 0 minutes",
+      "color": "ink"
     }
   ],
   "edges": [
@@ -78,7 +143,7 @@
       "id": "stale",
       "from": "screen",
       "to": "clerk",
-      "label": "in progress",
+      "label": "\"in progress\"",
       "bend": 30,
       "dashed": true
     },
@@ -86,7 +151,8 @@
       "id": "walk",
       "from": "clerk",
       "to": "mech",
-      "label": "walks over"
+      "label": "walks over",
+      "bend": 30
     },
     {
       "id": "see",
@@ -95,29 +161,42 @@
       "label": "checks"
     },
     {
+      "id": "back",
+      "from": "mech",
+      "to": "clerk",
+      "label": "walks back",
+      "bend": 30,
+      "dashed": true
+    },
+    {
       "id": "reply",
       "from": "clerk",
       "to": "cust",
-      "label": "yes",
+      "label": "\"it's ready\"",
       "bend": 30,
       "dashed": true
     }
   ],
   "steps": [
     {
-      "say": "A customer calls: is my bike ready?",
+      "say": "A customer calls: \"Is my bike ready?\" Picking up and hearing the question takes half a minute.",
       "show": [
-        "call"
+        "call",
+        "t1"
       ],
       "flow": [
         "call"
-      ]
+      ],
+      "label": {
+        "total": "this call so far: 0.5 minutes"
+      }
     },
     {
-      "say": "Kim looks at the screen. It still says in progress.",
+      "say": "Kim looks at the screen. It says \"in progress\". Another half minute.",
       "show": [
         "look",
-        "stale"
+        "stale",
+        "t2"
       ],
       "flow": [
         "look",
@@ -127,25 +206,31 @@
         "screen"
       ],
       "label": {
-        "screen": "In progress"
+        "screen": "In progress",
+        "total": "this call so far: 1 minute"
       }
     },
     {
-      "say": "Kim does not trust it and walks to the workshop.",
+      "say": "Kim does not trust the screen and walks to the workshop: a minute and a half.",
       "show": [
-        "walk"
+        "walk",
+        "t3"
       ],
       "flow": [
         "walk"
       ],
       "highlight": [
-        "mech"
-      ]
+        "t3"
+      ],
+      "label": {
+        "total": "this call so far: 2.5 minutes"
+      }
     },
     {
-      "say": "The bike has been on the pickup rack since ten.",
+      "say": "Sam points at the pickup rack. The bike has been done since ten. One more minute.",
       "show": [
-        "see"
+        "see",
+        "t4"
       ],
       "flow": [
         "see"
@@ -154,20 +239,34 @@
         "rack"
       ],
       "label": {
-        "rack": "Done at 10:00"
+        "rack": "Done at 10:00",
+        "total": "this call so far: 3.5 minutes"
       }
     },
     {
-      "say": "Kim walks back and answers. The walk was the slow part, and no interview mentioned it.",
+      "say": "Kim walks back and answers. Five minutes in all, and most of it is walking there and back.",
       "show": [
-        "reply"
+        "back",
+        "reply",
+        "t5"
       ],
       "flow": [
+        "back",
         "reply"
       ],
       "highlight": [
-        "clerk"
-      ]
+        "t3",
+        "t5"
+      ],
+      "label": {
+        "total": "this call: 5 minutes"
+      }
+    },
+    {
+      "say": "It happens 30 times a day. That is 150 minutes, two and a half hours, at one desk.",
+      "label": {
+        "total": "30 calls x 5 minutes = 150 minutes a day"
+      }
     }
   ]
 }

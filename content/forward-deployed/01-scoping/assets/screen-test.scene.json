@@ -1,72 +1,132 @@
 {
-  "title": "Testing the riskiest assumption without building anything",
+  "title": "Testing the riskiest belief with twenty jobs and no code",
   "width": 860,
-  "height": 420,
+  "height": 530,
   "nodes": [
     {
       "id": "screen",
       "shape": "icon",
-      "icon": "laptop",
       "x": 40,
-      "y": 40,
-      "w": 160,
+      "y": 10,
+      "w": 180,
       "h": 120,
       "label": "Screen says",
-      "color": "ink"
-    },
-    {
-      "id": "rack",
-      "shape": "icon",
-      "icon": "pickup-rack",
-      "x": 660,
-      "y": 40,
-      "w": 160,
-      "h": 120,
-      "label": "Rack shows",
-      "color": "ink"
+      "color": "ink",
+      "icon": "laptop"
     },
     {
       "id": "look",
       "shape": "icon",
-      "icon": "magnifier",
       "x": 350,
-      "y": 40,
+      "y": 10,
       "w": 160,
       "h": 120,
       "label": "Compare",
-      "color": "teal"
+      "color": "teal",
+      "icon": "magnifier"
     },
     {
-      "id": "count",
+      "id": "rack",
+      "shape": "icon",
+      "x": 650,
+      "y": 10,
+      "w": 180,
+      "h": 120,
+      "label": "Rack shows",
+      "color": "ink",
+      "icon": "pickup-rack"
+    },
+    {
+      "id": "s1",
       "shape": "box",
-      "x": 250,
-      "y": 230,
-      "w": 360,
+      "x": 20,
+      "y": 160,
+      "w": 250,
       "h": 50,
-      "label": "matches: ?",
+      "label": "job 1: done",
       "color": "ink"
     },
     {
-      "id": "stop",
-      "shape": "icon",
-      "icon": "warning",
-      "x": 100,
-      "y": 290,
-      "w": 170,
-      "h": 120,
-      "label": "Fix workflow",
+      "id": "r1",
+      "shape": "box",
+      "x": 590,
+      "y": 160,
+      "w": 250,
+      "h": 50,
+      "label": "bike on the rack",
+      "color": "ink"
+    },
+    {
+      "id": "v1",
+      "shape": "box",
+      "x": 370,
+      "y": 160,
+      "w": 120,
+      "h": 50,
+      "label": "match",
+      "color": "green"
+    },
+    {
+      "id": "s2",
+      "shape": "box",
+      "x": 20,
+      "y": 230,
+      "w": 250,
+      "h": 50,
+      "label": "job 2: in progress",
+      "color": "ink"
+    },
+    {
+      "id": "r2",
+      "shape": "box",
+      "x": 590,
+      "y": 230,
+      "w": 250,
+      "h": 50,
+      "label": "on rack since 10:00",
+      "color": "ink"
+    },
+    {
+      "id": "v2",
+      "shape": "box",
+      "x": 370,
+      "y": 230,
+      "w": 120,
+      "h": 50,
+      "label": "wrong",
       "color": "red"
     },
     {
-      "id": "go",
-      "shape": "icon",
-      "icon": "tick",
-      "x": 590,
-      "y": 290,
-      "w": 140,
-      "h": 120,
-      "label": "Build",
-      "color": "green"
+      "id": "m1",
+      "shape": "meter",
+      "x": 180,
+      "y": 310,
+      "w": 500,
+      "h": 50,
+      "label": "12 of 20 match: stop",
+      "color": "red",
+      "value": 0.6
+    },
+    {
+      "id": "fix",
+      "shape": "note",
+      "x": 180,
+      "y": 385,
+      "w": 500,
+      "h": 55,
+      "label": "Fix: Sam taps done when racking",
+      "color": "teal"
+    },
+    {
+      "id": "m2",
+      "shape": "meter",
+      "x": 180,
+      "y": 465,
+      "w": 500,
+      "h": 50,
+      "label": "20 of 20 match: build",
+      "color": "green",
+      "value": 1
     }
   ],
   "edges": [
@@ -85,14 +145,7 @@
   ],
   "steps": [
     {
-      "say": "The slice only works if the screen matches the bikes on the rack.",
-      "highlight": [
-        "screen",
-        "rack"
-      ]
-    },
-    {
-      "say": "Take twenty recent jobs. Check each one by eye against its status.",
+      "say": "The slice only works if the screen matches the rack. Take 20 recent jobs.",
       "show": [
         "a",
         "b"
@@ -106,35 +159,53 @@
       ]
     },
     {
-      "say": "Twelve match. Eight bikes were ready while the screen said otherwise.",
-      "highlight": [
-        "count"
-      ],
-      "label": {
-        "count": "12 of 20 match"
-      }
-    },
-    {
-      "say": "That fails. Fix how jobs get marked done before building anything.",
-      "highlight": [
-        "stop"
-      ],
+      "say": "At two o'clock, check by eye. Job 1: screen and rack agree.",
       "show": [
-        "stop"
+        "s1",
+        "r1",
+        "v1"
+      ],
+      "highlight": [
+        "v1"
       ]
     },
     {
-      "say": "After the fix, run the test again. All twenty match, so now build. It took no code to find this out.",
-      "highlight": [
-        "go"
-      ],
+      "say": "Job 2: the screen says in progress, but the bike has been ready for four hours.",
       "show": [
-        "go"
+        "s2",
+        "r2",
+        "v2"
       ],
-      "label": {
-        "count": "20 of 20 match",
-        "stop": "Fixed"
-      }
+      "highlight": [
+        "v2"
+      ]
+    },
+    {
+      "say": "After all 20: only 12 match. An assistant reading this screen would give wrong answers.",
+      "show": [
+        "m1"
+      ],
+      "highlight": [
+        "m1"
+      ]
+    },
+    {
+      "say": "So fix how jobs get marked done before building anything.",
+      "show": [
+        "fix"
+      ],
+      "highlight": [
+        "fix"
+      ]
+    },
+    {
+      "say": "Run the same test again. All 20 match, so now build. It took no code to find this out.",
+      "show": [
+        "m2"
+      ],
+      "highlight": [
+        "m2"
+      ]
     }
   ]
 }

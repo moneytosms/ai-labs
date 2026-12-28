@@ -10,7 +10,7 @@ That is a wish. **Scoping** means turning it into a small job that can turn out 
 
 Sit at a desk for a morning. Write down who asks, what the clerk looks up, where they walk and what they retype.
 
-People describe the job they remember, and they remember the hard cases. The expensive part is often dull and happens forty times a day.
+People describe the job they remember, and they remember the hard cases. The expensive part is often dull and happens thirty times a day.
 
 [[scene: desk-walk]]
 

@@ -1,62 +1,79 @@
 {
-  "title": "Untrusted content switches the outbound tools off",
+  "title": "Which tools are offered before and after outsider text",
   "width": 860,
-  "height": 400,
+  "height": 370,
   "nodes": [
-    {
-      "id": "bot",
-      "shape": "icon",
-      "icon": "robot",
-      "x": 330,
-      "y": 140,
-      "w": 160,
-      "h": 120,
-      "label": "Clean",
-      "color": "blue"
-    },
     {
       "id": "pdf",
       "shape": "icon",
-      "icon": "poisoned-page",
-      "x": 30,
-      "y": 140,
+      "x": 10,
+      "y": 80,
       "w": 140,
       "h": 120,
       "label": "Invoice",
-      "color": "orange"
+      "color": "orange",
+      "icon": "poisoned-page"
     },
     {
-      "id": "look",
+      "id": "bot",
       "shape": "icon",
-      "icon": "magnifier",
-      "x": 660,
+      "x": 240,
+      "y": 80,
+      "w": 190,
+      "h": 120,
+      "label": "clean",
+      "color": "blue",
+      "icon": "robot"
+    },
+    {
+      "id": "h",
+      "shape": "text",
+      "x": 500,
       "y": 10,
-      "w": 160,
-      "h": 120,
-      "label": "lookup: on",
-      "color": "green"
+      "w": 350,
+      "h": 40,
+      "label": "tools offered to the model",
+      "color": "ink"
     },
     {
-      "id": "mail",
-      "shape": "icon",
-      "icon": "envelope",
-      "x": 660,
+      "id": "t1",
+      "shape": "box",
+      "x": 500,
+      "y": 60,
+      "w": 350,
+      "h": 50,
+      "label": "lookup_supplier: offered",
+      "color": "blue"
+    },
+    {
+      "id": "t2",
+      "shape": "box",
+      "x": 500,
       "y": 140,
-      "w": 160,
-      "h": 120,
-      "label": "email: on",
-      "color": "ink"
+      "w": 350,
+      "h": 50,
+      "label": "mark_paid: offered, asks first",
+      "color": "blue"
     },
     {
-      "id": "web",
-      "shape": "icon",
-      "icon": "browser",
-      "x": 660,
-      "y": 270,
-      "w": 160,
-      "h": 120,
-      "label": "web: on",
-      "color": "ink"
+      "id": "t3",
+      "shape": "box",
+      "x": 500,
+      "y": 220,
+      "w": 350,
+      "h": 50,
+      "label": "send_email: offered",
+      "color": "blue"
+    },
+    {
+      "id": "sum",
+      "shape": "note",
+      "x": 190,
+      "y": 260,
+      "w": 290,
+      "h": 80,
+      "label": "Model's own summary:\nstill tainted",
+      "color": "orange"
     }
   ],
   "edges": [
@@ -65,19 +82,25 @@
       "from": "pdf",
       "to": "bot",
       "label": "read"
+    },
+    {
+      "id": "w",
+      "from": "bot",
+      "to": "sum",
+      "label": "writes"
     }
   ],
   "steps": [
     {
-      "say": "A fresh session. Every tool this role has is available.",
+      "say": "A fresh conversation. All three of this job's tools are offered.",
       "highlight": [
-        "look",
-        "mail",
-        "web"
+        "t1",
+        "t2",
+        "t3"
       ]
     },
     {
-      "say": "The agent reads a supplier's invoice. The session is now tainted.",
+      "say": "The agent reads a supplier's invoice. The conversation is now tainted.",
       "show": [
         "read"
       ],
@@ -88,24 +111,29 @@
         "bot"
       ],
       "label": {
-        "bot": "Tainted"
+        "bot": "tainted"
       }
     },
     {
-      "say": "Every tool that can send data out is removed. Lookups still work.",
+      "say": "send_email can carry data out, so it is gone. The other two send nothing, so they stay.",
       "highlight": [
-        "mail",
-        "web"
+        "t3"
       ],
       "label": {
-        "mail": "email: off",
-        "web": "web: off"
+        "t3": "send_email: removed"
       }
     },
     {
-      "say": "The flag never wears off: the hostile text is still in the context.",
+      "say": "A summary of the invoice does not clean anything. The mark stays to the end.",
+      "show": [
+        "w",
+        "sum"
+      ],
+      "flow": [
+        "w"
+      ],
       "highlight": [
-        "bot"
+        "sum"
       ]
     }
   ]

@@ -1,73 +1,115 @@
 {
   "title": "Ticket count and desk minutes rank differently",
   "width": 800,
-  "height": 340,
+  "height": 320,
   "nodes": [
+    {
+      "id": "h1",
+      "shape": "text",
+      "x": 210,
+      "y": 10,
+      "w": 250,
+      "h": 40,
+      "label": "tickets a day",
+      "color": "ink"
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 520,
+      "y": 10,
+      "w": 250,
+      "h": 40,
+      "label": "desk minutes a day",
+      "color": "ink"
+    },
     {
       "id": "cal",
       "shape": "icon",
-      "icon": "calendar",
       "x": 20,
-      "y": 30,
-      "w": 140,
+      "y": 50,
+      "w": 160,
       "h": 120,
       "label": "Bookings",
-      "color": "ink"
-    },
-    {
-      "id": "bn",
-      "shape": "text",
-      "x": 180,
-      "y": 70,
-      "w": 200,
-      "h": 40,
-      "label": "60 x 1 min",
-      "color": "ink"
-    },
-    {
-      "id": "bm",
-      "shape": "meter",
-      "x": 420,
-      "y": 65,
-      "w": 340,
-      "h": 50,
-      "label": "60 min",
-      "color": "blue",
-      "value": 0.4
+      "color": "ink",
+      "icon": "calendar"
     },
     {
       "id": "bike",
       "shape": "icon",
-      "icon": "bike",
       "x": 20,
-      "y": 190,
-      "w": 140,
+      "y": 180,
+      "w": 160,
       "h": 120,
       "label": "Status calls",
-      "color": "ink"
+      "color": "ink",
+      "icon": "bike"
     },
     {
-      "id": "sn",
-      "shape": "text",
-      "x": 180,
-      "y": 230,
-      "w": 200,
-      "h": 40,
-      "label": "30 x 5 min",
-      "color": "ink"
+      "id": "bc",
+      "shape": "meter",
+      "x": 210,
+      "y": 70,
+      "w": 260,
+      "h": 50,
+      "label": "60",
+      "color": "blue",
+      "value": 1
+    },
+    {
+      "id": "sc",
+      "shape": "meter",
+      "x": 210,
+      "y": 200,
+      "w": 260,
+      "h": 50,
+      "label": "30",
+      "color": "blue",
+      "value": 0.5
+    },
+    {
+      "id": "bm",
+      "shape": "meter",
+      "x": 520,
+      "y": 70,
+      "w": 260,
+      "h": 50,
+      "label": "60 x 1 min = 60",
+      "color": "orange",
+      "value": 0.4
     },
     {
       "id": "sm",
       "shape": "meter",
-      "x": 420,
-      "y": 225,
-      "w": 340,
+      "x": 520,
+      "y": 200,
+      "w": 260,
       "h": 50,
-      "label": "150 min",
+      "label": "30 x 5 min = 150",
       "color": "orange",
-      "value": 1.0
+      "value": 1
+    },
+    {
+      "id": "w1",
+      "shape": "text",
+      "x": 210,
+      "y": 265,
+      "w": 250,
+      "h": 40,
+      "label": "bookings win",
+      "color": "blue"
+    },
+    {
+      "id": "w2",
+      "shape": "text",
+      "x": 520,
+      "y": 265,
+      "w": 250,
+      "h": 40,
+      "label": "status calls win",
+      "color": "orange"
     }
   ],
   "edges": [],
-  "caption": "Bookings are twice as common, but status calls cost two and a half times the minutes. Rank by minutes, not count."
+  "caption": "Count puts bookings first, two to one. Minutes put status calls first, at two and a half times the cost of bookings."
 }

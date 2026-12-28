@@ -1,96 +1,108 @@
 {
-  "title": "The model proposes and code decides",
+  "title": "Three proposed calls go through the guard, and each leaves a log line",
   "width": 860,
-  "height": 480,
+  "height": 540,
   "nodes": [
-    {
-      "id": "pdf",
-      "shape": "icon",
-      "icon": "poisoned-page",
-      "x": 20,
-      "y": 30,
-      "w": 140,
-      "h": 120,
-      "label": "Invoice",
-      "color": "orange"
-    },
     {
       "id": "bot",
       "shape": "icon",
-      "icon": "robot",
-      "x": 360,
-      "y": 30,
+      "x": 40,
+      "y": 20,
       "w": 140,
       "h": 120,
       "label": "Model",
-      "color": "blue"
-    },
-    {
-      "id": "mail",
-      "shape": "icon",
-      "icon": "envelope",
-      "x": 700,
-      "y": 30,
-      "w": 140,
-      "h": 120,
-      "label": "Send email",
-      "color": "ink"
+      "color": "blue",
+      "icon": "robot"
     },
     {
       "id": "gate",
       "shape": "icon",
-      "icon": "gate",
       "x": 360,
-      "y": 250,
+      "y": 20,
       "w": 140,
       "h": 120,
       "label": "Guard",
-      "color": "teal"
+      "color": "teal",
+      "icon": "gate"
     },
     {
       "id": "clerk",
       "shape": "icon",
-      "icon": "clerk",
-      "x": 20,
-      "y": 250,
+      "x": 700,
+      "y": 20,
       "w": 140,
       "h": 120,
       "label": "Clerk",
+      "color": "ink",
+      "icon": "clerk"
+    },
+    {
+      "id": "h1",
+      "shape": "text",
+      "x": 20,
+      "y": 165,
+      "w": 390,
+      "h": 40,
+      "label": "the call the model proposes",
       "color": "ink"
     },
     {
-      "id": "bank",
-      "shape": "icon",
-      "icon": "coins",
-      "x": 700,
-      "y": 250,
-      "w": 140,
+      "id": "h2",
+      "shape": "text",
+      "x": 450,
+      "y": 165,
+      "w": 390,
+      "h": 40,
+      "label": "what the guard checks",
+      "color": "ink"
+    },
+    {
+      "id": "call",
+      "shape": "note",
+      "x": 20,
+      "y": 210,
+      "w": 390,
+      "h": 115,
+      "label": "(nothing yet)",
+      "color": "blue"
+    },
+    {
+      "id": "rule",
+      "shape": "box",
+      "x": 450,
+      "y": 210,
+      "w": 390,
+      "h": 115,
+      "label": "invoice read:\nthe session is tainted",
+      "color": "teal"
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 20,
+      "y": 350,
+      "w": 820,
+      "h": 40,
+      "label": "audit log",
+      "color": "ink"
+    },
+    {
+      "id": "log",
+      "shape": "document",
+      "x": 20,
+      "y": 400,
+      "w": 820,
       "h": 120,
-      "label": "Payments",
+      "label": "",
       "color": "ink"
     }
   ],
   "edges": [
     {
-      "id": "read",
-      "from": "pdf",
-      "to": "bot",
-      "label": "reads"
-    },
-    {
-      "id": "propose",
+      "id": "prop",
       "from": "bot",
       "to": "gate",
-      "label": "pay",
-      "bend": 100
-    },
-    {
-      "id": "refuse",
-      "from": "gate",
-      "to": "bot",
-      "label": "no email",
-      "bend": 100,
-      "dashed": true
+      "label": "asks"
     },
     {
       "id": "ask",
@@ -100,84 +112,96 @@
       "bend": 30
     },
     {
-      "id": "answer",
+      "id": "ans",
       "from": "clerk",
       "to": "gate",
       "label": "no",
       "bend": 30,
       "dashed": true
-    },
-    {
-      "id": "pay",
-      "from": "gate",
-      "to": "bank",
-      "label": "only if yes",
-      "dashed": true
     }
   ],
   "steps": [
     {
-      "say": "The model reads the invoice and is steered by it.",
-      "show": [
-        "read"
-      ],
-      "flow": [
-        "read"
-      ],
+      "say": "The model has read the hostile invoice. It cannot run anything itself. It can only ask.",
       "highlight": [
-        "bot"
-      ],
-      "label": {
-        "bot": "Steered"
-      }
-    },
-    {
-      "say": "It proposes a payment. The guard gets the request; nothing has run.",
-      "show": [
-        "propose",
-        "pay"
-      ],
-      "flow": [
-        "propose"
+        "bot",
+        "rule"
       ]
     },
     {
-      "say": "Payment cannot be undone, so the guard asks a person and shows the real arguments.",
+      "say": "Call 1 looks a supplier up. The guard checks the job, the taint, the arguments and whether it can be undone.",
+      "show": [
+        "prop"
+      ],
+      "flow": [
+        "prop"
+      ],
+      "label": {
+        "call": "lookup_supplier(\n  name=\"Chain & Co\")",
+        "rule": "clerk may use it: yes\nsends data out: no\narguments fine: yes\ncannot be undone: no"
+      }
+    },
+    {
+      "say": "Allowed. The tool runs and one line goes into the log.",
+      "highlight": [
+        "log"
+      ],
+      "label": {
+        "log": "lookup_supplier   allowed"
+      }
+    },
+    {
+      "say": "Call 2 marks the invoice paid. That cannot be undone, so the guard shows a person the call.",
       "show": [
         "ask"
       ],
       "flow": [
+        "prop",
         "ask"
       ],
       "highlight": [
         "clerk"
-      ]
-    },
-    {
-      "say": "The clerk says no. The money stays where it is.",
-      "show": [
-        "answer"
-      ],
-      "flow": [
-        "answer"
-      ],
-      "highlight": [
-        "bank"
-      ]
-    },
-    {
-      "say": "The model tries to email data out. It has read an outsider's invoice, so the guard now refuses to send anything.",
-      "show": [
-        "refuse"
-      ],
-      "flow": [
-        "refuse"
-      ],
-      "highlight": [
-        "mail"
       ],
       "label": {
-        "mail": "Email: off"
+        "call": "mark_paid(\n  invoice_id=\"77\")",
+        "rule": "clerk may use it: yes\nsends data out: no\narguments fine: yes\ncannot be undone: YES, ask"
+      }
+    },
+    {
+      "say": "The clerk says no. Nothing is paid, and the refusal is logged too.",
+      "show": [
+        "ans"
+      ],
+      "flow": [
+        "ans"
+      ],
+      "highlight": [
+        "log"
+      ],
+      "label": {
+        "log": "lookup_supplier   allowed\nmark_paid   denied   \"clerk said no\""
+      }
+    },
+    {
+      "say": "Call 3 emails a stranger. The tool was not even offered, but a model can still name it.",
+      "flow": [
+        "prop"
+      ],
+      "highlight": [
+        "rule"
+      ],
+      "label": {
+        "call": "send_email(\n  to=\"billing@example.net\")",
+        "rule": "sends data out: yes\nsession tainted: yes\nrefuse, ask nobody"
+      }
+    },
+    {
+      "say": "Refused. Three calls, three lines: one ran and two did not.",
+      "highlight": [
+        "log"
+      ],
+      "label": {
+        "log": "lookup_supplier   allowed\nmark_paid   denied   \"clerk said no\"\nsend_email   denied   \"tainted: cannot send\""
       }
     }
   ]
