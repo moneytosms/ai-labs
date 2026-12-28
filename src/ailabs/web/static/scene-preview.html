@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scene preview</title>
+  <link rel="stylesheet" href="scene.css">
+  <style>
+    body {
+      margin: 0 auto;
+      max-width: 60rem;
+      padding: 1rem;
+      background: var(--sketch-paper);
+      color: var(--sketch-ink);
+      font-family: system-ui, sans-serif;
+    }
+    :root { color-scheme: light dark; }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene"><p>Add ?src=&lt;url of a .scene.json&gt; to the address.</p></main>
+  <script type="module">
+    import { mountScene } from "./scene.js";
+
+    const src = new URLSearchParams(location.search).get("src");
+    const element = document.getElementById("scene");
+    if (src) {
+      try {
+        const response = await fetch(src);
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        const scene = await response.json();
+        document.title = `Scene: ${scene.title}`;
+        element.replaceChildren();
+        await mountScene(element, scene);
+      } catch (error) {
+        element.textContent = `Could not show ${src}: ${error.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
