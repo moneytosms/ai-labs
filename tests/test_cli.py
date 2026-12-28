@@ -104,6 +104,12 @@ def test_read_prints_a_still_as_its_title_and_caption(course_fixture, capsys):
     assert "Scene: How full the number is\n  Two of ten digits are used." in out
 
 
+def test_read_points_to_the_web_app_for_drawings(course_fixture, capsys):
+    assert run("read", "01-adding") == 0
+    out = capsys.readouterr().out
+    assert out.startswith("The drawings are in the web app: lab start\n")
+
+
 def test_brief_markers_expand_like_theory(course_fixture):
     lesson = course_fixture.lesson(LESSON)
     text = "Look first.\n\n[[scene: budget]]\n\n[[exercise: debug-add]]"
@@ -413,7 +419,6 @@ def test_read_prints_terms_before_the_theory(course_fixture, capsys):
     out = capsys.readouterr().out
     terms = course_fixture.lesson(LESSON).terms
     assert terms, "fixture lesson should define terms"
-    assert out.startswith("Terms\n")
     assert out.index("Terms") < out.index("# Adding")
     assert f"  {terms[0].name}: {terms[0].meaning}" in out
 

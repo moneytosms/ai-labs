@@ -181,6 +181,8 @@ def cmd_next(args: argparse.Namespace) -> int:
 
 def cmd_read(args: argparse.Namespace) -> int:
     lesson = _find(load_course().lessons, args.lesson, "lesson")
+    if SCENE_MARK.search(lesson.theory):
+        print("The drawings are in the web app: lab start")
     if lesson.terms:
         print("Terms")
         for term in lesson.terms:

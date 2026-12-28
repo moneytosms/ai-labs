@@ -4,7 +4,7 @@ The screen does not count tubes itself. It asks another program, the stock servi
 
 ## Ask and answer
 
-Most programs talk over **HTTP**, the same way your browser fetches a page. One sends a **request**, the other sends back a **reply**.
+Most programs talk over **HTTP**, the set of rules browsers and servers use to send each other messages. Your browser uses it to fetch a page. One side sends a **request**, the other sends back a **reply**.
 
 [[scene: round-trip]]
 
@@ -40,6 +40,8 @@ print(reply.json())       # {"open": "09:00"}
 
 `timeout=2` means: if the service goes quiet for 2 seconds, give up and raise an error. A person at a desk cannot wait forever.
 
+To **raise** an error means to stop the current function and hand an error to the code that called it. Python calls that error an **exception**. If no code deals with it, the program stops and prints it. Code that expects a problem wraps the risky call in `try:` and names the exception to handle under `except`.
+
 ## Who is asking
 
 The stock service is not open to strangers. You prove who you are with an **API key**, sent in a header:
@@ -47,6 +49,8 @@ The stock service is not open to strangers. You prove who you are with an **API 
 ```python
 headers={"Authorization": f"Bearer {api_key}"}
 ```
+
+`Bearer` is the name of the scheme. It tells the service that whoever holds the key is let in, and the key follows after a space.
 
 Treat the key like a password. Never type it into your code: code gets shared and copied, and old versions are kept. Read it from outside instead, for example `os.environ["STOCK_API_KEY"]`, a value set on the computer that runs the program.
 
@@ -58,15 +62,21 @@ Putting the pieces together:
 
 <details class="predict"><summary>Predict: the service has a problem and replies with status 500. Does client.get raise an error?</summary>
 
-No. As far as `httpx` is concerned, a reply arrived, so the call succeeded. Your code must look at `reply.status_code`, or call `reply.raise_for_status()`, which raises for anything that is not a success.
+No. As far as `httpx` is concerned, a reply arrived, so the call succeeded. The next paragraphs show how to make a bad reply stop your code.
 
 </details>
 
 Every reply starts with a **status code**. The first digit tells you who has to act.
 
+- **200 to 299**: success.
+- **400 to 499 (4xx)**: your request is the problem. The key is wrong, the address is wrong, or the part does not exist. Sending the same request again gets the same no.
+- **500 to 599 (5xx)**: the service failed. The request may be fine, and trying again later may work.
+
 [[scene: codes]]
 
-There is also the case with no code at all: the service is unreachable or too slow. Then `httpx` raises an error, and `httpx.TransportError` covers both.
+Your code has to look at the status. `reply.raise_for_status()` does that for you: it does nothing on a success, and for any 4xx or 5xx it raises an exception, so the function stops before it reads a count from a broken reply. Call it before you read the body.
+
+There is also the case with no code at all: the service is unreachable or too slow. Then `httpx` raises an exception, and `httpx.TransportError` is the name of the exception that covers both.
 
 [[exercise: ask-stock]]
 

@@ -10,10 +10,10 @@ The request the service expects:
 | path | `/stock` |
 | query | `part`, for example `?part=inner-tube` |
 | header | `Authorization: Bearer <the api key>` |
-| time limit | 2 seconds |
+| time limit | `timeout=2` on the `client.get` call |
 
 A successful reply looks like `{"part": "inner-tube", "in_stock": 14}`. Return the `14`.
 
-If the reply is not a success, **raise an error**. Never make up a number. `httpx` can do the raising for you.
+If the reply is not a success, **raise an error**. Never make up a number. `reply.raise_for_status()` does the raising for you, as the theory explains.
 
 The tests use a pretend service, so nothing leaves your computer. When the check passes, `lab run ask-stock` (or `python main.py`) starts a tiny stock service on your own computer and sends it your real request.
