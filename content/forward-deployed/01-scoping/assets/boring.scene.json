@@ -1,0 +1,89 @@
+{
+  "title": "The boring option is the bar a model has to clear",
+  "width": 800,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "mech",
+      "shape": "icon",
+      "icon": "mechanic",
+      "x": 20,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Job done",
+      "color": "ink"
+    },
+    {
+      "id": "auto",
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 330,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Auto text",
+      "color": "green"
+    },
+    {
+      "id": "cust",
+      "shape": "icon",
+      "icon": "customer",
+      "x": 640,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Customer",
+      "color": "green"
+    },
+    {
+      "id": "scale",
+      "shape": "icon",
+      "icon": "scale",
+      "x": 330,
+      "y": 270,
+      "w": 140,
+      "h": 120,
+      "label": "Worth it?",
+      "color": "ink"
+    },
+    {
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 640,
+      "y": 270,
+      "w": 140,
+      "h": 120,
+      "label": "Model",
+      "color": "blue"
+    }
+  ],
+  "edges": [
+    {
+      "id": "tap",
+      "from": "mech",
+      "to": "auto",
+      "label": "one tap"
+    },
+    {
+      "id": "send",
+      "from": "auto",
+      "to": "cust",
+      "label": "sends"
+    },
+    {
+      "id": "vs",
+      "from": "bot",
+      "to": "scale",
+      "label": "must beat"
+    },
+    {
+      "id": "bar",
+      "from": "auto",
+      "to": "scale",
+      "label": "the bar"
+    }
+  ],
+  "caption": "A text sent when the job is marked done needs no model. A model must beat it by enough to pay for cost and odd failures."
+}

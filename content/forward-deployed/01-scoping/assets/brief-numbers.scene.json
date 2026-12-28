@@ -1,0 +1,72 @@
+{
+  "title": "Three questions about the tidy tickets",
+  "width": 800,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "list",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 40,
+      "y": 150,
+      "w": 170,
+      "h": 120,
+      "label": "tidy tickets",
+      "color": "green"
+    },
+    {
+      "id": "tot",
+      "shape": "icon",
+      "icon": "stopwatch",
+      "x": 480,
+      "y": 10,
+      "w": 170,
+      "h": 120,
+      "label": "totals",
+      "color": "teal"
+    },
+    {
+      "id": "score",
+      "shape": "icon",
+      "icon": "target",
+      "x": 480,
+      "y": 150,
+      "w": 170,
+      "h": 120,
+      "label": "score",
+      "color": "teal"
+    },
+    {
+      "id": "best",
+      "shape": "icon",
+      "icon": "flag",
+      "x": 480,
+      "y": 290,
+      "w": 170,
+      "h": 120,
+      "label": "best_target",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "list",
+      "to": "tot",
+      "label": ""
+    },
+    {
+      "id": "b",
+      "from": "list",
+      "to": "score",
+      "label": ""
+    },
+    {
+      "id": "c",
+      "from": "list",
+      "to": "best",
+      "label": ""
+    }
+  ],
+  "caption": "Where do the minutes go, how good is a plain word rule, and which category should come first?"
+}

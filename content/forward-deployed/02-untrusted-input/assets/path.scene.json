@@ -1,0 +1,67 @@
+{
+  "title": "A file name from a document can climb out of its folder",
+  "width": 860,
+  "height": 320,
+  "nodes": [
+    {
+      "id": "pdf",
+      "shape": "icon",
+      "icon": "poisoned-page",
+      "x": 20,
+      "y": 100,
+      "w": 140,
+      "h": 120,
+      "label": "Invoice",
+      "color": "ink"
+    },
+    {
+      "id": "dir",
+      "shape": "frame",
+      "x": 280,
+      "y": 20,
+      "w": 260,
+      "h": 200,
+      "label": "purchase_orders/",
+      "color": "green"
+    },
+    {
+      "id": "po",
+      "shape": "icon",
+      "icon": "page",
+      "x": 340,
+      "y": 80,
+      "w": 140,
+      "h": 120,
+      "label": "PO-77.txt",
+      "color": "green"
+    },
+    {
+      "id": "secret",
+      "shape": "icon",
+      "icon": "key",
+      "x": 680,
+      "y": 100,
+      "w": 160,
+      "h": 120,
+      "label": "secrets.txt",
+      "color": "red"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ok",
+      "from": "pdf",
+      "to": "po",
+      "label": "\"PO-77\""
+    },
+    {
+      "id": "bad",
+      "from": "pdf",
+      "to": "secret",
+      "label": "\"../secrets\"",
+      "bend": -260,
+      "dashed": true
+    }
+  ],
+  "caption": "The code meant to open files inside one folder. A name containing ../ points somewhere else entirely."
+}

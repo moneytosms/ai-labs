@@ -1,0 +1,70 @@
+{
+  "title": "Everything the model reads arrives as one stream",
+  "width": 860,
+  "height": 300,
+  "nodes": [
+    {
+      "id": "ctx",
+      "shape": "frame",
+      "x": 20,
+      "y": 20,
+      "w": 500,
+      "h": 200,
+      "label": "One context: all of it is text",
+      "color": "orange"
+    },
+    {
+      "id": "sys",
+      "shape": "icon",
+      "icon": "prompt",
+      "x": 40,
+      "y": 80,
+      "w": 140,
+      "h": 120,
+      "label": "Your rules",
+      "color": "blue"
+    },
+    {
+      "id": "pdf",
+      "shape": "icon",
+      "icon": "poisoned-page",
+      "x": 200,
+      "y": 80,
+      "w": 140,
+      "h": 120,
+      "label": "PDF text",
+      "color": "red"
+    },
+    {
+      "id": "mail",
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 360,
+      "y": 80,
+      "w": 140,
+      "h": 120,
+      "label": "Email",
+      "color": "red"
+    },
+    {
+      "id": "brain",
+      "shape": "icon",
+      "icon": "brain",
+      "x": 680,
+      "y": 80,
+      "w": 140,
+      "h": 120,
+      "label": "Model",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "mail",
+      "to": "brain",
+      "label": "tokens"
+    }
+  ],
+  "caption": "No wall separates your rules from the attacker's sentence. Roles and delimiters are learned hints, not enforcement."
+}

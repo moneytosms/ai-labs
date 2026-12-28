@@ -1,0 +1,75 @@
+{
+  "title": "Five limits that live in code",
+  "width": 880,
+  "height": 300,
+  "nodes": [
+    {
+      "id": "a",
+      "shape": "icon",
+      "icon": "key",
+      "x": 10,
+      "y": 20,
+      "w": 160,
+      "h": 120,
+      "label": "Least\nprivilege",
+      "color": "teal"
+    },
+    {
+      "id": "b",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 180,
+      "y": 20,
+      "w": 160,
+      "h": 120,
+      "label": "Allow-list",
+      "color": "teal"
+    },
+    {
+      "id": "c",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 350,
+      "y": 20,
+      "w": 160,
+      "h": 120,
+      "label": "Validate",
+      "color": "teal"
+    },
+    {
+      "id": "d",
+      "shape": "icon",
+      "icon": "stamp",
+      "x": 520,
+      "y": 20,
+      "w": 160,
+      "h": 120,
+      "label": "Human\napproval",
+      "color": "teal"
+    },
+    {
+      "id": "e",
+      "shape": "icon",
+      "icon": "lock",
+      "x": 690,
+      "y": 20,
+      "w": 170,
+      "h": 120,
+      "label": "No secrets\nin context",
+      "color": "teal"
+    },
+    {
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 370,
+      "y": 170,
+      "w": 140,
+      "h": 120,
+      "label": "Tricked",
+      "color": "red"
+    }
+  ],
+  "edges": [],
+  "caption": "Assume the model gets tricked. These limits still hold, because no sentence in a PDF can argue with code."
+}

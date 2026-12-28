@@ -1,0 +1,106 @@
+{
+  "title": "One slice inside, everything else left out",
+  "width": 860,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "in",
+      "shape": "frame",
+      "x": 20,
+      "y": 20,
+      "w": 360,
+      "h": 380,
+      "label": "The slice: do first",
+      "color": "green"
+    },
+    {
+      "id": "status",
+      "shape": "icon",
+      "icon": "bike",
+      "x": 40,
+      "y": 80,
+      "w": 160,
+      "h": 120,
+      "label": "Repair status",
+      "color": "green"
+    },
+    {
+      "id": "text",
+      "shape": "icon",
+      "icon": "phone",
+      "x": 220,
+      "y": 80,
+      "w": 140,
+      "h": 120,
+      "label": "By text",
+      "color": "green"
+    },
+    {
+      "id": "shops",
+      "shape": "icon",
+      "icon": "shop",
+      "x": 130,
+      "y": 240,
+      "w": 140,
+      "h": 120,
+      "label": "3 shops",
+      "color": "green"
+    },
+    {
+      "id": "out",
+      "shape": "frame",
+      "x": 430,
+      "y": 20,
+      "w": 410,
+      "h": 380,
+      "label": "Out, on purpose",
+      "color": "red"
+    },
+    {
+      "id": "price",
+      "shape": "icon",
+      "icon": "price-tag",
+      "x": 450,
+      "y": 80,
+      "w": 180,
+      "h": 120,
+      "label": "Price quotes",
+      "color": "ink"
+    },
+    {
+      "id": "comp",
+      "shape": "icon",
+      "icon": "warning",
+      "x": 650,
+      "y": 80,
+      "w": 170,
+      "h": 120,
+      "label": "Complaints",
+      "color": "ink"
+    },
+    {
+      "id": "voice",
+      "shape": "icon",
+      "icon": "speech",
+      "x": 450,
+      "y": 240,
+      "w": 180,
+      "h": 120,
+      "label": "Phone voice",
+      "color": "ink"
+    },
+    {
+      "id": "rest",
+      "shape": "icon",
+      "icon": "shop",
+      "x": 650,
+      "y": 240,
+      "w": 170,
+      "h": 120,
+      "label": "Other shops",
+      "color": "ink"
+    }
+  ],
+  "edges": [],
+  "caption": "A slice is one kind of request, a few shops and one outcome. What is out gets written down too."
+}
