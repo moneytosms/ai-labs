@@ -1,0 +1,134 @@
+{
+  "title": "A model forgets unless you resend the history",
+  "width": 880,
+  "height": 480,
+  "nodes": [
+    {
+      "id": "app",
+      "shape": "box",
+      "x": 40,
+      "y": 40,
+      "w": 220,
+      "h": 130,
+      "label": "Your code",
+      "color": "blue"
+    },
+    {
+      "id": "model",
+      "shape": "ellipse",
+      "x": 610,
+      "y": 45,
+      "w": 240,
+      "h": 120,
+      "label": "Model",
+      "color": "teal"
+    },
+    {
+      "id": "history",
+      "shape": "note",
+      "x": 40,
+      "y": 310,
+      "w": 220,
+      "h": 130,
+      "label": "history:\nI ride an E3\nreply 1",
+      "color": "orange"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ask",
+      "from": "app",
+      "to": "model",
+      "label": "request",
+      "bend": 60,
+      "dashed": false
+    },
+    {
+      "id": "reply",
+      "from": "model",
+      "to": "app",
+      "label": "reply",
+      "bend": 60,
+      "dashed": true
+    },
+    {
+      "id": "load",
+      "from": "history",
+      "to": "app",
+      "label": "resend",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "steps": [
+    {
+      "say": "The customer names their bike. Your code sends that one message.",
+      "show": [
+        "ask"
+      ],
+      "flow": [
+        "ask"
+      ],
+      "label": {
+        "app": "Sends:\nI ride an E3"
+      }
+    },
+    {
+      "say": "The model replies, and keeps nothing about this request.",
+      "show": [
+        "reply"
+      ],
+      "flow": [
+        "reply"
+      ],
+      "label": {
+        "model": "Model\nkeeps nothing"
+      }
+    },
+    {
+      "say": "Next turn, send only the new question. It fails: the model never heard of the bike.",
+      "flow": [
+        "ask",
+        "reply"
+      ],
+      "highlight": [
+        "model"
+      ],
+      "label": {
+        "app": "Sends:\nWhich pads?",
+        "model": "Failed:\nwhich bike?"
+      }
+    },
+    {
+      "say": "So your code keeps the conversation as a list.",
+      "show": [
+        "history"
+      ],
+      "highlight": [
+        "history"
+      ]
+    },
+    {
+      "say": "Each request carries the whole list plus the new question.",
+      "show": [
+        "load"
+      ],
+      "flow": [
+        "load",
+        "ask"
+      ],
+      "label": {
+        "app": "Sends:\nI ride an E3\nreply 1\nWhich pads?"
+      }
+    },
+    {
+      "say": "Now it works. Every resent word is also billed again.",
+      "flow": [
+        "reply"
+      ],
+      "label": {
+        "model": "Worked:\nE3 pads"
+      }
+    }
+  ]
+}

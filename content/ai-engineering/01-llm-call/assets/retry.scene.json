@@ -1,0 +1,126 @@
+{
+  "title": "A rate limit, and waiting as long as the server says",
+  "width": 880,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "app",
+      "shape": "box",
+      "x": 40,
+      "y": 70,
+      "w": 210,
+      "h": 100,
+      "label": "Your code",
+      "color": "blue"
+    },
+    {
+      "id": "server",
+      "shape": "ellipse",
+      "x": 600,
+      "y": 60,
+      "w": 250,
+      "h": 120,
+      "label": "Model server",
+      "color": "teal"
+    },
+    {
+      "id": "clock",
+      "shape": "note",
+      "x": 340,
+      "y": 290,
+      "w": 200,
+      "h": 90,
+      "label": "wait 30 s",
+      "color": "orange"
+    }
+  ],
+  "edges": [
+    {
+      "id": "send",
+      "from": "app",
+      "to": "server",
+      "label": "request",
+      "bend": 60,
+      "dashed": false
+    },
+    {
+      "id": "back",
+      "from": "server",
+      "to": "app",
+      "label": "response",
+      "bend": 60,
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "Your code sends a request.",
+      "show": [
+        "send"
+      ],
+      "flow": [
+        "send"
+      ]
+    },
+    {
+      "say": "The server refuses: 429, with Retry-After: 30.",
+      "show": [
+        "back"
+      ],
+      "flow": [
+        "back"
+      ],
+      "label": {
+        "server": "429\nRetry-After: 30",
+        "app": "Refused"
+      }
+    },
+    {
+      "say": "Retrying at once fails again, and uses up more of the limit.",
+      "flow": [
+        "send",
+        "back"
+      ],
+      "highlight": [
+        "server"
+      ],
+      "label": {
+        "server": "429 again",
+        "app": "Refused\nagain"
+      }
+    },
+    {
+      "say": "Instead, wait the 30 seconds the server asked for.",
+      "show": [
+        "clock"
+      ],
+      "highlight": [
+        "clock"
+      ],
+      "label": {
+        "app": "Waiting"
+      }
+    },
+    {
+      "say": "The same request now works.",
+      "flow": [
+        "send",
+        "back"
+      ],
+      "label": {
+        "server": "200 OK",
+        "app": "Worked:\ngot reply"
+      }
+    },
+    {
+      "say": "If every allowed attempt is refused, stop and raise an error.",
+      "highlight": [
+        "app"
+      ],
+      "label": {
+        "server": "429",
+        "app": "Failed:\nraise error"
+      }
+    }
+  ]
+}

@@ -6,13 +6,15 @@ The model never saw the E3 manual. It produced a plausible number, because produ
 
 The fix is **retrieval-augmented generation**: find the relevant pieces of your own documents, put them in the request, and tell the model to answer only from them.
 
-![Chunks are scored against the question and the best k go into the prompt](assets/pipeline.svg)
+[[scene: wrong-manual]]
 
 If your documents are small, skip all of this and send everything. Anthropic suggests that below about 200,000 tokens that is a reasonable choice. Spoke has manuals for hundreds of bikes, so it has to choose.
 
 ## Chunking
 
 You cut documents into **chunks**, the unit you search and send. Too large, and one chunk covers five topics and crowds the prompt. Too small, and "5 Nm" is separated from "faceplate bolts". Neighbouring chunks usually **overlap** by some words, so a sentence cut at one boundary survives whole in the next. Splitting on headings and paragraphs is better still when the document has them.
+
+[[scene: overlap]]
 
 Each chunk gets an **id** that says where it came from, such as `metro-e3/cockpit`.
 

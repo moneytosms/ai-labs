@@ -35,7 +35,7 @@ Nothing. A request is independent of every request before it. There is no sessio
 
 So a conversation is a list you keep. Each turn you send the whole list plus the new user message, then append the assistant's reply.
 
-![Each request resends all earlier messages](assets/history.svg)
+[[scene: forgetting]]
 
 ## Tokens
 
@@ -79,6 +79,8 @@ For timing failures, the server may send `Retry-After`, saying how long to wait.
 All three hit the same limit and fail within a second. Failed requests can count against the limit too, so the client may make its wait longer. Then it gives up, 29 seconds before it would have succeeded.
 
 </details>
+
+[[scene: retry]]
 
 And a retry loop must end. When the attempts run out, raise. A function that quietly returns `None` moves the crash somewhere else, far from its cause.
 

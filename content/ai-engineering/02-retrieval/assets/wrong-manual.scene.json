@@ -1,0 +1,131 @@
+{
+  "title": "The answer is only as good as the retrieved chunk",
+  "width": 880,
+  "height": 500,
+  "nodes": [
+    {
+      "id": "ask",
+      "shape": "note",
+      "x": 20,
+      "y": 200,
+      "w": 210,
+      "h": 100,
+      "label": "Stem torque\non an E3?",
+      "color": "orange"
+    },
+    {
+      "id": "e3",
+      "shape": "cylinder",
+      "x": 340,
+      "y": 30,
+      "w": 210,
+      "h": 110,
+      "label": "E3 manual\n5 Nm",
+      "color": "blue"
+    },
+    {
+      "id": "hawk",
+      "shape": "cylinder",
+      "x": 340,
+      "y": 360,
+      "w": 210,
+      "h": 110,
+      "label": "Trailhawk\n8 Nm",
+      "color": "ink"
+    },
+    {
+      "id": "model",
+      "shape": "ellipse",
+      "x": 640,
+      "y": 190,
+      "w": 220,
+      "h": 120,
+      "label": "Model",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "guess",
+      "from": "ask",
+      "to": "model",
+      "label": "no sources",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "wrong",
+      "from": "hawk",
+      "to": "model",
+      "label": "8 Nm chunk",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "right",
+      "from": "e3",
+      "to": "model",
+      "label": "5 Nm chunk",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "steps": [
+    {
+      "say": "A mechanic asks for the stem torque on a Metro E3.",
+      "highlight": [
+        "ask"
+      ]
+    },
+    {
+      "say": "With no manual in the request, the model produces a plausible number.",
+      "show": [
+        "guess"
+      ],
+      "flow": [
+        "guess"
+      ],
+      "label": {
+        "model": "8 Nm\n(a guess)"
+      }
+    },
+    {
+      "say": "The manuals hold the real figures, one per bike.",
+      "highlight": [
+        "e3",
+        "hawk"
+      ]
+    },
+    {
+      "say": "If search returns the Trailhawk chunk, the answer fails, now with a citation.",
+      "show": [
+        "wrong"
+      ],
+      "flow": [
+        "wrong"
+      ],
+      "label": {
+        "model": "Failed:\nwrong bike"
+      }
+    },
+    {
+      "say": "Retrieve the E3 chunk and the model can answer and cite it.",
+      "show": [
+        "right"
+      ],
+      "flow": [
+        "right"
+      ],
+      "label": {
+        "model": "Worked:\n5 Nm [E3]"
+      }
+    },
+    {
+      "say": "recall@k asks only this: did the right chunk arrive?",
+      "highlight": [
+        "e3",
+        "right"
+      ]
+    }
+  ]
+}
