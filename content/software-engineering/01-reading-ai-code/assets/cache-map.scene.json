@@ -9,7 +9,7 @@
     {"id": "sup", "shape": "cloud", "x": 650, "y": 40, "w": 180, "h": 90, "label": "supplier", "color": "ink"}
   ],
   "edges": [
-    {"id": "ask", "from": "desk", "to": "cache", "label": "get(sku, shop)"},
+    {"id": "ask", "from": "desk", "to": "cache", "label": "get(part, shop)"},
     {"id": "miss", "from": "cache", "to": "sup", "label": "on a miss"}
   ]
 }

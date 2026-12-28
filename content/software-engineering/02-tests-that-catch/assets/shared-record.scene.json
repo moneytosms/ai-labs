@@ -15,6 +15,6 @@
     {"say": "Two tests share one database.", "highlight": ["db"]},
     {"say": "Test A adds a member, Sam.", "show": ["add"], "flow": ["add"], "label": {"db": "member: Sam"}},
     {"say": "Test B looks Sam up and passes, but only because A ran first.", "show": ["read"], "flow": ["read"], "label": {"b": "B: green"}},
-    {"say": "Run B on its own and it fails. The code did not change.", "flow": ["read"], "highlight": ["b"], "label": {"db": "no member", "b": "B: RED"}}
+    {"say": "Run B on its own and it fails. The code did not change.", "flow": ["read"], "highlight": ["b"], "label": {"a": "A: not run", "db": "no member", "b": "B: RED"}}
   ]
 }

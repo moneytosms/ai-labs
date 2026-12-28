@@ -8,7 +8,7 @@
     {"id": "input", "shape": "icon", "icon": "envelope", "x": 20, "y": 50, "w": 150, "h": 128, "label": "Input:\nwhat arrives?", "color": "blue"},
     {"id": "failure", "shape": "icon", "icon": "fire", "x": 315, "y": 0, "w": 170, "h": 128, "label": "Failure:\nthen what?", "color": "red"},
     {"id": "time", "shape": "icon", "icon": "clock", "x": 610, "y": 50, "w": 150, "h": 128, "label": "Time:\nwhose clock?", "color": "teal"},
-    {"id": "race", "shape": "icon", "icon": "crowd", "x": 110, "y": 360, "w": 150, "h": 128, "label": "Concurrency:\nwho else?", "color": "orange"},
+    {"id": "race", "shape": "icon", "icon": "crowd", "x": 110, "y": 360, "w": 150, "h": 128, "label": "Two at once:\nwho else?", "color": "orange"},
     {"id": "trust", "shape": "icon", "icon": "attacker", "x": 530, "y": 360, "w": 150, "h": 128, "label": "Trust:\nwho wrote it?", "color": "red"}
   ],
   "edges": [

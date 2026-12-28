@@ -127,5 +127,5 @@ Give each test its own data.
 - **Coverage targets get gamed.** Demand 90% and you get calls with no asserts.
 - **Tests tied to how the code is written** break on every tidy-up, and people delete them.
   Check what comes out, not how.
-- **Mutation testing is slow** on big projects. Use it where a wrong answer costs money.
+- **Breaking code on purpose is slow** on big projects (the name for it is mutation testing). Use it where a wrong answer costs money.
 - **Green is not proof.** Tests only cover the cases you thought of.

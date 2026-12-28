@@ -16,6 +16,6 @@
   "steps": [
     {"say": "A model writes code that imports a package. No such package exists.", "show": ["say"], "flow": ["say"]},
     {"say": "Someone who knows models repeat this name publishes it, with malware inside.", "show": ["reg"], "flow": ["reg"], "label": {"pkg": "spoke-invoice-kit\nnow malware"}},
-    {"say": "You install what the code asks for. It installs without complaint.", "show": ["get"], "flow": ["get"], "highlight": ["you"], "label": {"you": "owned"}}
+    {"say": "You install what the code asks for. It installs without complaint.", "show": ["get"], "flow": ["get"], "highlight": ["you"], "label": {"you": "infected"}}
   ]
 }

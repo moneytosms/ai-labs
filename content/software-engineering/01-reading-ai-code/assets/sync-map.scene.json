@@ -2,11 +2,11 @@
   "title": "Who calls the sync and where orders go",
   "width": 840,
   "height": 420,
-  "caption": "Two ways in: cron calls run(), and the web server calls handle_webhook().",
+  "caption": "Two ways in: a timer calls run(), and the web server calls handle_webhook().",
   "nodes": [
     {"id": "sup", "shape": "cloud", "x": 20, "y": 40, "w": 180, "h": 90, "label": "supplier", "color": "blue"},
     {"id": "web", "shape": "icon", "icon": "server", "x": 35, "y": 280, "w": 150, "h": 104, "label": "web server", "color": "ink"},
-    {"id": "cron", "shape": "icon", "icon": "clock", "x": 340, "y": 0, "w": 150, "h": 104, "label": "cron, 15 min", "color": "ink"},
+    {"id": "cron", "shape": "icon", "icon": "clock", "x": 340, "y": 0, "w": 150, "h": 104, "label": "timer: 15 min", "color": "ink"},
     {"id": "code", "shape": "icon", "icon": "gear", "x": 340, "y": 160, "w": 170, "h": 104, "label": "sync_orders.py", "color": "ink"},
     {"id": "db", "shape": "icon", "icon": "database", "x": 660, "y": 160, "w": 150, "h": 104, "label": "orders", "color": "ink"}
   ],
