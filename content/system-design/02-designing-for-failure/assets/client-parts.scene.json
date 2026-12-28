@@ -2,7 +2,7 @@
   "title": "What surrounds the client you are fixing",
   "caption": "Every post goes through the Client, which asks the Breaker first. Tests play the server and the clock.",
   "width": 860,
-  "height": 380,
+  "height": 430,
   "nodes": [
     {
       "id": "app",
@@ -18,17 +18,17 @@
     {
       "id": "c",
       "shape": "frame",
-      "x": 220,
+      "x": 290,
       "y": 20,
-      "w": 250,
-      "h": 350,
+      "w": 220,
+      "h": 390,
       "label": "client.py",
       "color": "ink"
     },
     {
       "id": "cl",
       "shape": "icon",
-      "x": 280,
+      "x": 335,
       "y": 70,
       "w": 130,
       "h": 120,
@@ -39,8 +39,8 @@
     {
       "id": "br",
       "shape": "icon",
-      "x": 280,
-      "y": 240,
+      "x": 335,
+      "y": 280,
       "w": 130,
       "h": 120,
       "label": "Breaker",
@@ -50,7 +50,7 @@
     {
       "id": "srv",
       "shape": "icon",
-      "x": 660,
+      "x": 690,
       "y": 70,
       "w": 150,
       "h": 110,

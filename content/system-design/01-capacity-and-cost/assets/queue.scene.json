@@ -1,7 +1,7 @@
 {
   "title": "A queue fills when calls arrive faster than the limit allows",
   "width": 880,
-  "height": 380,
+  "height": 420,
   "nodes": [
     {
       "id": "arrive",
@@ -51,7 +51,7 @@
       "id": "busy",
       "shape": "icon",
       "x": 20,
-      "y": 260,
+      "y": 300,
       "w": 170,
       "h": 110,
       "label": "told: busy",

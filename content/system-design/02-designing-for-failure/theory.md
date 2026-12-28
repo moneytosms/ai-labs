@@ -61,6 +61,8 @@ A timeout means you stopped waiting. It does not say whether the work was done.
 
 The fix is an **idempotency key**: a ticket number sent with the request. The server remembers it, and a repeat gets the first answer back instead of a second booking.
 
+[[scene: with-key]]
+
 Make the key once for the booking, before the first attempt. A new key on each attempt protects nothing.
 
 ## Stop asking

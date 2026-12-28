@@ -1,5 +1,5 @@
 {
-  "title": "A lost reply and a retry, with and without an idempotency key",
+  "title": "Without a key, a retry books twice",
   "width": 880,
   "height": 440,
   "nodes": [
@@ -57,17 +57,6 @@
       "label": "two bikes!",
       "color": "red",
       "icon": "twice-booked"
-    },
-    {
-      "id": "key",
-      "shape": "icon",
-      "x": 20,
-      "y": 10,
-      "w": 170,
-      "h": 110,
-      "label": "key K7",
-      "color": "green",
-      "icon": "key"
     }
   ],
   "edges": [
@@ -117,33 +106,6 @@
         "ask",
         "save"
       ]
-    },
-    {
-      "say": "Fix: make a key once, before the first try. The API stores it with the booking.",
-      "show": [
-        "key"
-      ],
-      "flow": [
-        "ask",
-        "save"
-      ],
-      "label": {
-        "db": "9:00 (K7)"
-      }
-    },
-    {
-      "say": "The retry sends K7 again. The API finds it and returns the saved result.",
-      "highlight": [
-        "api",
-        "key"
-      ],
-      "flow": [
-        "ask"
-      ],
-      "label": {
-        "api": "seen K7",
-        "db": "once (K7)"
-      }
     }
   ]
 }
