@@ -1,0 +1,127 @@
+title = "Designing for failure"
+summary = "Timeouts, retries, idempotency, breakers and degraded modes only work as one design."
+minutes = 60
+needs = ["start-here/03-talking-to-services", "ai-engineering/03-agent-loop"]
+objectives = [
+  "Give a whole operation one deadline that retries cannot extend",
+  "Retry only what can succeed, without booking twice or multiplying load",
+  "Implement a circuit breaker that recovers",
+  "Design what a product does when the model is slow, wrong or down",
+]
+sources = [
+  "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+  "https://sre.google/sre-book/handling-overload/",
+  "https://sre.google/sre-book/addressing-cascading-failures/",
+  "https://docs.stripe.com/api/idempotent_requests",
+  "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+  "https://www.python-httpx.org/advanced/timeouts/",
+  "https://platform.claude.com/docs/en/api/errors",
+  "https://platform.claude.com/docs/en/api/rate-limits",
+  "https://developers.openai.com/api/docs/guides/error-codes",
+]
+
+[[term]]
+name = "worker"
+meaning = "One of the helpers a web server has for handling visitors, like a till in a shop. A busy one cannot take the next person."
+
+[[term]]
+name = "retry"
+meaning = "Trying the same request again after it failed, like redialling a number."
+
+[[term]]
+name = "deadline"
+meaning = "The latest moment you will keep trying, counting every attempt and every pause."
+
+[[term]]
+name = "idempotency key"
+meaning = "A ticket number sent with a request, so that sending it twice does the job once."
+
+[[term]]
+name = "circuit breaker"
+meaning = "A switch in your code that stops calling a service that keeps failing, and tries again later."
+
+[[term]]
+name = "degraded mode"
+meaning = "What your product still does when a part is broken, like a shop taking cash when the card reader is down."
+
+[[quiz]]
+id = "timeout-meaning"
+prompt = "A request to create a booking times out. What do you know?"
+options = [
+  "The booking was not created",
+  "The booking was created",
+  "Nothing about whether it was created",
+  "The server is down",
+]
+answer = 2
+why = "A timeout means you stopped waiting. The server may have done the work and lost the reply, or may still be doing it. Assuming it failed is how one bike gets booked twice."
+
+[[quiz]]
+id = "nested-retries"
+prompt = "The browser, the API and the model client each make up to 3 attempts. The provider fails every call. How many calls can one click cause?"
+options = ["3", "9", "27", "6"]
+answer = 2
+why = "Each layer repeats everything below it, so attempts multiply: 3 x 3 x 3. Adding them (9) is the tempting mistake."
+
+[[quiz]]
+id = "which-retry"
+prompt = "Which response is worth retrying with the same request?"
+options = [
+  "400 invalid request",
+  "401 bad API key",
+  "529 overloaded",
+  "404 unknown model",
+]
+answer = 2
+why = "Overload passes. A malformed request, a bad key or a wrong model name fails the same way every time, so retrying only adds load and delay."
+
+[[quiz]]
+id = "half-open"
+prompt = "Why does a circuit breaker let only a trial request through after its cooldown?"
+options = [
+  "To save money",
+  "To find out whether the service recovered without flooding it",
+  "Because the provider requires it",
+  "To reset the idempotency key",
+]
+answer = 1
+why = "Sending all traffic back at once can knock over a service that is just recovering. A trial answers the question cheaply: success closes the breaker, failure restarts the cooldown."
+
+[[exercise]]
+slug = "warmup-retry"
+kind = "build"
+title = "Warm-up: worth another try?"
+minutes = 5
+hints = [
+  "Look at the picture above the exercise: it sorts failures into two piles. Your function says which pile a status code is in.",
+  "Two kinds are worth retrying: the one code that means too many requests, and every code from 500 upwards.",
+  "Return `status == 429 or status >= 500`.",
+]
+
+[[exercise]]
+slug = "debug-breaker"
+kind = "debug"
+title = "The breaker that stays open"
+minutes = 10
+hints = [
+  "Open `breaker.py` and follow `state` through one story: open, cooldown passes, trial allowed, trial succeeds. What is `state` at the end?",
+  "One of the three methods forgets to change `state`. Compare it with what the picture says happens after a good trial.",
+  "`record_success` must set `self.state = \"closed\"` as well as clearing the failures.",
+]
+
+[[exercise]]
+slug = "debug-resilience"
+kind = "debug"
+title = "Fix the client that made it worse"
+minutes = 20
+hints = [
+  "Look only at `Client.post` in `client.py`; `breaker.py` is correct. Run the check and take one failing test at a time, starting with the double booking.",
+  "Ask of each variable in the loop: does it belong to one attempt, or to the whole call? Two are in the wrong place. Then look at which errors the `except` catches.",
+  "Make the key and the start of the clock before the loop, give each attempt no more than the time left, and do not sleep past it. Retry only transport errors, 429 and 5xx. Any other reply tells the breaker the service is working.",
+]
+
+[[exercise]]
+slug = "design-degraded"
+kind = "design"
+title = "Design booking for a bad model day"
+minutes = 20

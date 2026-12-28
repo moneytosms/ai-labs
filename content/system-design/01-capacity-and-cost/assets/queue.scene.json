@@ -1,0 +1,130 @@
+{
+  "title": "A queue fills when calls arrive faster than the limit allows",
+  "width": 880,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "arrive",
+      "shape": "icon",
+      "x": 20,
+      "y": 130,
+      "w": 170,
+      "h": 120,
+      "label": "60 a minute",
+      "color": "blue",
+      "icon": "crowd"
+    },
+    {
+      "id": "line",
+      "shape": "icon",
+      "x": 350,
+      "y": 130,
+      "w": 180,
+      "h": 130,
+      "label": "Queue\nempty",
+      "color": "orange",
+      "icon": "queue"
+    },
+    {
+      "id": "neck",
+      "shape": "icon",
+      "x": 690,
+      "y": 130,
+      "w": 170,
+      "h": 120,
+      "label": "40 a minute",
+      "color": "teal",
+      "icon": "bottleneck"
+    },
+    {
+      "id": "clock",
+      "shape": "icon",
+      "x": 355,
+      "y": 10,
+      "w": 170,
+      "h": 100,
+      "label": "no wait",
+      "color": "ink",
+      "icon": "hourglass"
+    },
+    {
+      "id": "busy",
+      "shape": "icon",
+      "x": 20,
+      "y": 300,
+      "w": 170,
+      "h": 110,
+      "label": "told: busy",
+      "color": "red",
+      "icon": "cross"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "arrive",
+      "to": "line"
+    },
+    {
+      "id": "out",
+      "from": "line",
+      "to": "neck"
+    },
+    {
+      "id": "no",
+      "from": "arrive",
+      "to": "busy"
+    }
+  ],
+  "steps": [
+    {
+      "say": "Calls arrive at 60 a minute. The limit lets 40 a minute through.",
+      "highlight": [
+        "neck"
+      ],
+      "flow": [
+        "in",
+        "out"
+      ]
+    },
+    {
+      "say": "After one minute, 20 are waiting. The last in line waits 30 seconds.",
+      "flow": [
+        "in"
+      ],
+      "label": {
+        "line": "Queue\n20 waiting",
+        "clock": "30 s"
+      }
+    },
+    {
+      "say": "After ten minutes, 200 are waiting. That is a 5 minute wait.",
+      "highlight": [
+        "line",
+        "clock"
+      ],
+      "flow": [
+        "in"
+      ],
+      "label": {
+        "line": "Queue\n200 waiting",
+        "clock": "5 minutes"
+      }
+    },
+    {
+      "say": "So cap the wait at 6 seconds: 4 may queue, and the rest are told at once.",
+      "show": [
+        "no",
+        "busy"
+      ],
+      "flow": [
+        "no",
+        "out"
+      ],
+      "label": {
+        "line": "Queue\n4 at most",
+        "clock": "6 s cap"
+      }
+    }
+  ]
+}

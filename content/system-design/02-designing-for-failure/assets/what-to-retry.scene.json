@@ -1,0 +1,70 @@
+{
+  "title": "Which failures are worth another try",
+  "caption": "Retry what time can fix. A bad request or a bad key fails the same way forever.",
+  "width": 840,
+  "height": 400,
+  "nodes": [
+    {
+      "id": "reply",
+      "shape": "icon",
+      "x": 20,
+      "y": 140,
+      "w": 150,
+      "h": 110,
+      "label": "A failure",
+      "color": "ink",
+      "icon": "envelope"
+    },
+    {
+      "id": "q",
+      "shape": "diamond",
+      "x": 260,
+      "y": 110,
+      "w": 260,
+      "h": 170,
+      "label": "Can it\npass?",
+      "color": "orange"
+    },
+    {
+      "id": "again",
+      "shape": "icon",
+      "x": 640,
+      "y": 30,
+      "w": 190,
+      "h": 130,
+      "label": "timeout, 429\n5xx: retry",
+      "color": "green",
+      "icon": "loop-arrow"
+    },
+    {
+      "id": "stop",
+      "shape": "icon",
+      "x": 640,
+      "y": 240,
+      "w": 190,
+      "h": 130,
+      "label": "400, 401\nraise now",
+      "color": "red",
+      "icon": "cross"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "reply",
+      "to": "q"
+    },
+    {
+      "id": "y",
+      "from": "q",
+      "to": "again",
+      "label": "yes"
+    },
+    {
+      "id": "z",
+      "from": "q",
+      "to": "stop",
+      "label": "no"
+    }
+  ]
+}

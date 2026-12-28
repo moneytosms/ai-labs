@@ -1,0 +1,123 @@
+{
+  "title": "A circuit breaker opens, waits, then tries once",
+  "width": 860,
+  "height": 460,
+  "nodes": [
+    {
+      "id": "closed",
+      "shape": "icon",
+      "x": 20,
+      "y": 40,
+      "w": 180,
+      "h": 130,
+      "label": "Closed\ncalls pass",
+      "color": "green",
+      "icon": "breaker-closed"
+    },
+    {
+      "id": "open",
+      "shape": "icon",
+      "x": 650,
+      "y": 40,
+      "w": 180,
+      "h": 130,
+      "label": "Open\nfail at once",
+      "color": "red",
+      "icon": "breaker-open"
+    },
+    {
+      "id": "half",
+      "shape": "icon",
+      "x": 340,
+      "y": 310,
+      "w": 180,
+      "h": 130,
+      "label": "Half-open\none trial",
+      "color": "orange",
+      "icon": "magnifier"
+    }
+  ],
+  "edges": [
+    {
+      "id": "trip",
+      "from": "closed",
+      "to": "open",
+      "label": "failures"
+    },
+    {
+      "id": "cool",
+      "from": "open",
+      "to": "half",
+      "label": "cooldown"
+    },
+    {
+      "id": "bad",
+      "from": "half",
+      "to": "open",
+      "label": "trial fails",
+      "bend": 130
+    },
+    {
+      "id": "ok",
+      "from": "half",
+      "to": "closed",
+      "label": "it works"
+    }
+  ],
+  "steps": [
+    {
+      "say": "Closed: every call goes to the model, and failures are counted.",
+      "highlight": [
+        "closed"
+      ]
+    },
+    {
+      "say": "Too many failures in a row. It opens: calls fail at once and the model gets nothing.",
+      "show": [
+        "trip"
+      ],
+      "highlight": [
+        "open"
+      ],
+      "flow": [
+        "trip"
+      ]
+    },
+    {
+      "say": "After a cooldown it is half-open: one trial goes through. Until it reports back, other calls still fail at once.",
+      "show": [
+        "cool"
+      ],
+      "highlight": [
+        "half"
+      ],
+      "flow": [
+        "cool"
+      ]
+    },
+    {
+      "say": "If the trial fails, it opens again for another full cooldown.",
+      "show": [
+        "bad"
+      ],
+      "highlight": [
+        "open"
+      ],
+      "flow": [
+        "bad"
+      ]
+    },
+    {
+      "say": "If the trial works, it closes and normal traffic returns.",
+      "show": [
+        "ok"
+      ],
+      "highlight": [
+        "closed"
+      ],
+      "flow": [
+        "ok"
+      ]
+    }
+  ]
+}
