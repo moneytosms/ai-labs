@@ -1,6 +1,6 @@
 # An agent is a loop with tools and limits
 
-A mechanic at Spoke types: "Is there a chain for a 10-speed bike? If so, book the Kona in for 9:00." A model can write a friendly answer to that. It cannot count the chains on the shelf, and it cannot write in the diary. If it writes "Booked for 9:00!" and nothing in your system changes, the customer arrives at an empty bay. The words were right, and the booking does not exist.
+A mechanic at Spoke types: "Is there a chain for a 10-speed bike? If so, book the Kona in for 9:00." A model can write a friendly answer to that. It cannot count the chains on the shelf, and it cannot write in the diary. If it writes "Booked for 9:00!" and nothing in your system changes, the customer arrives and nobody expects them. The words were right, and the booking does not exist.
 
 The model cannot read the shelf or write the diary. Your code can. This lesson lets the model ask for those actions while your code decides whether they run.
 
@@ -87,7 +87,7 @@ Descriptions carry most of the weight. Here is one tool written two ways:
 | likely call | `{"part": "10-speed chain"}` | `{"sku": "CHAIN-10"}` |
 | what happens | your function has no `part` argument, so Python raises `TypeError`, and the model guesses again | the code finds 4 and the mechanic gets the answer |
 
-The model cannot ask what you meant, so names and descriptions are all it has. OpenAI's function calling guide says the same: describe each function and parameter, its format, and what the output means. Anthropic's API calls `parameters` `input_schema`, and matches each result to its request by id.
+The model cannot ask what you meant, so names and descriptions are all it has. OpenAI's function calling guide says the same: describe each function and parameter, its format, and what the output means. The Anthropic API names this differently. It calls `parameters` `input_schema`, so you will see that name in its docs.
 
 ## When a call goes wrong
 
@@ -161,7 +161,7 @@ for call in range(1, 6):
 print(f"five calls: {total} tokens sent in total")
 ```
 
-The growth comes from the history. Change `MESSAGE = 60` to `MESSAGE = 600`, as if each tool returned a whole table of rows. The total becomes 17250 tokens, and call 5 sends 5850. Real counts come back in the reply's `usage` field, so check them there.
+The growth comes from the history. Change `MESSAGE = 60` to `MESSAGE = 600`, as if each tool returned a whole table of rows. The total becomes 17250 tokens, and call 5 sends 5850. Real counts sit in the reply's `usage` field.
 
 Now the limit. Before you read on, predict it.
 
@@ -187,9 +187,11 @@ Only your code. 1 is a perfectly good number, and a line in the instructions is 
 
 </details>
 
-What would you change in your code so a wrong price cannot reach the booking? Write the answer down before you read on. OpenAI's guide makes the same point: do not make the model fill in arguments you already know.
+The model also sends a `customer_id`. Is that safe, and where should it come from? Write the answer down before you read on.
 
 [[scene: untrusted-args]]
+
+Never take it from the model, because the model can name any customer. Take it from the login.
 
 ## Actions that change things
 
@@ -242,7 +244,7 @@ The same loop runs a coding assistant. Its tools are `read_file(path)`, `write_f
 ## Where it breaks
 
 - **Symptom:** a repair is booked twice after a slow network. **Cause:** the retry sent the request again, and the server had no key to recognise it by. **Fix:** one idempotency key per customer action, sent on every try.
-- **Symptom:** the bill jumps on long chats. **Cause:** a tool returns the whole parts table, and every later call sends it again. **Fix:** return only the rows that matter, and watch the `usage` count.
+- **Symptom:** the bill jumps on long chats. **Cause:** a tool returns the whole parts table, and every later call sends it again. **Fix:** return only the rows that matter, and watch the token count.
 - **Symptom:** the model calls `stock` again and again. **Cause:** the error says only "failed", so the model guesses the same name. **Fix:** name the valid tools in the error, such as `Tools: check_stock, book_repair`, and keep the step limit as a safety net.
 - **Symptom:** a repair is quoted at 1 rupee. **Cause:** the model filled a price field that your code should have looked up. **Fix:** remove the field from the schema and look the price up in code.
 - **Symptom:** the model says "booked" when the booking failed. **Cause:** the tool raised, and the error never reached the model as a result. **Fix:** send every failure back as an `error:` result, as in the safe-call exercise.
