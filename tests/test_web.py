@@ -132,6 +132,9 @@ def test_setup_failures_say_what_to_do(client, tmp_path):
     for body in ({"path": str(tmp_path / "full")}, {"source": "-x", "path": str(tmp_path / "c")}):
         response = post(client, "/api/setup", **body)
         assert response.status_code == 409 and response.json()["message"]
+    (tmp_path / "file").write_text("x")
+    response = post(client, "/api/setup", path=str(tmp_path / "file" / "ws"))
+    assert response.status_code == 409 and response.json()["message"]
     assert post(client, "/api/setup").status_code == 400
     assert config.load_settings().workspace is None
 
@@ -208,12 +211,12 @@ def test_briefs_show_scenes(course, ws, tmp_path):
     path = tmp_path / "lesson"
     shutil.copytree(lesson.path, path)
     brief = path / "exercises" / "build-add" / "brief.md"
-    brief.write_text("Do it.\n\n[[scene: adding]]\n")
+    brief.write_text("# Repeated title\n\nDo it.\n\n[[scene: adding]]\n")
     exercises = [replace(lesson.exercises[0], path=brief.parent), *lesson.exercises[1:]]
     track = replace(course.tracks[0], lessons=[replace(lesson, path=path, exercises=exercises)])
     page = client_for(Course([track])).get(f"/exercise/{BUILD}").text
     assert f'data-scene="/lesson/{LESSON}/assets/adding.scene.json"' in page
-    assert "[[scene" not in page
+    assert "[[scene" not in page and "Repeated title" not in page
 
 
 def test_setup_says_the_repo_is_committed_automatically(client):

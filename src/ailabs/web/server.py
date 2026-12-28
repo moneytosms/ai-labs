@@ -33,7 +33,7 @@ from pygments.util import ClassNotFound
 from ailabs import checks, config, progress, sync
 from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson
 from ailabs.scenes import load_scene, resolve_scene
-from ailabs.workspace import Workspace, WorkspaceError
+from ailabs.workspace import Workspace, WorkspaceError, files_lock
 
 HERE = Path(__file__).parent
 ALLOWED_HOST = re.compile(r"(127\.0\.0\.1|localhost)(:\d+)?", re.IGNORECASE)
@@ -462,6 +462,10 @@ def create_app(course: Course) -> FastAPI:
     def workspace_error(_request: Request, error: WorkspaceError):
         return JSONResponse({"message": str(error)}, 409)
 
+    @app.exception_handler(OSError)
+    def file_error(_request: Request, error: OSError):
+        return JSONResponse({"message": f"Could not use a file: {error}"}, 409)
+
     @app.exception_handler(HTTPException)
     def http_error(_request: Request, error: HTTPException):
         return JSONResponse({"message": error.detail}, error.status_code)
@@ -572,7 +576,8 @@ def create_app(course: Course) -> FastAPI:
         folder = ws.exercise_dir(exercise)
         context = {
             "exercise": exercise,
-            "brief": _render_course_text(lesson, exercise.brief),
+            # The page has its own title, so a brief's first heading would repeat it.
+            "brief": _render_course_text(lesson, re.sub(r"\A\s*# .*", "", exercise.brief)),
             "lesson": lesson,
             "line": _lesson_line(course, lesson, ws.events(), exercise.id),
             "folder": folder,
@@ -654,22 +659,23 @@ def create_app(course: Course) -> FastAPI:
     def save_findings(body: Findings):
         exercise = find_exercise(body.id, "review")
         folder = opened(exercise)
-        file = folder / "answer.toml"
-        _load_toml(file)
-        if body.version != _version(_read(file)):
-            raise HTTPException(
-                409, "answer.toml changed on disk. Reload the page, then try again."
+        with files_lock:
+            file = folder / "answer.toml"
+            _load_toml(file)
+            if body.version != _version(_read(file)):
+                raise HTTPException(
+                    409, "answer.toml changed on disk. Reload the page, then try again."
+                )
+            names = {f["name"] for f in _review_files(exercise, folder)}
+            if any(f.file not in names or f.line < 1 for f in body.findings):
+                raise HTTPException(400, "That file or line is not part of this exercise.")
+            file.write_text(
+                "".join(
+                    f"[[finding]]\nfile = {_toml_string(f.file)}\nline = {f.line}\n"
+                    f"why = {_toml_string(f.why)}\n\n"
+                    for f in body.findings
+                )
             )
-        names = {f["name"] for f in _review_files(exercise, folder)}
-        if any(f.file not in names or f.line < 1 for f in body.findings):
-            raise HTTPException(400, "That file or line is not part of this exercise.")
-        file.write_text(
-            "".join(
-                f"[[finding]]\nfile = {_toml_string(f.file)}\nline = {f.line}\n"
-                f"why = {_toml_string(f.why)}\n\n"
-                for f in body.findings
-            )
-        )
         return _findings_state(folder)
 
     @app.get("/api/design")
@@ -682,13 +688,14 @@ def create_app(course: Course) -> FastAPI:
         exercise = find_exercise(body.id, "design")
         folder = opened(exercise)
         file = folder / "design.md"
-        if body.version != _version(_read(file)):
-            raise HTTPException(
-                409,
-                "design.md changed in your editor, so this text was not saved. "
-                "Copy your changes, then reload the page.",
-            )
-        file.write_text(body.text.replace("\r\n", "\n"))
+        with files_lock:
+            if body.version != _version(_read(file)):
+                raise HTTPException(
+                    409,
+                    "design.md changed in your editor, so this text was not saved. "
+                    "Copy your changes, then reload the page.",
+                )
+            file.write_text(body.text.replace("\r\n", "\n"))
         return _design_state(exercise, folder)
 
     @app.post("/api/grade")
@@ -699,12 +706,15 @@ def create_app(course: Course) -> FastAPI:
         if body.criterion not in ids or body.grade not in checks.GRADES:
             raise HTTPException(400, "Write enough of the design first, then grade each criterion.")
         file = folder / "grades.toml"
-        grades = _load_toml(file).get("grades", {})
-        grades = (grades if isinstance(grades, dict) else {}) | {body.criterion: body.grade}
-        file.write_text(
-            "[grades]\n"
-            + "".join(f"{_toml_string(k)} = {_toml_string(str(v))}\n" for k, v in grades.items())
-        )
+        with files_lock:
+            grades = _load_toml(file).get("grades", {})
+            grades = (grades if isinstance(grades, dict) else {}) | {body.criterion: body.grade}
+            file.write_text(
+                "[grades]\n"
+                + "".join(
+                    f"{_toml_string(k)} = {_toml_string(str(v))}\n" for k, v in grades.items()
+                )
+            )
         return _design_state(exercise, folder)
 
     return app

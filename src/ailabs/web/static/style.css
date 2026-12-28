@@ -154,6 +154,9 @@ summary { font-weight: 700; cursor: pointer; }
 .path { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .path code { overflow-wrap: anywhere; min-width: 0; }
 .result pre { max-height: 420px; }
+/* Code to review gets the whole column; the text around it keeps the reading width. */
+.work[data-kind="review"] { max-width: none; }
+.work[data-kind="review"] > :not(.code) { max-width: 68ch; }
 .code { margin: 20px 0; border: 2px solid var(--rule); }
 .code figcaption { padding: 6px 12px; border-bottom: 2px solid var(--rule); }
 .lines { overflow-x: auto; background: var(--code-bg); }
