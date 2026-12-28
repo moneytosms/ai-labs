@@ -1,6 +1,11 @@
 title = "Capacity and cost: estimate before you build"
 summary = "Turn people and habits into requests, concurrency, tokens and money, then find what breaks first."
 minutes = 60
+needs = [
+  "start-here/02-how-models-write",
+  "start-here/03-talking-to-services",
+  "ai-engineering/03-agent-loop",
+]
 objectives = [
   "Estimate peak request rate and concurrency from users and habits",
   "Find which rate limit a workload reaches first",
@@ -12,6 +17,26 @@ sources = [
   "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
   "https://pubsonline.informs.org/doi/10.1287/opre.9.3.383",
 ]
+
+[[term]]
+name = "peak"
+meaning = "The busiest stretch of the day, like a bakery queue at 8 in the morning."
+
+[[term]]
+name = "in flight"
+meaning = "Calls that have been sent and not yet answered, like orders a kitchen is still cooking."
+
+[[term]]
+name = "rate limit"
+meaning = "The most a provider will accept from you in a minute. Go over and you get status 429, too many requests."
+
+[[term]]
+name = "cached input"
+meaning = "The unchanging start of your prompt, which the provider remembers and charges less to read again."
+
+[[term]]
+name = "queue"
+meaning = "A waiting line. Calls wait their turn when they cannot all go at once."
 
 [[quiz]]
 id = "littles-law"
@@ -57,14 +82,36 @@ answer = 1
 why = "Limits apply over minutes or less, and people do not arrive evenly. Nights and weekends pull the monthly average far below the Monday morning rate. The average is fine for the bill, not for the limit."
 
 [[exercise]]
+slug = "warmup-rate"
+kind = "build"
+title = "Warm-up: calls per second"
+minutes = 5
+hints = [
+  "Look at the worked example in the brief. Your function does the same two steps with its own numbers.",
+  "The day has `active_hours` hours. How many seconds is that? Each hour has 3600.",
+  "Return `calls_per_day / (active_hours * 3600)`.",
+]
+
+[[exercise]]
+slug = "build-load"
+kind = "build"
+title = "How busy does it get?"
+minutes = 10
+hints = [
+  "Start with `peak_request_rate` in `load.py`. The brief lists its three steps in order, and `calls_per_second` is already written for you.",
+  "First multiply three fields of `team` to get calls in a day. Turn that into calls per second, then make it busier with `peak_factor`. For `concurrency`, reread the line under the in-flight picture.",
+  "`calls = team.users * team.questions_per_user_per_day * team.calls_per_question`, then `calls_per_second(calls, team.active_hours) * team.peak_factor`. In flight is `rate * latency_s`.",
+]
+
+[[exercise]]
 slug = "build-estimator"
 kind = "build"
-title = "Build the estimator"
-minutes = 25
+title = "Tokens, money and the first limit"
+minutes = 20
 hints = [
-  "Work in units and write them down. Requests per second times seconds gives requests. Limits are per minute, prices are per million tokens.",
-  "cached_input_tokens is part of input_tokens, not extra. Split input into cached and uncached once, then decide which part each limit and each price applies to. For first_limit, ask at what rate each limit would be full.",
-  "Peak rate = users x questions x calls / (active_hours x 3600) x peak_factor. For each limit, max rate = limit / (amount used per call) / 60; skip a limit whose per-call amount is 0; return the smallest.",
+  "Open `estimator.py` and start with `tokens_per_minute`. The worked example in the brief has the same shape with smaller numbers. Run the check after each function.",
+  "`cached_input_tokens` is part of `input_tokens`, so fresh input is the difference. Prices are per million tokens. For `first_limit`, work out for each limit how many calls a second would fill it.",
+  "For each limit: `limit / amount one call uses / 60` is the calls per second that fills it. Skip a limit whose amount is 0, and return the name and value of the smallest.",
 ]
 
 [[exercise]]

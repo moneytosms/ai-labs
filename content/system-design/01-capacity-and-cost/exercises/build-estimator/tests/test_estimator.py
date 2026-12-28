@@ -3,33 +3,14 @@ from estimator import (
     Call,
     Limits,
     Prices,
-    Team,
-    concurrency,
     first_limit,
     monthly_cost,
-    peak_request_rate,
     tokens_per_minute,
 )
 
-SPOKE = Team(
-    users=200, questions_per_user_per_day=30, calls_per_question=2, active_hours=10, peak_factor=3
-)
 CALL = Call(input_tokens=5000, cached_input_tokens=4000, output_tokens=500)
 PRICES = Prices(input=3.0, cached_input=0.3, output=15.0)
 LIMITS = Limits(rpm=80, itpm=100_000, otpm=20_000)
-
-
-def test_peak_rate_counts_every_call_in_active_hours():
-    assert peak_request_rate(SPOKE) == pytest.approx(1.0), (
-        "12,000 calls in 10 active hours is 0.33 a second on average, and the peak is 3x that. "
-        "Check calls per question, hours (not 24) and the peak factor, and return per second."
-    )
-
-
-def test_concurrency_is_littles_law():
-    assert concurrency(2.0, 8.0) == pytest.approx(16.0), (
-        "2 arrivals a second, each staying 8 seconds: how many are inside at once?"
-    )
 
 
 def test_cached_input_does_not_count_against_the_input_limit():

@@ -1,6 +1,10 @@
 # Design the 40-shop rollout
 
-Write `design.md`: how Spoke's assistant runs in 40 shops. One or two pages. Numbers, not adjectives. Where a number is missing, assume one and say so.
+Write `design.md`: how Spoke's assistant runs in 40 shops. There is no single right answer. You already did the hard sums in the earlier steps; now say what you would build.
+
+**Success looks like** a page that a colleague could build from: numbers where you can, a sentence on why, and an honest "I am assuming" where the brief is silent. The file has headings to fill in. A few sentences under each is enough.
+
+The level of detail to aim for, on a different problem: "I assume 50 orders a day, mostly at lunch, so about 1 a minute at the busiest. One server is plenty. The first thing to run out would be the card reader, so I would add a second."
 
 ## The one-page brief
 

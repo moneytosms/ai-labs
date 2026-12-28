@@ -34,13 +34,13 @@ class Limits:  # per minute
 
 
 def peak_request_rate(team: Team) -> float:
-    """Model calls per second in the busiest period."""
+    """Model calls per second in the busiest stretch. You wrote this in the last step."""
     calls = team.users * team.questions_per_user_per_day * team.calls_per_question
     return calls / (team.active_hours * 3600) * team.peak_factor
 
 
 def concurrency(rate: float, latency_s: float) -> float:
-    """Average calls in flight at `rate` calls per second."""
+    """Average calls in flight. You wrote this in the last step."""
     return rate * latency_s
 
 

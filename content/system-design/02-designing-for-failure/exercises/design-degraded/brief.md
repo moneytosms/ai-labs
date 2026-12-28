@@ -4,7 +4,11 @@ Spoke's booking site has a chat assistant. A customer types "my chain skips, can
 
 [[scene: bad-day]]
 
-Write `design.md`: how booking behaves when the model is **slow**, **wrong** or **down**.
+Write `design.md`: how booking behaves when the model is **slow**, **wrong** or **down**. There is no single right answer.
+
+**Success looks like** a page where someone can find, for each bad case, what the customer sees and what your system does. The file has headings to fill in. A few sentences under each is enough.
+
+The level of detail to aim for, on a different problem: "If the card reader gives no answer in 30 seconds, the till offers cash. We never charge twice, because each sale has a number the bank checks."
 
 The facts:
 

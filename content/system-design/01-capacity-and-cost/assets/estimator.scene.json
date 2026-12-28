@@ -1,24 +1,13 @@
 {
-  "title": "What the five functions turn into what",
-  "caption": "A team gives a rate. Rate and call give tokens a minute. The call shape also sets the money and which limit fills first.",
+  "title": "What your three functions take and give",
+  "caption": "Calls per second and the size of a call give tokens a minute. The call also sets the cost and which limit fills first.",
   "width": 880,
   "height": 440,
   "nodes": [
     {
-      "id": "team",
-      "shape": "icon",
-      "x": 20,
-      "y": 40,
-      "w": 150,
-      "h": 110,
-      "label": "Team",
-      "color": "blue",
-      "icon": "crowd"
-    },
-    {
       "id": "rate",
       "shape": "icon",
-      "x": 290,
+      "x": 40,
       "y": 40,
       "w": 170,
       "h": 110,
@@ -27,21 +16,10 @@
       "icon": "stopwatch"
     },
     {
-      "id": "flight",
-      "shape": "icon",
-      "x": 620,
-      "y": 40,
-      "w": 170,
-      "h": 110,
-      "label": "in flight",
-      "color": "teal",
-      "icon": "hourglass"
-    },
-    {
       "id": "call",
       "shape": "icon",
-      "x": 290,
-      "y": 310,
+      "x": 40,
+      "y": 260,
       "w": 150,
       "h": 110,
       "label": "Call",
@@ -51,8 +29,8 @@
     {
       "id": "tpm",
       "shape": "icon",
-      "x": 20,
-      "y": 310,
+      "x": 370,
+      "y": 40,
       "w": 170,
       "h": 110,
       "label": "tokens/min",
@@ -62,8 +40,8 @@
     {
       "id": "cost",
       "shape": "icon",
-      "x": 620,
-      "y": 180,
+      "x": 670,
+      "y": 150,
       "w": 170,
       "h": 110,
       "label": "dollars",
@@ -73,8 +51,8 @@
     {
       "id": "lim",
       "shape": "icon",
-      "x": 620,
-      "y": 320,
+      "x": 370,
+      "y": 300,
       "w": 170,
       "h": 110,
       "label": "first limit",
@@ -83,16 +61,6 @@
     }
   ],
   "edges": [
-    {
-      "id": "a",
-      "from": "team",
-      "to": "rate"
-    },
-    {
-      "id": "b",
-      "from": "rate",
-      "to": "flight"
-    },
     {
       "id": "c",
       "from": "rate",
