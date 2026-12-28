@@ -178,7 +178,7 @@ Every lesson has at least 3 in its theory, and at least one is animated. A reade
 Nobody should meet an idea before it has been explained.
 
 - `needs` in `lesson.toml` lists the lessons this one builds on. They must come earlier on the path. Anything else the reader must know gets explained here.
-- 3 to 7 `[[term]]` entries (`name`, `meaning`) explain the lesson's new words in one plain sentence each, before the theory. Use something familiar: "a token is a chunk of text, often part of a word".
+- 3 to 7 `[[term]]` entries (`name`, `meaning`) explain the lesson's new words in one plain sentence each. The meaning shows beside the word's first use in the theory, so the theory must explain the word right there. Use something familiar: "a token is a chunk of text, often part of a word".
 - Order inside a lesson: a problem anyone can picture, the simplest version of the idea, the warm-up, then one complication at a time. Each paragraph may use only words already explained.
 - The first exercise is a **warm-up**: one tiny function or fix, 10 minutes at most, almost impossible to fail, and really part of the topic. Then one step up at a time. If a later exercise needs two new ideas, teach and practice them separately.
 - Show the smallest working code before asking for any. Say what the reader will see when it works.
@@ -187,7 +187,7 @@ Nobody should meet an idea before it has been explained.
 ### Theory rules
 
 - Written originally. Link to sources, never copy them.
-- 500 to 1100 words. Starts from a concrete problem at Spoke, not a definition.
+- 500 to 2200 words, counting code. Starts from a concrete problem at Spoke, not a definition.
 - Lab first: each exercise appears where the reader is ready for it, as a line on its own: `[[exercise: slug]]`. Never put all of them at the end. Every exercise in `lesson.toml` appears exactly once.
 - At least one predict block before the explanation it relates to:
 
