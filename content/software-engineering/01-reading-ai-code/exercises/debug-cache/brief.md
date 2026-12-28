@@ -1,10 +1,12 @@
-The front desk quotes part prices through `price_cache.py`. (In the code, `sku` is a part's code.) Since an agent added caching,
-quotes are sometimes another shop's price, sometimes out of date by days, and sometimes not a
-price at all. Its original tests only checked that a second lookup did not call the supplier.
+The front desk quotes part prices through `price_cache.py`. (In the code, `sku` is a part's code.)
+Since an agent added caching, quotes are sometimes another shop's price, sometimes out of date by
+days, and sometimes not a price at all. Its original tests only checked that a second lookup did
+not call the supplier.
 
 [[scene: cache-map]]
 
-Fix `PriceCache`. It must behave like this:
+Fix `PriceCache`. `httpx` is the Python library it uses to call the supplier over HTTP. It must
+behave like this:
 
 - The supplier's price depends on the part **and** the shop.
 - A price is reused while it is less than five minutes old. At exactly 300 seconds it is stale
