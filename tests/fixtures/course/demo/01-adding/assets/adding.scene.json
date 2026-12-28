@@ -1,0 +1,73 @@
+{
+  "title": "Adding two numbers",
+  "width": 600,
+  "height": 200,
+  "nodes": [
+    {
+      "id": "you",
+      "shape": "box",
+      "x": 20,
+      "y": 60,
+      "w": 140,
+      "h": 70,
+      "label": "You",
+      "color": "blue"
+    },
+    {
+      "id": "adder",
+      "shape": "ellipse",
+      "x": 390,
+      "y": 50,
+      "w": 180,
+      "h": 90,
+      "label": "add(1, 2)",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ask",
+      "from": "you",
+      "to": "adder",
+      "label": "1, 2",
+      "bend": 30
+    },
+    {
+      "id": "reply",
+      "from": "adder",
+      "to": "you",
+      "label": "3",
+      "bend": 30,
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "You have two numbers.",
+      "highlight": [
+        "you"
+      ]
+    },
+    {
+      "say": "You send both to the adder.",
+      "show": [
+        "ask"
+      ],
+      "flow": [
+        "ask"
+      ]
+    },
+    {
+      "say": "The sum comes back.",
+      "show": [
+        "reply"
+      ],
+      "flow": [
+        "reply"
+      ],
+      "label": {
+        "you": "You: 3"
+      }
+    }
+  ]
+}
