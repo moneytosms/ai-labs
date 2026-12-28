@@ -2,6 +2,7 @@
 
 import argparse
 import getpass
+import html
 import os
 import re
 import shutil
@@ -19,7 +20,7 @@ from ailabs.course import EXERCISE_MARK, SCENE_MARK, ContentError, Lesson, load_
 from ailabs.progress import due_questions, lesson_done, next_exercise, passed_ids
 from ailabs.scenes import load_scene
 from ailabs.web.server import serve
-from ailabs.workspace import Workspace, WorkspaceError
+from ailabs.workspace import Workspace, WorkspaceError, git
 
 
 class CliError(Exception):
@@ -118,6 +119,15 @@ def cmd_init(args: argparse.Namespace) -> int:
     ws = Workspace.clone(args.repo, root) if args.repo else Workspace.create(root)
     save_settings(workspace=str(root))
     print(f"Workspace ready at {root}")
+    print("Everything in this repo is committed automatically.")
+    status = git(ws.root, "status", "--porcelain", "-uall")
+    uncommitted = len([line for line in status.stdout.splitlines() if line])
+    if uncommitted:
+        word = "file" if uncommitted == 1 else "files"
+        print(
+            f"{uncommitted} uncommitted {word} will be committed on the next save; "
+            "move them or add them to .gitignore first."
+        )
     if args.github:
         result = sync.create_github_repo(ws, args.github)
         print(result.message)
@@ -180,9 +190,20 @@ def cmd_read(args: argparse.Namespace) -> int:
     return 0
 
 
+_CODE_BLOCK = r"^```[^\n]*\n.*?^```[ \t]*$|^~~~[^\n]*\n.*?^~~~[ \t]*$"
+_PREDICT_BLOCK = (
+    r'<details\s+class="predict">\s*<summary>(?P<summary>.*?)</summary>'
+    r"(?P<body>.*?)</details>"
+)
+_BLOCK_RE = re.compile(rf"(?P<code>{_CODE_BLOCK})|(?P<predict>{_PREDICT_BLOCK})", re.M | re.S)
+_CODE_BLOCK_RE = re.compile(_CODE_BLOCK, re.M | re.S)
+_PREDICT_PREFIX_RE = re.compile(r"^\s*predict\s*:\s*", re.I)
+
+
 def _expand(lesson: Lesson, text: str) -> str:
-    """Replace scene and exercise lines with plain text. Used for theory and briefs."""
+    """Replace scene, exercise and predict blocks with plain text. Used for theory and briefs."""
     titles = {ex.id: ex.title for ex in lesson.exercises}
+    answers: list[str] = []
 
     def scene(match: re.Match) -> str:
         name = match.group(1)
@@ -201,8 +222,53 @@ def _expand(lesson: Lesson, text: str) -> str:
         ex_id = f"{lesson.id}/{match.group(1)}"
         return f"Exercise: {titles.get(ex_id, match.group(1))}. Run: lab open {ex_id}"
 
-    text = SCENE_MARK.sub(scene, text)
-    return EXERCISE_MARK.sub(exercise, text).strip()
+    def expand_plain(part: str) -> str:
+        part = SCENE_MARK.sub(scene, part)
+        part = EXERCISE_MARK.sub(exercise, part)
+        return html.unescape(part)
+
+    def expand_with_code(part: str) -> str:
+        pieces: list[str] = []
+        pos = 0
+        for match in _CODE_BLOCK_RE.finditer(part):
+            pieces.append(expand_plain(part[pos : match.start()]))
+            pieces.append(match.group(0))
+            pos = match.end()
+        pieces.append(expand_plain(part[pos:]))
+        return "".join(pieces)
+
+    parts: list[str] = []
+    pos = 0
+    for match in _BLOCK_RE.finditer(text):
+        parts.append(expand_plain(text[pos : match.start()]))
+        if match.group("code") is not None:
+            parts.append(match.group("code"))
+        else:
+            question = html.unescape(match.group("summary")).strip()
+            question = _PREDICT_PREFIX_RE.sub("", question)
+            number = len(answers) + 1
+            answers.append(expand_with_code(match.group("body")).strip())
+            parts.append(
+                f"Predict: {question}\n"
+                f'Decide before going on. Answer {number} is under "Predict answers" at the end.'
+            )
+        pos = match.end()
+    parts.append(expand_plain(text[pos:]))
+
+    result = "".join(parts).strip()
+    if answers:
+        numbered = []
+        for n, answer in enumerate(answers, 1):
+            lines = answer.splitlines()
+            if not lines:
+                numbered.append(f"{n}.")
+            elif len(lines) == 1:
+                numbered.append(f"{n}. {lines[0]}")
+            else:
+                rest = "\n".join(f"   {line}" if line else "" for line in lines[1:])
+                numbered.append(f"{n}. {lines[0]}\n{rest}")
+        result = f"{result}\n\nPredict answers\n\n" + "\n\n".join(numbered)
+    return result
 
 
 def cmd_open(args: argparse.Namespace) -> int:
@@ -235,6 +301,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"{_paint('PASS', '32')} {ex.id}: {result.summary}")
     for line in result.details:
         print(f"  {line}")
+    if ex.kind == "design":
+        model = ex.solution / "design.md"
+        if model.is_file():
+            print(f"\nModel answer\n\n{model.read_text().strip()}")
     pushed = sync.push(ws)
     if not pushed.ok:
         print(pushed.message)
