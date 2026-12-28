@@ -98,7 +98,7 @@ Where a page must use the model, let only some workers wait on it, so the rest s
 ## Where it breaks
 
 - **Slow, but inside the timeout.** Nothing counts as failed, the breaker stays closed, and workers still run out. Limit how many may wait at once.
-- **Wrong, not down.** A confident bad answer arrives with status 200. Check what the model asks your code to do, and have a person confirm a booking.
+- **Wrong, not down.** A confident bad answer arrives with status 200, which means success. Check what the model asks your code to do, and have a person confirm a booking.
 - **Work nobody wants.** You gave up, but the service keeps writing its answer and you may still pay for it.
 - **Many copies of your server.** Each has its own breaker and learns about the outage on its own.
 - **A spending cap.** A monthly cap can refuse requests until it resets or is raised. Depending on the provider it arrives as a 429 or a 400. Read the error code and tell someone.
