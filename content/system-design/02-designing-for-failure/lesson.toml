@@ -1,0 +1,78 @@
+title = "Designing for failure"
+summary = "Timeouts, retries, idempotency, breakers and degraded modes only work as one design."
+minutes = 60
+objectives = [
+  "Give a whole operation one deadline that retries cannot extend",
+  "Retry only what can succeed, without booking twice or multiplying load",
+  "Implement a circuit breaker that recovers",
+  "Design what a product does when the model is slow, wrong or down",
+]
+sources = [
+  "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+  "https://sre.google/sre-book/handling-overload/",
+  "https://sre.google/sre-book/addressing-cascading-failures/",
+  "https://docs.stripe.com/api/idempotent_requests",
+  "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+  "https://www.python-httpx.org/advanced/timeouts/",
+  "https://platform.claude.com/docs/en/api/errors",
+]
+
+[[quiz]]
+id = "timeout-meaning"
+prompt = "A request to create a booking times out. What do you know?"
+options = [
+  "The booking was not created",
+  "The booking was created",
+  "Nothing about whether it was created",
+  "The server is down",
+]
+answer = 2
+why = "A timeout means you stopped waiting. The server may have done the work and lost the reply, or may still be doing it. Assuming it failed is how one bike gets booked twice."
+
+[[quiz]]
+id = "nested-retries"
+prompt = "The browser, the API and the model client each make up to 3 attempts. The provider fails every call. How many calls can one click cause?"
+options = ["3", "9", "27", "6"]
+answer = 2
+why = "Each layer repeats everything below it, so attempts multiply: 3 x 3 x 3. Adding them (9) is the tempting mistake."
+
+[[quiz]]
+id = "which-retry"
+prompt = "Which response is worth retrying with the same request?"
+options = [
+  "400 invalid request",
+  "401 bad API key",
+  "529 overloaded",
+  "404 unknown model",
+]
+answer = 2
+why = "Overload passes. A malformed request, a bad key or a wrong model name fails the same way every time, so retrying only adds load and delay."
+
+[[quiz]]
+id = "half-open"
+prompt = "Why does a circuit breaker let only a trial request through after its cooldown?"
+options = [
+  "To save money",
+  "To find out whether the service recovered without flooding it",
+  "Because the provider requires it",
+  "To reset the idempotency key",
+]
+answer = 1
+why = "Sending all traffic back at once can knock over a service that is just recovering. A trial answers the question cheaply: success closes the breaker, failure restarts the cooldown."
+
+[[exercise]]
+slug = "debug-resilience"
+kind = "debug"
+title = "Fix the client that made it worse"
+minutes = 25
+hints = [
+  "Read each rule in the brief and find the line that should enforce it. Ask of every variable in the retry loop: does it belong to one attempt, or to the whole call?",
+  "Two things are created inside the loop that belong outside it. One except clause is too wide. In the breaker, follow the state after a trial that succeeds.",
+  "Set the start time and the idempotency key before the loop, and give each attempt at most the time remaining (never sleep past it). Retry only transport errors, 429 and 5xx. A successful trial must set the breaker's state back to closed.",
+]
+
+[[exercise]]
+slug = "design-degraded"
+kind = "design"
+title = "Design booking for a bad model day"
+minutes = 20

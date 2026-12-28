@@ -1,0 +1,31 @@
+min_words = 250
+
+[[criterion]]
+id = "estimates"
+text = "Estimates are shown: peak rate, concurrency, tokens per minute and monthly cost"
+look_for = "Each number with the arithmetic and assumptions behind it, including a peak factor."
+
+[[criterion]]
+id = "bottleneck"
+text = "The bottleneck is named, with what happens when it is hit"
+look_for = "Which limit fills first, at what traffic, how much headroom, and whether calls queue (for how long) or are rejected."
+
+[[criterion]]
+id = "data-flow"
+text = "Data flow and storage are described"
+look_for = "The path of one question, where manuals, shop records and logs live, and what goes into the prompt."
+
+[[criterion]]
+id = "tenants"
+text = "Shops are separated in code, and one shop cannot starve the others"
+look_for = "The shop id comes from the signed-in session, never from the model or the question. Caches are scoped. Each shop has a cap."
+
+[[criterion]]
+id = "cost"
+text = "Cost is controlled, not just estimated"
+look_for = "A budget alert or hard cap, the prompt ordered so the prefix caches, limits on output length and tool loops."
+
+[[criterion]]
+id = "measured"
+text = "What is measured, and which assumption would change the design"
+look_for = "Tokens, calls per question, cache hit rate, latency, 429s and cost per shop, plus the guess to check first."

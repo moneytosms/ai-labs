@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 240" font-family="sans-serif" font-size="14" fill="#7b8794" role="img" aria-label="Circuit breaker states and transitions">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8794"/></marker></defs>
+  <g fill="none" stroke-width="3">
+    <rect x="20" y="40" width="140" height="56" rx="10" stroke="#2a9d8f"/>
+    <rect x="460" y="40" width="140" height="56" rx="10" stroke="#d9682f"/>
+    <rect x="240" y="160" width="140" height="56" rx="10" stroke="#7b8794"/>
+  </g>
+  <g text-anchor="middle" font-size="16">
+    <text x="90" y="74">Closed</text>
+    <text x="530" y="74">Open</text>
+    <text x="310" y="194">Half-open</text>
+  </g>
+  <g fill="none" stroke="#7b8794" stroke-width="2" marker-end="url(#a)">
+    <path d="M160 58H458"/>
+    <path d="M500 96L382 176"/>
+    <path d="M360 160L462 90"/>
+    <path d="M240 188L96 98"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="310" y="48">too many failures</text>
+    <text x="515" y="152">cooldown over</text>
+    <text x="340" y="112">trial fails</text>
+    <text x="105" y="164">trial succeeds</text>
+  </g>
+</svg>

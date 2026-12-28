@@ -1,0 +1,74 @@
+title = "Capacity and cost: estimate before you build"
+summary = "Turn people and habits into requests, concurrency, tokens and money, then find what breaks first."
+minutes = 60
+objectives = [
+  "Estimate peak request rate and concurrency from users and habits",
+  "Find which rate limit a workload reaches first",
+  "Price a month of model calls with cached input counted separately",
+  "Design a rollout that names its bottleneck and the assumption it depends on",
+]
+sources = [
+  "https://platform.claude.com/docs/en/api/rate-limits",
+  "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "https://pubsonline.informs.org/doi/10.1287/opre.9.3.383",
+]
+
+[[quiz]]
+id = "littles-law"
+prompt = "Calls arrive at 2 per second and each takes 8 seconds. On average, how many are in flight?"
+options = ["4", "8", "16", "10"]
+answer = 2
+why = "In flight = arrival rate x time in the system = 2 x 8. Dividing 8 by 2 is the tempting mistake; check the units: (calls/second) x seconds = calls."
+
+[[quiz]]
+id = "queue-or-429"
+prompt = "Demand stays above your rate limit for an hour. What does putting a queue in front of the model do?"
+options = [
+  "Fixes it, because no request is rejected",
+  "Makes waits grow for as long as demand stays above capacity",
+  "Raises the rate limit by smoothing traffic",
+  "Lowers cost per request",
+]
+answer = 1
+why = "A queue absorbs short bursts. It cannot create capacity: under sustained overload the backlog only grows, and people wait for answers they no longer want. Bound it and reject the rest."
+
+[[quiz]]
+id = "cached-input"
+prompt = "Your provider does not count cache reads against its input token limit. What does a change that stops the cache from hitting do?"
+options = [
+  "Raises cost only",
+  "Uses more of the input limit only",
+  "Raises cost and uses more of the input limit",
+  "Nothing, the tokens sent are the same",
+]
+answer = 2
+why = "The tokens sent are the same, but they are now billed at the full input price and counted against the limit. One timestamp at the start of a prompt can do this."
+
+[[quiz]]
+id = "peak"
+prompt = "A month's volume divided by the seconds in a month gives 0.1 calls per second. What should you size rate limits for?"
+options = [
+  "0.1 per second, since averages even out",
+  "The busiest minute, which can be many times the average",
+  "The monthly total",
+  "0.2 per second, a standard safety margin",
+]
+answer = 1
+why = "Limits apply over minutes or less, and people do not arrive evenly. Nights and weekends pull the monthly average far below the Monday morning rate. The average is fine for the bill, not for the limit."
+
+[[exercise]]
+slug = "build-estimator"
+kind = "build"
+title = "Build the estimator"
+minutes = 25
+hints = [
+  "Work in units and write them down. Requests per second times seconds gives requests. Limits are per minute, prices are per million tokens.",
+  "cached_input_tokens is part of input_tokens, not extra. Split input into cached and uncached once, then decide which part each limit and each price applies to. For first_limit, ask at what rate each limit would be full.",
+  "Peak rate = users x questions x calls / (active_hours x 3600) x peak_factor. For each limit, max rate = limit / (amount used per call) / 60; skip a limit whose per-call amount is 0; return the smallest.",
+]
+
+[[exercise]]
+slug = "design-rollout"
+kind = "design"
+title = "Design the 40-shop rollout"
+minutes = 25
