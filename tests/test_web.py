@@ -161,7 +161,7 @@ def test_map_follows_the_stages_with_an_illustration_per_lesson(course, ws):
     assert [(c["number"], c["id"]) for c in cards] == [(1, second.id), (2, first.id)]
     assert all(c["art"] and c["track"] == "Demo" for c in cards)
     page = client_for(Course([track], stages)).get("/").text
-    assert "Later things" in page and "Then these." in page and 'class="art"' in page
+    assert "Later things" in page and "Then these." in page and "data-icon=" in page
 
 
 def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
@@ -175,7 +175,7 @@ def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
     for question in course.lessons[0].quiz:
         ws.record("quiz", question.id, True)
     page = client.get("/").text
-    assert "✓ Passed" in page and "you are here" not in page
+    assert ">Passed</span>" in page and "you are here" not in page
     assert "Every exercise is passed." in page
 
 
