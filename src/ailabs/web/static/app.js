@@ -68,7 +68,13 @@ async function check(container) {
         el("pre", { tabIndex: 0 }, result.output)));
     }
     say(box, ...parts);
-    if (result.passed) setState(id, "Passed");
+    if (result.passed) {
+      setState(id, "Passed");
+      if (container.matches("article.work") && result.next) {
+        box.append(el("p", { className: "actions" },
+          el("a", { className: "button primary", href: result.next.url }, `Next: ${result.next.title}`)));
+      }
+    }
     showSync(result.sync);
     return result.version;
   } catch (error) {
@@ -356,3 +362,35 @@ function designView(id) {
     if (changed) draw();
   };
 }
+
+/* Mark code blocks wider than their container so they show a scroll cue and accept keyboard focus. */
+function markScrollableCode() {
+  for (const pre of $$(".prose pre")) {
+    const overflows = pre.scrollWidth > pre.clientWidth + 1;
+    let hint = pre.nextElementSibling?.classList.contains("scroll-hint") ? pre.nextElementSibling : null;
+    if (overflows) {
+      pre.dataset.scrollable = "true";
+      pre.tabIndex = 0;
+      pre.setAttribute("aria-label", "Scrollable code block");
+      pre.toggleAttribute("data-scroll-end", pre.scrollLeft + pre.clientWidth >= pre.scrollWidth - 1);
+      if (!pre.dataset.scrollBound) {
+        pre.dataset.scrollBound = "true";
+        pre.addEventListener("scroll", () => {
+          pre.toggleAttribute("data-scroll-end", pre.scrollLeft + pre.clientWidth >= pre.scrollWidth - 1);
+        }, { passive: true });
+      }
+      if (!hint) {
+        hint = el("p", { className: "scroll-hint", ariaHidden: "true" }, "Scroll code sideways →");
+        pre.after(hint);
+      }
+    } else {
+      delete pre.dataset.scrollable;
+      pre.removeAttribute("data-scroll-end");
+      pre.removeAttribute("tabindex");
+      pre.removeAttribute("aria-label");
+      hint?.remove();
+    }
+  }
+}
+markScrollableCode();
+addEventListener("resize", markScrollableCode);

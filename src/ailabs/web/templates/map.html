@@ -50,7 +50,7 @@
       </g>
       <text class="label" x="{{ n.tx }}" y="{{ n.ty }}">{% for part in n.label %}<tspan x="{{ n.tx }}" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}<tspan class="track-label" x="{{ n.tx }}" dy="19">{{ n.track }}</tspan>{% if n.done %}<tspan class="passed" x="{{ n.tx }}" dy="20">✓ Passed</tspan>{% endif %}</text>
       {% if here %}
-      {% set nx = n.x - 68 if size == "wide" else n.x - 50 %}
+      {% set nx = (n.x + 18 if n.row_start else n.x - 68) if size == "wide" else n.x + 16 %}
       <g data-sketch="note" data-x="{{ nx }}" data-y="{{ n.y - 88 }}" data-w="136" data-h="30" data-color="orange" data-seed="7">
         <rect class="plain note" x="{{ nx }}" y="{{ n.y - 88 }}" width="136" height="30" rx="3"/>
       </g>
