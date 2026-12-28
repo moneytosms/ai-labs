@@ -49,12 +49,16 @@ function hash(text) {
   return (Math.abs(h) % 100000) + 1; // rough.js treats seed 0 as "random"
 }
 
+const HATCH = "#f00"; // a stand-in that marks sketched fill strokes
+
 // Adds one rough.js drawable to a group. Each pen stroke becomes its own path,
 // so strokes can draw themselves one after another.
 function ink(group, drawable, className = "sk-stroke") {
   for (const info of generator.toPaths(drawable)) {
     if (info.stroke === "none") {
       el("path", { d: info.d, class: "sk-fill" }, group);
+    } else if (info.stroke === HATCH) {
+      el("path", { d: info.d, class: "sk-hatch" }, group);
     } else {
       for (const d of info.d.split(/(?=M)/)) {
         if (d.trim()) el("path", { d, class: className }, group);
@@ -78,10 +82,36 @@ function ellipsePath(cx, cy, rx, ry) {
 
 const rim = (h) => Math.min(h * 0.12, 10);
 
+// Short strokes along a line or curve, so a dashed thing can still draw itself on.
+function dashed(group, at, length, seed) {
+  const count = Math.max(2, Math.round(length / 17));
+  for (let i = 0; i < count; i++) {
+    const [from, to] = [i / count, (i + (i === count - 1 ? 1 : 0.6)) / count];
+    const d = at(from, to);
+    ink(group, generator.path(d, pen(seed + i, { disableMultiStroke: true, roughness: 0.6 })));
+  }
+}
+
+// A bumpy ring of curves that just about fills the box.
+function cloudPath(x, y, w, h) {
+  const bumps = 9;
+  const at = (i, reach) => {
+    const angle = (i / bumps) * 2 * Math.PI;
+    return `${x + w / 2 + (w / 2) * reach * Math.cos(angle)} ${y + h / 2 + (h / 2) * reach * Math.sin(angle)}`;
+  };
+  let d = `M${at(0, 0.87)}`;
+  for (let i = 0; i < bumps; i++) d += `Q${at(i + 0.5, 1.13)} ${at(i + 1, 0.87)}`;
+  return `${d}Z`;
+}
+
 /** Draws one hand-drawn shape into `svg` and returns its <g>. */
-export function sketch(svg, { shape, x, y, w, h, color = "ink", seed = 1, fill = false }) {
+export function sketch(
+  svg,
+  { shape, x, y, w, h, color = "ink", seed = 1, fill = false, value = 0, head },
+) {
   const g = el("g", { class: `sk sk-${color}` }, svg);
-  if (shape === "text") return g;
+  if (shape === "text" || shape === "icon") return g; // icons come from mountIcon()
+  if (shape === "meter") g.classList.add("sk-meter");
   if (shape === "note") g.classList.add("sk-note");
   if (typeof fill === "string") g.classList.add(`sk-fill-${fill}`);
   else if (fill) g.classList.add("sk-tinted");
@@ -95,7 +125,37 @@ export function sketch(svg, { shape, x, y, w, h, color = "ink", seed = 1, fill =
     line(draw);
   };
 
-  if (shape === "box") {
+  if (shape === "frame") {
+    const corners = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    corners.forEach((from, i) => {
+      const to = corners[(i + 1) % 4];
+      const between = (t, u) => `M${lerp(from, to, t)}L${lerp(from, to, u)}`;
+      dashed(g, between, Math.hypot(to[0] - from[0], to[1] - from[1]), seed + i * 100);
+    });
+  } else if (shape === "meter") {
+    back((o) => generator.rectangle(x, y, w, h, o));
+    if (value > 0) {
+      const level = el("g", { class: "sk-level" }, g);
+      ink(level, generator.rectangle(x, y, w * value, h, pen(seed + 2, solid)));
+    }
+    line((o) => generator.rectangle(x, y, w, h, o));
+  } else if (shape === "person") {
+    const d = head ?? Math.min(34, h * 0.34);
+    const [top, turn] = [y + d + 3, Math.min(18, w / 4)];
+    const torso =
+      `M${x} ${y + h}L${x} ${top + turn}Q${x} ${top} ${x + turn} ${top}L${x + w - turn} ${top}` +
+      `Q${x + w} ${top} ${x + w} ${top + turn}L${x + w} ${y + h}Z`;
+    both((o) => generator.path(torso, o));
+    both((o) => generator.circle(x + w / 2, y + d / 2, d, { ...o, preserveVertices: false }));
+  } else if (shape === "cloud") {
+    both((o) => generator.path(cloudPath(x, y, w, h), o));
+  } else if (shape === "document") {
+    const fold = Math.min(w, h, 64) * 0.24;
+    const page = [[x, y], [x + w - fold, y], [x + w, y + fold], [x + w, y + h], [x, y + h]];
+    both((o) => generator.polygon(page, o));
+    const corner = [[x + w - fold, y], [x + w - fold, y + fold], [x + w, y + fold]];
+    line((o) => generator.linearPath(corner, o));
+  } else if (shape === "box") {
     both((o) => generator.rectangle(x, y, w, h, o));
   } else if (shape === "ellipse") {
     both((o) => generator.ellipse(x + w / 2, y + h / 2, w, h, { ...o, preserveVertices: false }));
@@ -124,6 +184,35 @@ export function sketch(svg, { shape, x, y, w, h, color = "ink", seed = 1, fill =
     );
   }
   return g;
+}
+
+// Draws icon artwork (a 100x100 box) with its top left at x, y. Paths are back to front.
+function drawIcon(group, paths, { x, y, size, seed }) {
+  const scale = size / 100;
+  const art = el("g", { class: "sk-art", transform: `translate(${x} ${y}) scale(${scale})` }, group);
+  art.style.setProperty("--pen", 1 / scale); // keeps line widths the same at any size
+  paths.forEach(({ d, fill }, i) => {
+    const options = pen(seed + i, {
+      roughness: 0.8,
+      maxRandomnessOffset: 1.3 / scale,
+      disableMultiStroke: true,
+    });
+    if (fill) {
+      el("path", { d, class: "sk-base" }, art); // hides whatever is behind
+      Object.assign(options, { fill: HATCH, hachureGap: 4.5 / scale, fillWeight: 1.4 / scale });
+    }
+    ink(art, generator.path(d, options));
+  });
+  return art;
+}
+
+/** Puts one illustration into `element`. `paths` is one entry of a resolved scene's "icons". */
+export function mountIcon(element, paths, color = "ink") {
+  const svg = el("svg", { viewBox: "-4 -4 108 108", class: "sk-icon", "aria-hidden": "true" });
+  const g = el("g", { class: `sk sk-${color}` }, svg);
+  drawIcon(g, paths, { x: 0, y: 0, size: 100, seed: hash(paths.map((p) => p.d).join("")) });
+  element.replaceChildren(svg);
+  return svg;
 }
 
 // --- geometry ----------------------------------------------------------------
@@ -156,7 +245,7 @@ function insideShape(n, [x, y], gap) {
   const [cx, cy] = centre(n);
   const dx = Math.abs(x - cx) / (n.w / 2 + gap);
   const dy = Math.abs(y - cy) / (n.h / 2 + gap);
-  if (n.shape === "ellipse") return dx * dx + dy * dy < 1;
+  if (n.shape === "ellipse" || n.shape === "cloud") return dx * dx + dy * dy < 1;
   if (n.shape === "diamond") return dx + dy < 1;
   return dx < 1 && dy < 1;
 }
@@ -224,7 +313,7 @@ function placeLabel(label, curve, scene, placed, others) {
     const [nx, ny] = [-(by - ay) / length, (bx - ax) / length];
     for (let offset = -320; offset <= 320; offset += 4) {
       const box = { x: px + nx * offset - w / 2, y: py + ny * offset - h / 2, w, h };
-      const blocked = [...scene.nodes, ...placed].reduce((sum, other) => {
+      const blocked = placed.reduce((sum, other) => {
         const grown = { x: other.x - 2, y: other.y - 2, w: other.w + 4, h: other.h + 4 };
         return sum + overlap(box, grown);
       }, 0);
@@ -267,22 +356,44 @@ function scribble(parent, node, seed) {
   return g;
 }
 
-function buildNode(layer, node) {
+function buildNode(layer, node, scene) {
   const color = node.color ?? "ink";
   const seed = hash(node.id);
-  const g = sketch(layer, { ...node, color, seed });
+  // Room is kept for the longest label the node ever has, so nothing jumps.
+  const labels = [node.label, ...(scene.steps ?? []).map((step) => step.label?.[node.id])];
+  const rows = Math.max(...labels.filter((l) => l != null).map((l) => l.split("\n").length));
+  const head = Math.max(16, Math.min(34, node.h - rows * LINE - 18));
+  const g = sketch(layer, { ...node, color, seed, head });
   g.classList.add("sk-node");
   g.dataset.id = node.id;
 
+  let art;
+  if (node.shape === "icon") {
+    const paths = scene.icons?.[node.icon];
+    if (!paths) throw new Error(`no artwork for icon "${node.icon}": resolve the scene first`);
+    const size = Math.min(node.w, node.h - (node.label ? rows * LINE + 6 : 0));
+    art = drawIcon(g, paths, { x: node.x + (node.w - size) / 2, y: node.y, size, seed });
+  }
+
   // The marker goes above the backing and below the outline and the words.
-  const marker = scribble(g, node, seed + 2);
-  g.insertBefore(marker, g.querySelector(":scope > .sk-stroke"));
+  let marker;
+  if (node.shape === "frame") {
+    marker = el("g", { class: "sk-marker" }, g);
+    ink(marker, generator.rectangle(node.x, node.y, node.w, node.h, pen(seed + 2)));
+  } else {
+    const body = node.shape === "person" ? { ...node, y: node.y + head, h: node.h - head } : node;
+    marker = scribble(g, body, seed + 2);
+  }
+  g.insertBefore(marker, g.querySelector(":scope > .sk-stroke, :scope > .sk-art"));
+  if (art) g.append(art);
 
   const underline = el("g", { class: "sk-changed" }, g);
-  const text = el("text", { class: node.shape === "text" ? "sk-label sk-colored" : "sk-label" }, g);
-  const [x, cy] = centre(node);
-  const y = node.shape === "cylinder" ? cy + rim(node.h) / 2 : cy;
-  const room = node.w * ({ diamond: 0.7, ellipse: 0.85 }[node.shape] ?? 1) - 8;
+  const text = el("text", { class: "sk-label" }, g);
+  if (node.shape === "text") text.classList.add("sk-colored");
+  if (node.shape === "frame") text.classList.add("sk-colored", "sk-start");
+
+  const [cx, cy] = centre(node);
+  const room = node.w * ({ diamond: 0.7, ellipse: 0.85, cloud: 0.8 }[node.shape] ?? 1) - 8;
 
   return {
     g,
@@ -290,17 +401,24 @@ function buildNode(layer, node) {
     text,
     underline,
     setLabel(value) {
-      writeText(text, value, x, y, LINE, room);
       const lines = value.split("\n");
-      const half = Math.min(room, textWidth(lines.at(-1))) / 2;
-      const under = y + ((lines.length - 1) / 2) * LINE + 13;
+      const below = ((lines.length - 1) / 2) * LINE;
+      let [x, y] = [cx, cy];
+      if (node.shape === "cylinder") y += rim(node.h) / 2;
+      if (node.shape === "person") y = node.y + (head + node.h) / 2 + 2;
+      if (node.shape === "icon") y = node.y + node.h - (lines.length * LINE) / 2;
+      if (node.shape === "frame") [x, y] = [node.x + 12, node.y + 18 + below];
+      writeText(text, value, x, y, LINE, room);
+      const width = Math.min(room, textWidth(lines.at(-1)));
+      const left = node.shape === "frame" ? x : x - width / 2;
+      const under = y + below + 13;
       underline.replaceChildren();
-      ink(underline, generator.line(x - half, under, x + half, under, pen(seed + 3)));
+      ink(underline, generator.line(left, under, left + width, under, pen(seed + 3)));
     },
   };
 }
 
-function buildEdge(layer, labelLayer, edge, curve, scene) {
+function buildEdge(layer, labelLayer, edge, curve) {
   const seed = hash(edge.id);
   const g = el("g", { class: "sk sk-ink sk-edge" }, layer);
   g.dataset.id = edge.id;
@@ -315,11 +433,7 @@ function buildEdge(layer, labelLayer, edge, curve, scene) {
     const length = points.slice(1).reduce((sum, p, i) => {
       return sum + Math.hypot(p[0] - points[i][0], p[1] - points[i][1]);
     }, 0);
-    const dashes = Math.max(2, Math.round(length / 17));
-    for (let i = 0; i < dashes; i++) {
-      const dash = piece(curve, i / dashes, (i + (i === dashes - 1 ? 1 : 0.6)) / dashes);
-      ink(stroke, generator.path(quad(dash), pen(seed + i, soft)));
-    }
+    dashed(stroke, (t, u) => quad(piece(curve, t, u)), length, seed);
   } else {
     ink(stroke, generator.path(quad(curve), pen(seed, { roughness: 0.7 })));
   }
@@ -361,7 +475,7 @@ function drawOn(group, running, delay = 0) {
     );
     at += duration;
   });
-  for (const part of group.querySelectorAll(".sk-fill, .sk-label, text")) {
+  for (const part of group.querySelectorAll(".sk-fill, .sk-base, .sk-hatch, text")) {
     fadeIn(part, running, delay + DRAW_MS * 0.5);
   }
 }
@@ -387,10 +501,11 @@ function travel(edge, running, delay) {
 
 // --- the player --------------------------------------------------------------
 
-/** Replaces the contents of `element` with a playable drawing of `scene`. */
+/** Replaces the contents of `element` with a drawing of `scene`, playable if it has steps. */
 export async function mountScene(element, scene) {
   await fontReady;
-  const steps = scene.steps;
+  const still = !scene.steps;
+  const steps = scene.steps ?? [{ say: scene.caption }];
   const nodes = Object.fromEntries(scene.nodes.map((n) => [n.id, n]));
   const edges = scene.edges ?? [];
   const shownAt = {};
@@ -402,17 +517,36 @@ export async function mountScene(element, scene) {
   const stage = html("div", { class: "scene-stage" }, player);
   const svg = el("svg", { role: "img" }, stage);
   svg.setAttribute("aria-label", scene.title);
+  const frameLayer = el("g", {}, svg);
   const edgeLayer = el("g", {}, svg);
   const nodeLayer = el("g", {}, svg);
   const labelLayer = el("g", {}, svg);
 
-  const nodeViews = Object.fromEntries(scene.nodes.map((n) => [n.id, buildNode(nodeLayer, n)]));
+  const frames = scene.nodes.filter((n) => n.shape === "frame");
+  const solids = scene.nodes.filter((n) => n.shape !== "frame");
+  frames.sort((a, b) => b.w * b.h - a.w * a.h);
+  const nodeViews = Object.fromEntries([
+    ...frames.map((n) => [n.id, buildNode(frameLayer, n, scene)]),
+    ...solids.map((n) => [n.id, buildNode(nodeLayer, n, scene)]),
+  ]);
   const curves = edges.map((e) => clip(e, nodes));
   const edgeViews = Object.fromEntries(
-    edges.map((e, i) => [e.id, buildEdge(edgeLayer, labelLayer, e, curves[i], scene)]),
+    edges.map((e, i) => [e.id, buildEdge(edgeLayer, labelLayer, e, curves[i])]),
   );
 
-  const placed = [];
+  // Labels may sit inside a frame, but not on its name or its border.
+  const placed = [
+    ...solids,
+    ...frames.map((f) => {
+      const w = Math.max(...f.label.split("\n").map(textWidth)) + 16;
+      return { x: f.x + 4, y: f.y + 4, w, h: f.label.split("\n").length * LINE + 8 };
+    }),
+  ];
+  const borders = frames.flatMap(({ x, y, w, h }) =>
+    Array.from({ length: 41 }, (_, i) => i / 40).flatMap((t) => [
+      [x + w * t, y], [x + w * t, y + h], [x, y + h * t], [x + w, y + h * t],
+    ]),
+  );
   const area = { left: 0, top: 0, right: scene.width, bottom: scene.height };
   edges.forEach((edge, i) => {
     if (!edge.label) return;
@@ -420,7 +554,8 @@ export async function mountScene(element, scene) {
     const others = curves.flatMap((curve, j) =>
       Array.from({ length: 41 }, (_, k) => (j === i && k < 36 ? null : blossom(curve, k / 40))),
     );
-    const box = placeLabel(edge.label, curves[i], scene, placed, others.filter(Boolean));
+    const avoid = [...others.filter(Boolean), ...borders];
+    const box = placeLabel(edge.label, curves[i], scene, placed, avoid);
     placed.push(box);
     const group = edgeViews[edge.id].label;
     el("rect", { x: box.x, y: box.y, width: box.w, height: box.h, rx: 5 }, group);
@@ -435,6 +570,22 @@ export async function mountScene(element, scene) {
   const height = area.bottom - area.top + MARGIN * 2;
   svg.setAttribute("viewBox", `${area.left - MARGIN} ${area.top - MARGIN} ${width} ${height}`);
   svg.style.setProperty("--w", width);
+
+  if (still) {
+    html("p", { class: "scene-caption" }, player).textContent = scene.caption;
+    for (const view of Object.values(nodeViews)) {
+      view.marker.classList.add("sk-off");
+      view.underline.classList.add("sk-off");
+    }
+    for (const node of scene.nodes) nodeViews[node.id].setLabel(node.label);
+    for (const view of Object.values(edgeViews)) {
+      view.marker.classList.add("sk-off");
+      view.dot.classList.add("sk-off");
+    }
+    for (const child of element.children) child.hidden = true;
+    element.append(player);
+    return;
+  }
 
   // All captions share one grid cell, so the controls never jump.
   const captions = html("div", { class: "scene-captions" }, player);

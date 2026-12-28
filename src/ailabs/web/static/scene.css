@@ -56,6 +56,20 @@
   stroke-linejoin: round;
 }
 .sk-fill { fill: var(--back); stroke: none; }
+.sk-level .sk-fill { fill: color-mix(in srgb, var(--c) 30%, var(--sketch-paper)); }
+.sk-base { fill: var(--sketch-paper); stroke: none; }
+.sk-hatch {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: calc(1.4px * var(--pen, 1));
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.sk-art .sk-stroke {
+  stroke: var(--sketch-ink);
+  stroke-width: calc(1.7px * var(--pen, 1));
+}
+.sk-icon { display: block; width: 100%; height: 100%; }
 
 /* --- inside a scene ------------------------------------------------------- */
 
@@ -66,14 +80,15 @@
   dominant-baseline: central;
 }
 .sk text.sk-colored { fill: var(--c); }
+.sk text.sk-start { text-anchor: start; }
 
-.sk-marker .sk-stroke {
+.sk .sk-marker .sk-stroke {
   stroke: var(--c);
   stroke-width: 11;
   opacity: 0.22;
 }
 .sk-ink .sk-marker { --c: var(--sketch-orange); }
-.sk-edge .sk-marker .sk-stroke { stroke-width: 13; opacity: 0.3; }
+.sk.sk-edge .sk-marker .sk-stroke { stroke-width: 13; opacity: 0.3; }
 .sk-changed .sk-stroke { stroke-width: 3; }
 .sk-dot { fill: var(--sketch-orange); stroke: var(--sketch-paper); stroke-width: 2; }
 .sk-edge-label rect { fill: var(--sketch-paper); }
@@ -109,12 +124,14 @@
   height: auto;
 }
 
-.scene-captions { display: grid; margin: 0.75rem 0; }
+.scene-caption,
 .scene-captions p {
-  grid-area: 1 / 1;
   margin: 0;
   font: 1rem/1.5 system-ui, sans-serif;
 }
+.scene-player > .scene-caption { margin-top: 0.75rem; }
+.scene-captions { display: grid; margin: 0.75rem 0; }
+.scene-captions p { grid-area: 1 / 1; }
 .scene-ghost { visibility: hidden; }
 
 .scene-controls {
@@ -124,9 +141,9 @@
   gap: 0.5rem;
 }
 .scene-controls button {
-  font: 1rem Excalifont, "Comic Sans MS", cursive;
+  font: 0.95rem system-ui, sans-serif;
   color: var(--sketch-ink);
-  background: var(--sketch-paper);
+  background: transparent;
   cursor: pointer;
 }
 .scene-back,
@@ -135,8 +152,8 @@
   min-height: 2.5rem;
   min-width: 4.5rem;
   padding: 0.25rem 0.75rem;
-  border: 2px solid var(--sketch-ink);
-  border-radius: 14px 5px 12px 4px / 5px 12px 4px 14px;
+  border: 1px solid var(--sketch-grid);
+  border-radius: 8px;
 }
 .scene-controls button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 
@@ -149,12 +166,11 @@
   display: grid;
   place-items: center;
 }
-.scene-controls .scene-dot { background: transparent; }
 .scene-dot::before {
   content: "";
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.65rem;
+  height: 0.65rem;
   border: 2px solid var(--sketch-ink);
-  border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
+  border-radius: 50%;
 }
 .scene-dot[aria-current]::before { background: var(--sketch-ink); }
