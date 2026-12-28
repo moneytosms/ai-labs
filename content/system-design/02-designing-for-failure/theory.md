@@ -33,6 +33,8 @@ So:
 
 The model decides to book a slot. Your client calls the booking API. The booking is saved, the reply is lost, the client retries. Two bookings.
 
+[[scene: double-booking]]
+
 An **idempotent** operation has the same effect however many times it runs. Creating a booking does not, so make it: the caller generates a key, sends it with the request, and the server stores it with the result. A repeat with the same key gets the stored result and does nothing.
 
 The key belongs to the **intent**, not the attempt. Create it once, before the first attempt. A fresh key per attempt protects nothing. The server has to honour it: a key that nobody checks is decoration.
@@ -41,7 +43,7 @@ The key belongs to the **intent**, not the attempt. Create it once, before the f
 
 If the last many calls failed, the next one probably will too. A **circuit breaker** stops trying for a while.
 
-![Circuit breaker states: closed opens after repeated failures, open becomes half-open after a cooldown, a successful trial closes it and a failed one reopens it](assets/breaker.svg)
+[[scene: breaker]]
 
 - **Closed:** calls pass. Count failures.
 - **Open:** calls fail at once, without touching the provider.

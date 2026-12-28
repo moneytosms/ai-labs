@@ -1,0 +1,126 @@
+{
+  "title": "One busy minute fills the output limit first",
+  "width": 860,
+  "height": 500,
+  "nodes": [
+    {
+      "id": "shops",
+      "shape": "box",
+      "x": 40,
+      "y": 200,
+      "w": 180,
+      "h": 90,
+      "label": "40 shops\nMonday 9:00",
+      "color": "blue"
+    },
+    {
+      "id": "rpm",
+      "shape": "box",
+      "x": 560,
+      "y": 40,
+      "w": 250,
+      "h": 90,
+      "label": "Requests\n0 of 80",
+      "color": "ink"
+    },
+    {
+      "id": "itpm",
+      "shape": "box",
+      "x": 560,
+      "y": 200,
+      "w": 250,
+      "h": 90,
+      "label": "Input tokens\n0 of 100,000",
+      "color": "ink"
+    },
+    {
+      "id": "otpm",
+      "shape": "box",
+      "x": 560,
+      "y": 360,
+      "w": 250,
+      "h": 90,
+      "label": "Output tokens\n0 of 20,000",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "r",
+      "from": "shops",
+      "to": "rpm",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "i",
+      "from": "shops",
+      "to": "itpm",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "o",
+      "from": "shops",
+      "to": "otpm",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "steps": [
+    {
+      "say": "Each model call draws on three separate limits, all counted per minute.",
+      "show": [
+        "r",
+        "i",
+        "o"
+      ],
+      "highlight": [
+        "shops"
+      ]
+    },
+    {
+      "say": "After 20 calls there is room everywhere.",
+      "flow": [
+        "r",
+        "i",
+        "o"
+      ],
+      "label": {
+        "rpm": "Requests\n20 of 80",
+        "itpm": "Input tokens\n20,000 of 100,000",
+        "otpm": "Output tokens\n10,000 of 20,000"
+      }
+    },
+    {
+      "say": "After 40 calls output is full, with requests at half and input below half.",
+      "flow": [
+        "r",
+        "i",
+        "o"
+      ],
+      "highlight": [
+        "otpm"
+      ],
+      "label": {
+        "rpm": "Requests\n40 of 80",
+        "itpm": "Input tokens\n40,000 of 100,000",
+        "otpm": "Output FULL\n20,000 of 20,000"
+      }
+    },
+    {
+      "say": "Call 41 is rejected with a 429, although two of the three limits have room.",
+      "flow": [
+        "o"
+      ],
+      "highlight": [
+        "otpm",
+        "shops"
+      ],
+      "label": {
+        "otpm": "429: output full\n20,000 of 20,000",
+        "shops": "Call 41\nrejected"
+      }
+    }
+  ]
+}

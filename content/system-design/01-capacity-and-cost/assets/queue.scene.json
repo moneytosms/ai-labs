@@ -1,0 +1,98 @@
+{
+  "title": "A queue fills when calls arrive faster than the limit allows",
+  "width": 900,
+  "height": 360,
+  "nodes": [
+    {
+      "id": "arrive",
+      "shape": "box",
+      "x": 30,
+      "y": 130,
+      "w": 180,
+      "h": 90,
+      "label": "Arrivals\n60 a minute",
+      "color": "blue"
+    },
+    {
+      "id": "queue",
+      "shape": "cylinder",
+      "x": 370,
+      "y": 100,
+      "w": 180,
+      "h": 150,
+      "label": "Queue\nempty",
+      "color": "ink"
+    },
+    {
+      "id": "model",
+      "shape": "ellipse",
+      "x": 680,
+      "y": 115,
+      "w": 200,
+      "h": 120,
+      "label": "Model\n40 a minute",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "arrive",
+      "to": "queue",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "out",
+      "from": "queue",
+      "to": "model",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "steps": [
+    {
+      "say": "Calls arrive at 60 a minute. The limit lets 40 a minute through.",
+      "show": [
+        "in",
+        "out"
+      ],
+      "flow": [
+        "in",
+        "out"
+      ]
+    },
+    {
+      "say": "After one minute, 20 calls are waiting. The last in line waits 30 seconds.",
+      "flow": [
+        "in"
+      ],
+      "label": {
+        "queue": "Queue\n20 waiting"
+      }
+    },
+    {
+      "say": "After ten minutes, 200 are waiting, which is a 5 minute wait.",
+      "flow": [
+        "in"
+      ],
+      "highlight": [
+        "queue"
+      ],
+      "label": {
+        "queue": "Queue\n200 waiting"
+      }
+    },
+    {
+      "say": "Cap the wait at 6 seconds: 4 may queue, and the rest are told busy at once.",
+      "highlight": [
+        "arrive",
+        "queue"
+      ],
+      "label": {
+        "queue": "Queue\n4 at most",
+        "arrive": "The rest:\ntry again"
+      }
+    }
+  ]
+}

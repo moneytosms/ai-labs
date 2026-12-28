@@ -1,0 +1,128 @@
+{
+  "title": "A lost reply and a retry with and without an idempotency key",
+  "width": 900,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "client",
+      "shape": "box",
+      "x": 40,
+      "y": 170,
+      "w": 180,
+      "h": 90,
+      "label": "Your client",
+      "color": "blue"
+    },
+    {
+      "id": "api",
+      "shape": "box",
+      "x": 390,
+      "y": 170,
+      "w": 180,
+      "h": 90,
+      "label": "Booking API",
+      "color": "ink"
+    },
+    {
+      "id": "db",
+      "shape": "cylinder",
+      "x": 700,
+      "y": 150,
+      "w": 170,
+      "h": 130,
+      "label": "Bookings\nnone",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "first",
+      "from": "client",
+      "to": "api",
+      "bend": 90,
+      "dashed": false,
+      "label": "book 9:00"
+    },
+    {
+      "id": "save",
+      "from": "api",
+      "to": "db",
+      "bend": 0,
+      "dashed": false,
+      "label": "save"
+    },
+    {
+      "id": "lost",
+      "from": "api",
+      "to": "client",
+      "bend": 90,
+      "dashed": true,
+      "label": "reply lost"
+    }
+  ],
+  "steps": [
+    {
+      "say": "The client asks for Monday 9:00. The API saves the booking.",
+      "show": [
+        "first",
+        "save"
+      ],
+      "flow": [
+        "first",
+        "save"
+      ],
+      "label": {
+        "db": "Bookings\n9:00"
+      }
+    },
+    {
+      "say": "The reply never arrives. The client only knows that it timed out.",
+      "show": [
+        "lost"
+      ],
+      "highlight": [
+        "client"
+      ],
+      "label": {
+        "client": "Timed out\nsaved?"
+      }
+    },
+    {
+      "say": "It retries. Without a key, the API cannot tell a retry from a new booking.",
+      "flow": [
+        "first",
+        "save"
+      ],
+      "highlight": [
+        "db"
+      ],
+      "label": {
+        "db": "Booked twice\n9:00, 9:00"
+      }
+    },
+    {
+      "say": "With a key, made once before the first try, the API stores it with the booking.",
+      "flow": [
+        "first",
+        "save"
+      ],
+      "label": {
+        "client": "Your client\nkey K7",
+        "db": "Bookings\n9:00 (K7)"
+      }
+    },
+    {
+      "say": "The retry sends K7 again. The API finds it and returns the saved result.",
+      "flow": [
+        "first"
+      ],
+      "highlight": [
+        "api"
+      ],
+      "label": {
+        "api": "Seen K7:\nsame result",
+        "db": "Booked once\n9:00 (K7)"
+      }
+    }
+  ]
+}

@@ -44,7 +44,7 @@ Output, the smallest token count, is the one that fails. Compare each use with i
 
 </details>
 
-![Share of each limit used at peak: requests 75%, input 60%, output 150%](assets/limits.svg)
+[[scene: limits]]
 
 ## Money
 
@@ -74,6 +74,8 @@ Measure the assumption that could flip your decision. One week of logs from the 
 ## Queue or reject
 
 When a call would exceed a limit you can wait or fail.
+
+[[scene: queue]]
 
 A short **queue** turns a burst into a small delay. Token bucket limits refill continuously, so a few seconds often helps. But if arrivals stay above capacity, the queue grows for as long as they do. A mechanic gets an answer after the bike has left.
 
