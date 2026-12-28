@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path d="M10 95V5H90V95" fill="none"/>
+  <path d="M21 13H79Q82 13 82 16V31Q82 34 79 34H21Q18 34 18 31V16Q18 13 21 13Z" fill="currentColor"/>
+  <path d="M21 41H79Q82 41 82 44V59Q82 62 79 62H21Q18 62 18 59V44Q18 41 21 41Z" fill="currentColor"/>
+  <path d="M21 69H79Q82 69 82 72V87Q82 90 79 90H21Q18 90 18 87V72Q18 69 21 69Z" fill="currentColor"/>
+  <path d="M25.5 23.5A3.5 3.5 0 1 1 32.5 23.5A3.5 3.5 0 1 1 25.5 23.5Z" fill="currentColor"/>
+  <path d="M37.5 23.5A3.5 3.5 0 1 1 44.5 23.5A3.5 3.5 0 1 1 37.5 23.5Z" fill="currentColor"/>
+  <path d="M25.5 51.5A3.5 3.5 0 1 1 32.5 51.5A3.5 3.5 0 1 1 25.5 51.5Z" fill="currentColor"/>
+  <path d="M37.5 51.5A3.5 3.5 0 1 1 44.5 51.5A3.5 3.5 0 1 1 37.5 51.5Z" fill="currentColor"/>
+  <path d="M25.5 79.5A3.5 3.5 0 1 1 32.5 79.5A3.5 3.5 0 1 1 25.5 79.5Z" fill="currentColor"/>
+  <path d="M37.5 79.5A3.5 3.5 0 1 1 44.5 79.5A3.5 3.5 0 1 1 37.5 79.5Z" fill="currentColor"/>
+  <path d="M56 23.5H72M56 51.5H72M56 79.5H72" fill="none"/>
+</svg>

@@ -26,6 +26,12 @@ class Question:
 
 
 @dataclass(frozen=True)
+class Term:
+    name: str
+    meaning: str
+
+
+@dataclass(frozen=True)
 class Exercise:
     id: str  # "<track>/<lesson>/<exercise>"
     kind: str
@@ -58,6 +64,8 @@ class Lesson:
     sources: list[str]
     quiz: list[Question]
     exercises: list[Exercise]
+    needs: list[str] = field(default_factory=list)  # lesson ids to do first
+    terms: list[Term] = field(default_factory=list)  # words to explain before the theory
 
     @property
     def theory(self) -> str:
@@ -74,8 +82,24 @@ class Track:
 
 
 @dataclass(frozen=True)
+class Stage:
+    """One step of the suggested path. Its lessons can come from any track."""
+
+    title: str
+    summary: str
+    lessons: list[Lesson]
+
+
+@dataclass(frozen=True)
 class Course:
     tracks: list[Track]
+    stages: list[Stage] = field(default_factory=list)
+
+    @property
+    def path(self) -> list[Lesson]:
+        """Every lesson in the order a beginner should take them."""
+        placed = [lesson for stage in self.stages for lesson in stage.lessons]
+        return placed + [lesson for lesson in self.lessons if lesson not in placed]
 
     @property
     def lessons(self) -> list[Lesson]:
@@ -107,7 +131,19 @@ def content_root() -> Path:
 def load_course(root: Path | None = None) -> Course:
     root = root or content_root()
     tracks = [_load_track(f.parent) for f in sorted(root.glob("*/track.toml"))]
-    return Course(sorted(tracks, key=lambda t: t.order))
+    course = Course(sorted(tracks, key=lambda t: t.order))
+    file = root / "path.toml"
+    if not file.is_file():
+        return course
+    known = {lesson.id: lesson for lesson in course.lessons}
+    try:
+        stages = [
+            Stage(s["title"], s["summary"], [known[i] for i in s["lessons"] if i in known])
+            for s in _read(file)["stage"]
+        ]
+    except KeyError as e:
+        raise ContentError(f"{file}: missing {e}") from e
+    return Course(course.tracks, stages)
 
 
 def _load_track(path: Path) -> Track:
@@ -149,6 +185,8 @@ def _load_lesson(path: Path) -> Lesson:
             sources=data.get("sources", []),
             quiz=quiz,
             exercises=exercises,
+            needs=data.get("needs", []),
+            terms=[Term(t["name"], t["meaning"]) for t in data.get("term", [])],
         )
     except KeyError as e:
         raise ContentError(f"{file}: missing {e}") from e
