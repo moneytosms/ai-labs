@@ -35,9 +35,11 @@ idf = ln(1 + (N - df + 0.5) / (df + 0.5))
 add = idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * length / average_length))
 ```
 
-`N` is how many chunks there are, `df` how many of them contain the word, `tf` how often it appears in this chunk, and `length` the chunk's word count. `k1 = 1.2` and `b = 0.75` are the usual settings. `ln` is the natural logarithm.
+`N` is how many chunks there are, `df` how many of them contain the word, `tf` how often it appears in this chunk, and `length` the chunk's word count. `average_length` is the average word count across all chunks. `idf` is the weight for a rare word: the fewer chunks contain it, the higher it is. `k1 = 1.2` and `b = 0.75` are the usual settings. `ln` is the natural logarithm.
 
 One worked example. There are 4 chunks, and the word appears once in one chunk of average length:
+
+The 2.2 on top is `k1 + 1`, which is 1.2 + 1. The chunk has average length and the word appears once, so the bottom also works out to 2.2, and the two cancel.
 
 ```
 df = 1:  idf = ln(1 + 3.5 / 1.5) = 1.20,  add = 1.20 * 2.2 / 2.2 = 1.20
