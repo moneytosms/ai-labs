@@ -226,6 +226,8 @@ def cmd_check(args: argparse.Namespace) -> int:
     ws.record("check", ex.id, passed=result.passed)
     if not result.passed:
         print(f"{_paint('FAIL', '31')} {ex.id}: {result.summary}")
+        if result.first_failure:
+            print(f"\nStart with the first problem:\n\n{result.first_failure}\n")
         for line in result.details:
             print(f"  {line}")
         print(f"Stuck? Run: lab hint {ex.id}")
@@ -236,6 +238,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     pushed = sync.push(ws)
     if not pushed.ok:
         print(pushed.message)
+    print("Next: lab next")
     return 0
 
 

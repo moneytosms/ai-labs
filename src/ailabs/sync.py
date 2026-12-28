@@ -7,6 +7,7 @@ import threading
 from dataclasses import dataclass, replace
 from functools import wraps
 
+from ailabs.config import load_settings
 from ailabs.workspace import (
     Workspace,
     WorkspaceError,
@@ -163,7 +164,7 @@ def _commit(ws: Workspace, message: str) -> tuple[SyncResult, list[str]]:
 
 def _has_key(ws: Workspace, path: str) -> bool:
     content = git(ws.root, "cat-file", "blob", f":{path}").stdout
-    own = os.environ.get("LAB_API_KEY", "")
+    own = load_settings().api_key
     return bool(API_KEY.search(content)) or (len(own) >= 8 and os.fsencode(own) in content)
 
 

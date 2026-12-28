@@ -1,6 +1,7 @@
 """Run the Check for an exercise against a folder of learner files."""
 
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -24,6 +25,17 @@ class CheckResult:
     summary: str  # one line, safe to show anywhere
     output: str = ""  # raw test output, build and debug only
     details: list[str] = field(default_factory=list)  # extra feedback, one line each
+
+    @property
+    def first_failure(self) -> str:
+        """The first problem in output, so a learner has one thing to look at. "" if none."""
+        if self.passed:
+            return ""
+        parts = re.split(r"^={3,} (?:FAILURES|ERRORS) ={3,}$", self.output, flags=re.MULTILINE)
+        if len(parts) < 2:
+            return self.output.strip()
+        report = re.split(r"^={3,} .* ={3,}$", parts[1], flags=re.MULTILINE)[0]
+        return re.split(r"^_{3,} .+ _{3,}$", report, flags=re.MULTILINE)[1].strip()
 
 
 def check(exercise: Exercise, work_dir: Path) -> CheckResult:
