@@ -8,38 +8,33 @@ objectives = [
 ]
 needs = ["start-here/03-talking-to-services", "ai-engineering/01-llm-call"]
 sources = [
+    "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
     "https://developers.openai.com/api/docs/guides/function-calling",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
-    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/lib/tools/_beta_runner.py",
+    "https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/tool_result_block_param.py",
+    "https://docs.stripe.com/error-low-level",
+    "https://docs.stripe.com/api/idempotent_requests",
 ]
 
 [[term]]
 name = "tool"
-meaning = "A function of yours that the model is allowed to ask for, such as looking up stock."
+meaning = "A Python function of yours that the model may ask you to run, such as one that checks the stock."
 
 [[term]]
 name = "tool call"
-meaning = "The model's request to run a tool: a name and the arguments, like a filled-in order slip. Nothing has run yet."
+meaning = "The model's request to run a tool: a name and arguments, like an order slip. Nothing has run yet."
+
+[[term]]
+name = "tool schema"
+meaning = "The text that describes one tool to the model: its name, what it does and the JSON Schema of its arguments."
 
 [[term]]
 name = "agent"
-meaning = "A model in a loop: it asks for a tool, your code runs it, the model reads the result, until it has an answer."
-
-[[term]]
-name = "step limit"
-meaning = "The most times your code will call the model for one question, like a cap on redials."
+meaning = "A model in a loop: it asks for a tool, your code runs it, and the model reads the result until it answers in text."
 
 [[term]]
 name = "idempotency key"
-meaning = "A ticket number sent with a request, so that sending it twice still does the job once."
-
-[[term]]
-name = "JSON"
-meaning = 'A plain-text format for data: {"sku": "CHAIN-10"} is an object with one key and one value.'
-
-[[term]]
-name = "system message"
-meaning = "The first message in the history, where you give the model its standing instructions. Also called the system prompt."
+meaning = "A unique id you make for one action and send with every try of it, so the server does the action once."
 
 [[quiz]]
 id = "who-runs"
@@ -50,7 +45,7 @@ options = [
     "The HTTP client has run the function automatically",
 ]
 answer = 1
-why = "A tool call is structured text: a name and some arguments. Nothing happens until your code runs a function. That gap is where you validate, authorize and refuse."
+why = "A tool call is text: a name and some arguments. Nothing runs until your code calls a function, and that gap is where you validate and refuse. The booking exists only if your code runs book_repair, so the first option is wrong, and the HTTP client never runs your functions, so the third is wrong too."
 
 [[quiz]]
 id = "two-calls"
@@ -61,7 +56,7 @@ options = [
     "Two results, one per call id, the second saying what went wrong",
 ]
 answer = 2
-why = "Every call id needs its own result. A missing one usually gets the next request rejected, and an error result lets the model correct itself."
+why = "Each call id needs its own result, and the Anthropic SDK puts all of them in one message right after the reply. Sending one result leaves the other call without an answer. Raising throws away the successful work and the customer's question, and an error text lets the model try again."
 
 [[quiz]]
 id = "retry-write"
@@ -72,18 +67,29 @@ options = [
     "Telling the model in the system prompt not to book twice",
 ]
 answer = 0
-why = "A timeout does not say whether the server did the work. A longer timeout makes this rarer, not safe, and a prompt cannot see your retry at all."
+why = "A timeout does not say whether the server did the work. A longer timeout makes the problem rarer, not safe. A prompt cannot help either, because your retry happens in code the model never sees."
 
 [[quiz]]
-id = "step-limit"
-prompt = "What does a maximum number of steps protect you from?"
+id = "no-step-limit"
+prompt = "The model keeps asking for stock and your loop has no step limit. What happens?"
 options = [
-    "Wrong answers",
-    "A model that keeps asking for tools, spending money and repeating actions",
-    "Invalid JSON arguments",
+    "The loop runs until the model stops asking, which may be never: cost grows and actions repeat",
+    "The model answers with the last tool result it saw",
+    "Python stops with a syntax error",
+]
+answer = 0
+why = "Nothing in the loop forces the model to stop, and each call sends a longer history. The second option is wrong because the model is not forced to answer, and the third is wrong because the code is valid Python."
+
+[[quiz]]
+id = "vague-description"
+prompt = "A tool's description says only 'Gets stock.' The model calls it with the wrong argument name. What is the most useful fix?"
+options = [
+    "Raise the model's temperature so it tries more names",
+    "Describe what the tool returns, when to call it and what each argument looks like, in the schema",
+    "Put every part name in the system message and leave the schema alone",
 ]
 answer = 1
-why = "The loop ends only when the model stops asking. A limit is the one stop that does not depend on the model behaving."
+why = "The model sees only the schema text, so a clear description is the fix that reaches it. Temperature changes how varied its guesses are, not what it knows about your tool, and a long list of names in the system message still leaves the argument name unexplained."
 
 [[exercise]]
 slug = "first-call"

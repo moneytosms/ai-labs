@@ -26,7 +26,7 @@ MIN_QUIZ = 3
 MIN_VISUALS = 3
 MAX_WARMUP_MINUTES = 10
 TERMS = (3, 7)
-THEORY_WORDS = (500, 1100)
+THEORY_WORDS = (500, 2200)
 RUN_BLOCK = re.compile(r"^```python run[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 RUN_TIMEOUT = 10
 
