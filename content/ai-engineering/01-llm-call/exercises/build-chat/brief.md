@@ -9,7 +9,7 @@ Spoke's assistant forgets the bike between messages. Write the class that stops 
 - POST to `chat/completions` with `model`, `messages`, `max_tokens` and `temperature`.
 - `messages` is the system prompt (if any), then every earlier successful turn, then the new user message.
 - Return the reply text.
-- Add the response's `prompt_tokens` and `completion_tokens` to `self.usage`. Every response that reports usage was billed, so count it even if you then reject the reply.
+- Add the response's `prompt_tokens` and `completion_tokens` to `self.usage`. Every response that reports usage was billed, so count it even if you then reject the reply. Some compatible servers leave `usage` out: then add nothing and carry on as normal.
 - If `finish_reason` is `"length"`, raise `TruncatedReply`.
 - If the server answers with an error status, raise `httpx.HTTPStatusError`.
 - A turn that raises leaves `self.messages` exactly as it was.

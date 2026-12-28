@@ -88,3 +88,14 @@ def test_failed_turn_leaves_history_unchanged(failure, error):
     assert [m["content"] for m in seen[-1]["messages"]].count("Which pads?") == 1, (
         "Trying again sent the question twice."
     )
+
+
+def test_reply_without_usage_still_works():
+    bare = {"message": {"role": "assistant", "content": "Resin pads."}, "finish_reason": "stop"}
+    chat, _ = fake(httpx.Response(200, json={"choices": [bare]}))
+    try:
+        reply = chat.send("Which pads?")
+    except KeyError as missing:
+        pytest.fail(f"Some servers send no usage. send() must not require {missing}.")
+    assert reply == "Resin pads."
+    assert chat.usage == {"prompt_tokens": 0, "completion_tokens": 0}

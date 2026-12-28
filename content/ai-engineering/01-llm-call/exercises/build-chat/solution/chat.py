@@ -35,7 +35,7 @@ class Conversation:
         response.raise_for_status()
         data = response.json()
         for name in self.usage:
-            self.usage[name] += data["usage"][name]
+            self.usage[name] += (data.get("usage") or {}).get(name, 0)
         choice = data["choices"][0]
         if choice["finish_reason"] == "length":
             raise TruncatedReply(f"reply cut off at {self.max_tokens} tokens")
