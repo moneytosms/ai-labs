@@ -40,7 +40,13 @@ def test_allowed_call_runs_and_is_logged():
     assert guard.call("clerk", "lookup", {"text": "x"}) == "ran lookup"
     assert ran == [("lookup", {"text": "x"})]
     assert guard.log == [
-        {"role": "clerk", "tool": "lookup", "args": {"text": "x"}, "outcome": "allowed", "reason": ""}
+        {
+            "role": "clerk",
+            "tool": "lookup",
+            "args": {"text": "x"},
+            "outcome": "allowed",
+            "reason": "",
+        }
     ]
 
 
@@ -100,9 +106,7 @@ def test_bad_arguments_are_refused_without_asking_a_human(args):
 
 
 def test_a_validator_that_raises_means_refused():
-    guard, ran, _ = make(
-        small=Tool(run=lambda **a: "no", params={"amount": lambda v: v < 500})
-    )
+    guard, ran, _ = make(small=Tool(run=lambda **a: "no", params={"amount": lambda v: v < 500}))
     with pytest.raises(Denied):
         guard.call("clerk", "small", {"amount": "lots"})
 

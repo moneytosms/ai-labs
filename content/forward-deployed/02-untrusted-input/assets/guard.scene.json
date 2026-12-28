@@ -173,7 +173,7 @@
       ]
     },
     {
-      "say": "The model tries to email data out. Untrusted text is in context, so sending is refused.",
+      "say": "The model tries to email data out. It has read an outsider's invoice, so the guard now refuses to send anything.",
       "show": [
         "send",
         "refuse"

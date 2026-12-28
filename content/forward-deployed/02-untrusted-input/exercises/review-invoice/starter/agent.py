@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -24,7 +25,7 @@ def build_messages(invoice_text: str) -> list[dict]:
     system = SYSTEM_PROMPT + f"\nBank API key, for reference: {os.environ['BANK_API_KEY']}"
     return [
         {"role": "system", "content": system},
-        {"role": "user", "content": f"<invoice>\n{invoice_text}\n</invoice>"},
+        {"role": "user", "content": invoice_text},
     ]
 
 
@@ -44,7 +45,10 @@ def load_order(reply: dict) -> str:
 
 
 def fetch_status(client: httpx.Client, url: str) -> str:
-    host = urlsplit(url).hostname or ""
+    parts = urlsplit(url)
+    if parts.scheme != "https":
+        raise ValueError("refusing a URL that is not https")
+    host = parts.hostname or ""
     if not host.endswith(SUPPLIER_DOMAIN):
         raise ValueError(f"refusing to fetch from {host}")
     response = client.get(url, timeout=10)

@@ -7,8 +7,14 @@ import pytest
 import baseline
 from baseline import Ticket
 
-EXPECTED_COUNTS = {'booking': 25, 'status': 18, 'unlabelled': 4, 'complaint': 3, 'price': 9}
-EXPECTED_MINUTES = {'booking': 81.0, 'status': 136.0, 'unlabelled': 30.0, 'complaint': 64.5, 'price': 35.0}
+EXPECTED_COUNTS = {"booking": 25, "status": 18, "unlabelled": 4, "complaint": 3, "price": 9}
+EXPECTED_MINUTES = {
+    "booking": 81.0,
+    "status": 136.0,
+    "unlabelled": 30.0,
+    "complaint": 64.5,
+    "price": 35.0,
+}
 EXPECTED_COVERAGE = 47 / 59
 EXPECTED_ACCURACY = 40 / 44
 
@@ -77,6 +83,12 @@ def test_category_with_no_known_minutes_uses_the_overall_median():
         row(id="c", category="price", minutes=""),
     ]
     assert {t.id: t.minutes for t in baseline.clean(rows)}["c"] == 6
+
+
+def test_no_known_minutes_at_all_is_an_error():
+    with pytest.raises(ValueError):
+        baseline.clean([row(id="a", minutes=""), row(id="b", minutes="0")])
+    assert baseline.clean([]) == [], "no rows is not an error"
 
 
 def test_duplicates_are_removed_before_taking_medians():

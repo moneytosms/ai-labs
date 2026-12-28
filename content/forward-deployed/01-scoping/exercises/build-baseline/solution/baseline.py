@@ -61,12 +61,16 @@ def _minutes(raw: str) -> float | None:
 def clean(rows) -> list[Ticket]:
     """rows: an iterable of dicts with string values, as csv.DictReader yields them."""
     latest = {row["id"]: row for row in rows}
-    parsed = [(row, normalise_label(row["category"]), _minutes(row["minutes"])) for row in latest.values()]
+    parsed = [
+        (row, normalise_label(row["category"]), _minutes(row["minutes"])) for row in latest.values()
+    ]
     known: dict[str, list[float]] = {}
     for _, category, minutes in parsed:
         if minutes is not None:
             known.setdefault(category, []).append(minutes)
     everything = [m for values in known.values() for m in values]
+    if parsed and not everything:
+        raise ValueError("no row has known minutes, so none can be estimated")
     return [
         Ticket(
             row["id"],
@@ -107,6 +111,8 @@ def score(tickets: list[Ticket]) -> tuple[float, float]:
 
 def best_target(tickets: list[Ticket]) -> str:
     candidates = {
-        c: minutes for c, (_, minutes) in totals(tickets).items() if c not in ("unlabelled", "complaint")
+        c: minutes
+        for c, (_, minutes) in totals(tickets).items()
+        if c not in ("unlabelled", "complaint")
     }
     return min(candidates, key=lambda c: (-candidates[c], c))

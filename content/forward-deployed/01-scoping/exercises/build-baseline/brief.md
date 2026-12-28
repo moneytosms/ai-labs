@@ -13,7 +13,7 @@ The columns are `id, created, category, message, minutes`.
 1. **Duplicates.** Rows with the same `id` are one ticket. The row that appears **last** in the file wins (later rows are corrections).
 2. **Category labels** (`normalise_label`). Ignore surrounding spaces and letter case. Treat `-` and `_` as spaces, and runs of spaces as one. Then look the result up in `ALIASES`. Anything not in it, including an empty label, is `"unlabelled"`.
 3. **Dates** (`parse_date`). Two formats occur: `2026-03-09` and `09/03/2026` (day first). Surrounding spaces are ignored. A blank date gives `None`. Anything else raises `ValueError`.
-4. **Minutes.** A value that is blank, not a number, or zero or less is *missing*. Missing is not zero: fill it with the median of the known minutes in the same category. If that category has none, use the median of all known minutes. Do this after removing duplicates.
+4. **Minutes.** A value that is blank, not a number, or zero or less is *missing*. Missing is not zero: fill it with the median of the known minutes in the same category. If that category has none, use the median of all known minutes. If there are rows but none has known minutes, raise `ValueError` rather than invent a number. No rows at all gives an empty list. Do this after removing duplicates.
 
 `clean` returns one `Ticket` per id.
 
