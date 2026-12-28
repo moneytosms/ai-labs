@@ -103,6 +103,13 @@ def test_a_price_is_reused_within_five_minutes(cache, supplier, clock):
     assert supplier.calls == 1, "299 seconds later the price is still fresh."
 
 
+def test_a_price_is_stale_at_exactly_five_minutes(cache, supplier, clock):
+    cache.get("BRK-01", "leeds")
+    clock.now += 300
+    cache.get("BRK-01", "leeds")
+    assert supplier.calls == 2, "At exactly 300 seconds the price is stale. Check the comparison."
+
+
 def test_a_price_is_fetched_again_after_five_minutes(cache, supplier, clock):
     cache.get("BRK-01", "leeds")
     supplier.prices["leeds"] = 1300

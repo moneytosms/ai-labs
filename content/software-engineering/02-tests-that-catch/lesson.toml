@@ -68,8 +68,8 @@ title = "Write checks that catch six bugs"
 minutes = 25
 hints = [
     "Take the rules one at a time. For each, ask how someone could get it slightly wrong.",
-    "Sit on the edges: exactly $100.00, one minute into a quarter hour, tax of exactly half a cent, qty 0. Also try discount with labour, and look at your lines after the call.",
-    "Parts of 10000 as a member; labour of 16 minutes; one part at 25 cents (tax 4.5 cents, rounds to 5); pytest.raises(ValueError) for qty 0; member with labour, check the discount; compare lines before and after a discounted invoice.",
+    "Sit on the edge of each rule, not comfortably inside it. Check the parts of the invoice, not only the total.",
+    "Look for gaps at: the edge of the member discount, a partly used quarter hour, what the discount applies to, tax that lands on an exact half, quantities that should be refused, and your lines after the call.",
 ]
 
 [[exercise]]

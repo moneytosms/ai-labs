@@ -27,6 +27,11 @@ mutant that survives is a bug your suite would ship.
 For every "at least", "up to" or "per started unit", test the edge and one step past it. Zero,
 one, empty and "exactly half a cent" are edges too.
 
+Halves deserve care. Python's `round()` sends an exact half to the nearest even number, while
+money rules often say half up. The two agree on some halves, so try more than one.
+
+[[scene: half-a-cent]]
+
 [[scene: on-the-edge]]
 
 ## Properties

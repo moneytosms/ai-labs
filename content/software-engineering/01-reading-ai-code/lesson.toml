@@ -35,11 +35,11 @@ prompt = "With httpx, the supplier answers 503 to client.get(...). The code call
 options = [
     "client.get raises HTTPStatusError",
     "response.json() raises because the status is not 200",
-    "A JSON error body is parsed like any other, unless raise_for_status() was called",
+    "Nothing raises for the 503, so a JSON error body is used as if it were data",
     "httpx retries automatically",
 ]
 answer = 2
-why = "An HTTP error status is a normal response to the client. If the body is JSON it parses fine, and an error message can end up stored or cached as data."
+why = "An HTTP error status is a normal response to the client. JSON parsing does not look at the status. Call raise_for_status() first, or an error message can be stored or cached as data."
 
 [[quiz]]
 id = "naive"
@@ -90,6 +90,6 @@ title = "Fix the price cache"
 minutes = 20
 hints = [
     "Ask four things of the cache: what is in the key, what gets stored, who else holds it, and when it expires.",
-    "The key ignores one argument. The TTL is not in the clock's unit. An HTTP error is not an exception until you ask for one.",
-    "Key on (sku, shop_id), call raise_for_status() before storing, set the TTL to 300 seconds, and return copy.deepcopy() on both the hit and the miss.",
+    "Read get line by line: how the key is built, how age is compared, what happens to a reply before it is stored, and what each return hands out.",
+    "The key leaves out an input. The limit and the clock use different units. An error reply reaches the store. Both returns share the stored object, including what is nested inside it.",
 ]
