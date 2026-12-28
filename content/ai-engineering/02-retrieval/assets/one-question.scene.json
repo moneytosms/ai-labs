@@ -1,0 +1,221 @@
+{
+  "title": "Two questions go through the search and into the prompt",
+  "width": 880,
+  "height": 560,
+  "nodes": [
+    {
+      "id": "ask",
+      "shape": "note",
+      "x": 20,
+      "y": 10,
+      "w": 420,
+      "h": 70,
+      "label": "Metro E3 stem faceplate torque?",
+      "color": "orange"
+    },
+    {
+      "id": "e3c",
+      "shape": "document",
+      "x": 20,
+      "y": 100,
+      "w": 380,
+      "h": 80,
+      "label": "metro-e3/cockpit\nMetro E3 stem faceplate bolts 5 Nm",
+      "color": "teal"
+    },
+    {
+      "id": "hawk",
+      "shape": "document",
+      "x": 20,
+      "y": 195,
+      "w": 380,
+      "h": 80,
+      "label": "trailhawk/cockpit\nTrailhawk stem faceplate bolts 8 Nm",
+      "color": "teal"
+    },
+    {
+      "id": "pads",
+      "shape": "document",
+      "x": 20,
+      "y": 290,
+      "w": 380,
+      "h": 80,
+      "label": "metro-e3/brakes\nMetro E3 brake pads are resin",
+      "color": "teal"
+    },
+    {
+      "id": "chain",
+      "shape": "document",
+      "x": 20,
+      "y": 385,
+      "w": 380,
+      "h": 80,
+      "label": "gravel-gx/chain\nGravel GX chain wear limit 0.5%",
+      "color": "teal"
+    },
+    {
+      "id": "se3c",
+      "shape": "text",
+      "x": 405,
+      "y": 115,
+      "w": 100,
+      "h": 50,
+      "label": "score ?",
+      "color": "ink"
+    },
+    {
+      "id": "shawk",
+      "shape": "text",
+      "x": 405,
+      "y": 210,
+      "w": 100,
+      "h": 50,
+      "label": "score ?",
+      "color": "ink"
+    },
+    {
+      "id": "spads",
+      "shape": "text",
+      "x": 405,
+      "y": 305,
+      "w": 100,
+      "h": 50,
+      "label": "score ?",
+      "color": "ink"
+    },
+    {
+      "id": "schain",
+      "shape": "text",
+      "x": 405,
+      "y": 400,
+      "w": 100,
+      "h": 50,
+      "label": "score ?",
+      "color": "ink"
+    },
+    {
+      "id": "prompt",
+      "shape": "document",
+      "x": 515,
+      "y": 10,
+      "w": 355,
+      "h": 380,
+      "label": "the prompt",
+      "color": "blue"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 575,
+      "y": 410,
+      "w": 240,
+      "h": 150,
+      "label": "model",
+      "color": "teal",
+      "icon": "robot"
+    }
+  ],
+  "edges": [
+    {
+      "id": "go",
+      "from": "prompt",
+      "to": "model",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "steps": [
+    {
+      "say": "A question arrives. The search has four chunks, each with an id.",
+      "highlight": [
+        "ask"
+      ]
+    },
+    {
+      "say": "Every chunk is scored against the question. Rare shared words earn the most.",
+      "show": [
+        "se3c",
+        "shawk",
+        "spads",
+        "schain"
+      ],
+      "label": {
+        "se3c": "2.69",
+        "shawk": "1.43",
+        "spads": "1.43",
+        "schain": "0"
+      }
+    },
+    {
+      "say": "Keep the best two. The other bike's chunk ties for second place, and gets in.",
+      "highlight": [
+        "e3c",
+        "hawk"
+      ],
+      "label": {
+        "se3c": "2.69 in",
+        "shawk": "1.43 in"
+      }
+    },
+    {
+      "say": "This is the whole prompt: the rules, each kept chunk with its id, and the question.",
+      "show": [
+        "prompt",
+        "go"
+      ],
+      "highlight": [
+        "prompt"
+      ],
+      "label": {
+        "prompt": "Answer only from the sources.\nCite the source id. If they do\nnot contain the answer, say\n\"Not in the manuals\".\n\n[metro-e3/cockpit] Metro E3\n stem faceplate bolts 5 Nm\n[trailhawk/cockpit] Trailhawk\n stem faceplate bolts 8 Nm\n\nQuestion: Metro E3 stem\n faceplate torque?"
+      }
+    },
+    {
+      "say": "The right chunk says Metro E3, so the model answers 5 Nm and names the page.",
+      "flow": [
+        "go"
+      ],
+      "label": {
+        "model": "5 Nm\n[metro-e3/cockpit]"
+      }
+    },
+    {
+      "say": "New question: the warranty. No chunk has that word, yet two still score on 'Metro E3'.",
+      "highlight": [
+        "ask",
+        "pads",
+        "e3c"
+      ],
+      "label": {
+        "ask": "Warranty on the Metro E3?",
+        "se3c": "1.34 in",
+        "shawk": "0",
+        "spads": "1.43 in",
+        "model": "model",
+        "prompt": "new question:\nbuild a new prompt"
+      }
+    },
+    {
+      "say": "So the prompt holds brakes and cockpit. Neither mentions a warranty.",
+      "highlight": [
+        "prompt"
+      ],
+      "label": {
+        "prompt": "Answer only from the sources.\nCite the source id. If they do\nnot contain the answer, say\n\"Not in the manuals\".\n\n[metro-e3/brakes] Metro E3\n brake pads are resin\n[metro-e3/cockpit] Metro E3\n stem faceplate bolts 5 Nm\n\nQuestion: Warranty on the\n Metro E3?"
+      }
+    },
+    {
+      "say": "The rule in the prompt is the last guard. The right answer is: not in the manuals.",
+      "flow": [
+        "go"
+      ],
+      "highlight": [
+        "model"
+      ],
+      "label": {
+        "model": "Not in the\nmanuals"
+      }
+    }
+  ]
+}

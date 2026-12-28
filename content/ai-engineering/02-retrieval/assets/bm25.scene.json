@@ -1,0 +1,97 @@
+{
+  "title": "What one shared word adds to a chunk's score",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "short",
+      "shape": "icon",
+      "x": 20,
+      "y": 10,
+      "w": 300,
+      "h": 100,
+      "label": "rare word, short chunk",
+      "color": "green",
+      "icon": "target"
+    },
+    {
+      "id": "m1",
+      "shape": "meter",
+      "x": 350,
+      "y": 35,
+      "w": 510,
+      "h": 50,
+      "label": "adds 1.51",
+      "color": "green",
+      "value": 0.94
+    },
+    {
+      "id": "avg",
+      "shape": "icon",
+      "x": 20,
+      "y": 115,
+      "w": 300,
+      "h": 100,
+      "label": "rare word, average chunk",
+      "color": "teal",
+      "icon": "ruler"
+    },
+    {
+      "id": "m2",
+      "shape": "meter",
+      "x": 350,
+      "y": 140,
+      "w": 510,
+      "h": 50,
+      "label": "adds 1.20",
+      "color": "teal",
+      "value": 0.75
+    },
+    {
+      "id": "long",
+      "shape": "icon",
+      "x": 20,
+      "y": 220,
+      "w": 300,
+      "h": 100,
+      "label": "rare word, long chunk",
+      "color": "orange",
+      "icon": "pages-stack"
+    },
+    {
+      "id": "m3",
+      "shape": "meter",
+      "x": 350,
+      "y": 245,
+      "w": 510,
+      "h": 50,
+      "label": "adds 0.85",
+      "color": "orange",
+      "value": 0.53
+    },
+    {
+      "id": "common",
+      "shape": "icon",
+      "x": 20,
+      "y": 325,
+      "w": 300,
+      "h": 100,
+      "label": "word in every chunk",
+      "color": "ink",
+      "icon": "crowd"
+    },
+    {
+      "id": "m4",
+      "shape": "meter",
+      "x": 350,
+      "y": 350,
+      "w": 510,
+      "h": 50,
+      "label": "adds 0.11",
+      "color": "ink",
+      "value": 0.07
+    }
+  ],
+  "edges": [],
+  "caption": "4 chunks, the word appears once. Short is half the average length, long is twice it. The same match is worth less the longer the chunk."
+}

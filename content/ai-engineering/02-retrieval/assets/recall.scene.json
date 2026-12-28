@@ -1,0 +1,271 @@
+{
+  "title": "The same five searches scored at k = 1 and k = 3",
+  "width": 880,
+  "height": 540,
+  "nodes": [
+    {
+      "id": "head1",
+      "shape": "text",
+      "x": 340,
+      "y": 0,
+      "w": 190,
+      "h": 36,
+      "label": "top 1",
+      "color": "ink"
+    },
+    {
+      "id": "head3",
+      "shape": "text",
+      "x": 670,
+      "y": 0,
+      "w": 190,
+      "h": 36,
+      "label": "top 3",
+      "color": "ink"
+    },
+    {
+      "id": "qtorque",
+      "shape": "note",
+      "x": 20,
+      "y": 40,
+      "w": 280,
+      "h": 55,
+      "label": "stem faceplate torque",
+      "color": "orange"
+    },
+    {
+      "id": "qpads",
+      "shape": "note",
+      "x": 20,
+      "y": 105,
+      "w": 280,
+      "h": 55,
+      "label": "which pads?",
+      "color": "orange"
+    },
+    {
+      "id": "qchain",
+      "shape": "note",
+      "x": 20,
+      "y": 170,
+      "w": 280,
+      "h": 55,
+      "label": "when to replace chain?",
+      "color": "orange"
+    },
+    {
+      "id": "qebike",
+      "shape": "note",
+      "x": 20,
+      "y": 235,
+      "w": 280,
+      "h": 55,
+      "label": "brakes, electric bike",
+      "color": "orange"
+    },
+    {
+      "id": "qclamp",
+      "shape": "note",
+      "x": 20,
+      "y": 300,
+      "w": 280,
+      "h": 55,
+      "label": "handlebar clamp screws",
+      "color": "orange"
+    },
+    {
+      "id": "onetorque",
+      "shape": "box",
+      "x": 340,
+      "y": 40,
+      "w": 190,
+      "h": 55,
+      "label": "found 1st",
+      "color": "green"
+    },
+    {
+      "id": "onepads",
+      "shape": "box",
+      "x": 340,
+      "y": 105,
+      "w": 190,
+      "h": 55,
+      "label": "found 1st",
+      "color": "green"
+    },
+    {
+      "id": "onechain",
+      "shape": "box",
+      "x": 340,
+      "y": 170,
+      "w": 190,
+      "h": 55,
+      "label": "found 1st",
+      "color": "green"
+    },
+    {
+      "id": "oneebike",
+      "shape": "box",
+      "x": 340,
+      "y": 235,
+      "w": 190,
+      "h": 55,
+      "label": "1 of 2",
+      "color": "red"
+    },
+    {
+      "id": "oneclamp",
+      "shape": "box",
+      "x": 340,
+      "y": 300,
+      "w": 190,
+      "h": 55,
+      "label": "missed",
+      "color": "red"
+    },
+    {
+      "id": "threetorque",
+      "shape": "box",
+      "x": 670,
+      "y": 40,
+      "w": 190,
+      "h": 55,
+      "label": "found 1st",
+      "color": "green"
+    },
+    {
+      "id": "threepads",
+      "shape": "box",
+      "x": 670,
+      "y": 105,
+      "w": 190,
+      "h": 55,
+      "label": "found 1st",
+      "color": "green"
+    },
+    {
+      "id": "threechain",
+      "shape": "box",
+      "x": 670,
+      "y": 170,
+      "w": 190,
+      "h": 55,
+      "label": "found 1st",
+      "color": "green"
+    },
+    {
+      "id": "threeebike",
+      "shape": "box",
+      "x": 670,
+      "y": 235,
+      "w": 190,
+      "h": 55,
+      "label": "2 of 2",
+      "color": "green"
+    },
+    {
+      "id": "threeclamp",
+      "shape": "box",
+      "x": 670,
+      "y": 300,
+      "w": 190,
+      "h": 55,
+      "label": "found 2nd",
+      "color": "green"
+    },
+    {
+      "id": "r1",
+      "shape": "meter",
+      "x": 340,
+      "y": 390,
+      "w": 190,
+      "h": 55,
+      "label": "0.70",
+      "color": "orange",
+      "value": 0.7
+    },
+    {
+      "id": "r3",
+      "shape": "meter",
+      "x": 670,
+      "y": 390,
+      "w": 190,
+      "h": 55,
+      "label": "1.00",
+      "color": "green",
+      "value": 1.0
+    },
+    {
+      "id": "check",
+      "shape": "icon",
+      "x": 40,
+      "y": 400,
+      "w": 240,
+      "h": 130,
+      "label": "recall@k",
+      "color": "teal",
+      "icon": "checklist"
+    }
+  ],
+  "edges": [],
+  "steps": [
+    {
+      "say": "Five real questions. For each one, someone wrote down which chunks should be found.",
+      "highlight": [
+        "qtorque",
+        "qpads",
+        "qchain",
+        "qebike",
+        "qclamp"
+      ]
+    },
+    {
+      "say": "Look at the first result only. Two questions fall short.",
+      "show": [
+        "head1",
+        "onetorque",
+        "onepads",
+        "onechain",
+        "oneebike",
+        "oneclamp"
+      ],
+      "highlight": [
+        "oneebike",
+        "oneclamp"
+      ]
+    },
+    {
+      "say": "recall@1 is the average share found: (1 + 1 + 1 + 0.5 + 0) / 5 = 0.70.",
+      "show": [
+        "r1"
+      ],
+      "highlight": [
+        "r1"
+      ]
+    },
+    {
+      "say": "Look at three results. The missing chunks were there, further down.",
+      "show": [
+        "head3",
+        "threetorque",
+        "threepads",
+        "threechain",
+        "threeebike",
+        "threeclamp"
+      ],
+      "highlight": [
+        "threeebike",
+        "threeclamp"
+      ]
+    },
+    {
+      "say": "recall@3 is 1.00. A bigger k finds more, and also sends more text to the model.",
+      "show": [
+        "r3"
+      ],
+      "highlight": [
+        "r3"
+      ]
+    }
+  ]
+}
