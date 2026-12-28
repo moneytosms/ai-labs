@@ -964,8 +964,13 @@ export async function mountScene(element, scene) {
   // All captions share one grid cell, so the controls never jump.
   const captions = html("div", { class: "scene-captions" }, footer);
   const caption = html("p", { class: "scene-caption", "aria-live": "polite" }, captions);
+  html("p", { class: "scene-ghost", "aria-hidden": "true" }, captions).textContent = scene.title;
   for (const step of steps) {
     html("p", { class: "scene-ghost", "aria-hidden": "true" }, captions).textContent = step.say;
+  }
+  const srCaptions = html("ol", { class: "sr-only" }, player);
+  for (const step of steps) {
+    html("li", {}, srCaptions).textContent = step.say;
   }
 
   const controls = html("div", { class: "scene-controls" }, footer);
@@ -976,16 +981,15 @@ export async function mountScene(element, scene) {
   };
   const back = button("scene-back", controls, () => goTo(current - 1));
   const play = button("scene-play", controls, () => (auto ? stop() : start()));
-  const next = button("scene-next", controls, () => goTo(current + 1));
+  const next = button("scene-next", controls, () => goTo(current === -1 ? 0 : current + 1));
   back.textContent = "Back";
   next.textContent = "Next";
   const stepCount = html("span", { class: "scene-step-count" }, controls);
   controls.append(expand.button);
 
-  let current = 0;
-  let auto = false; // autoplay is wanted
+  let current = -1; // -1 = finished overview shown before Play or Next
+  let auto = false;
   let visible = false;
-  let autoStarted = false;
   let timer = null;
   let running = [];
 
@@ -995,6 +999,36 @@ export async function mountScene(element, scene) {
   function settle() {
     for (const animation of running) animation.cancel();
     running = [];
+  }
+
+  // Before Play or Next, show the complete finished drawing with the scene title.
+  function renderOverview() {
+    settle();
+    current = -1;
+    const last = steps.length - 1;
+    for (const node of scene.nodes) {
+      const view = nodeViews[node.id];
+      view.setLabel(labelAt(node, last));
+      view.g.classList.remove("sk-off");
+      view.marker.classList.add("sk-off");
+      view.underline.classList.add("sk-off");
+    }
+    for (const edge of edges) {
+      const view = edgeViews[edge.id];
+      view.g.classList.remove("sk-off");
+      view.label.classList.remove("sk-off");
+      view.marker.classList.add("sk-off");
+      view.dot.classList.add("sk-off");
+    }
+    caption.textContent = scene.title;
+    stepCount.textContent = steps.length === 1 ? "1 step" : `${steps.length} steps`;
+    back.setAttribute("aria-disabled", true);
+    next.setAttribute("aria-disabled", steps.length === 0);
+    if (stage.scrollWidth > stage.clientWidth) {
+      stage.scrollTo({ left: 0, behavior: "instant" });
+    }
+    updateScrollState();
+    showPlayState();
   }
 
   // The picture depends only on `i`. Animation is decoration on top of it.
@@ -1108,30 +1142,29 @@ export async function mountScene(element, scene) {
 
   function start() {
     auto = true;
-    autoStarted = true;
-    render(current === steps.length - 1 ? 0 : current, true);
+    render(current === -1 || current === steps.length - 1 ? 0 : current, true);
     schedule();
   }
 
   function stop() {
     auto = false;
-    autoStarted = true;
     clearTimer();
     settle();
     showPlayState();
   }
 
   function goTo(i) {
-    if (i < 0 || i >= steps.length) return;
+    if (i < -1 || i >= steps.length) return;
     stop();
-    render(i, true);
+    if (i === -1) renderOverview();
+    else render(i, true);
   }
 
   player.addEventListener("keydown", (event) => {
     const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!move || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    goTo(current + move);
+    goTo(current === -1 && move === 1 ? 0 : current + move);
   });
   player.tabIndex = 0;
   player.setAttribute("role", "group");
@@ -1139,7 +1172,7 @@ export async function mountScene(element, scene) {
 
   for (const child of element.children) child.hidden = true; // the no-JavaScript captions
   element.append(player);
-  render(0, false);
+  renderOverview();
 
   function visibilityChanged(nowVisible) {
     if (nowVisible === visible) return;
@@ -1156,20 +1189,17 @@ export async function mountScene(element, scene) {
   let onScreen = false;
   new IntersectionObserver(
     ([entry]) => {
-      // Half the drawing, or half the window if the drawing is taller than that.
       const enough =
         entry.intersectionRatio >= 0.5 ||
         entry.intersectionRect.height >= window.innerHeight * 0.5;
       if (!entry.isIntersecting) onScreen = false;
       else if (enough) onScreen = true;
       visibilityChanged(onScreen && !document.hidden);
-      if (visible && !autoStarted && !reducedMotion.matches) start();
     },
     { threshold: [0, 0.25, 0.5, 0.75, 1] },
   ).observe(stage);
   document.addEventListener("visibilitychange", () => {
     visibilityChanged(onScreen && !document.hidden);
-    if (visible && !autoStarted && !reducedMotion.matches) start();
   });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) stop();
