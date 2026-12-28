@@ -429,7 +429,7 @@ code, pre { font-family: var(--font-mono); }
   .lesson-flow { grid-template-columns: minmax(0, 740px) minmax(240px, 1fr); column-gap: clamp(36px, 4vw, 56px); }
   .prose-row.has-note { display: contents; }
   .prose-row.has-note > p, .prose-row.has-note > ul, .prose-row.has-note > ol { grid-column: 1; }
-  .prose-row.has-note > .term-notes {
+  .prose-row.has-note:not(.is-inline) > .term-notes {
     grid-column: 2;
     max-width: 300px;
     margin: 0 0 20px;
@@ -437,6 +437,16 @@ code, pre { font-family: var(--font-mono); }
     border-top: 1.5px solid var(--marker-blue);
     background: transparent;
     border-radius: 0;
+  }
+  /* whiteboard.js lifts notes out of the rows, so a tall one never pushes the text apart. */
+  .prose-row.has-note.is-inline { display: block; grid-column: 1; }
+  .prose-row.has-note.is-lifted { display: block; position: relative; grid-column: 1; }
+  .prose-row.has-note.is-lifted > .term-notes {
+    position: absolute;
+    top: var(--note-top, 0);
+    left: var(--note-left);
+    width: var(--note-width);
+    margin: 0;
   }
 }
 

@@ -5,6 +5,7 @@ and nothing that needs a server.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -27,14 +28,17 @@ def build(course: Course, out: Path, base: str = "") -> None:
     templates.env.filters["brush"] = server.brush_heading
     templates.env.globals["static"] = True
     base = base.rstrip("/")
+    # Browsers cache assets across deploys. A new path per version keeps old CSS off new pages.
+    static = f"static/{_version(server.HERE / 'static')}"
 
     def write(url: str, name: str, **context) -> None:
         html = templates.env.get_template(name).render(**context)
         file = out / url / "index.html"
         file.parent.mkdir(parents=True, exist_ok=True)
+        html = html.replace('="/static/', f'="/{static}/')
         file.write_text(ROOT_LINK.sub(lambda m: f'{m[1]}="{base}/', html))
 
-    shutil.copytree(server.HERE / "static", out / "static", dirs_exist_ok=True)
+    shutil.copytree(server.HERE / "static", out / static, dirs_exist_ok=True)
     write("", "map.html", map=server._map(course, []))
     card = templates.env.get_template("_parts.html").module.card
 
@@ -52,6 +56,13 @@ def build(course: Course, out: Path, base: str = "") -> None:
                 "exercise.html",
                 **server._exercise_context(course, exercise, lesson, [], static_mode=True),
             )
+
+
+def _version(folder: Path) -> str:
+    digest = hashlib.sha256()
+    for file in sorted(p for p in folder.rglob("*") if p.is_file()):
+        digest.update(file.relative_to(folder).as_posix().encode() + file.read_bytes())
+    return digest.hexdigest()[:10]
 
 
 def _assets(lesson: Path, out: Path) -> None:
