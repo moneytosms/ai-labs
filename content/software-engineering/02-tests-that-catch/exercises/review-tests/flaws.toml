@@ -1,0 +1,34 @@
+[[flaw]]
+file = "test_invoice.py"
+start = 13
+end = 19
+title = "The mock is testing itself"
+why = "The test sets the mock's return value and asserts the same value. invoice_total is never called, so no change to it can fail this."
+
+[[flaw]]
+file = "test_invoice.py"
+start = 27
+end = 30
+title = "No assertion"
+why = "It runs the code and checks nothing. It only fails if the call raises, and coverage counts every line as tested."
+
+[[flaw]]
+file = "test_invoice.py"
+start = 33
+end = 35
+title = "Any exception passes"
+why = "The key is quantity, not qty, so this raises KeyError and passes even with the validation deleted. Expect ValueError and use a valid line shape."
+
+[[flaw]]
+file = "test_invoice.py"
+start = 42
+end = 50
+title = "Expected value copies the code"
+why = "The test repeats the tax formula from the code, so a wrong rate or rounding rule copied into both still passes. Assert literal numbers worked out from the rule."
+
+[[flaw]]
+file = "test_invoice.py"
+start = 53
+end = 65
+title = "One test depends on another"
+why = "Both use the module-level CART. The second passes only if the first ran before it, so running it alone or in another order fails with correct code."

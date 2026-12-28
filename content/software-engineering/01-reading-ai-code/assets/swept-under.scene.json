@@ -1,0 +1,25 @@
+{
+  "title": "A failed row is swept away and the file is still marked done",
+  "width": 820,
+  "height": 400,
+  "nodes": [
+    {"id": "file", "shape": "icon", "icon": "spreadsheet", "x": 20, "y": 50, "w": 150, "h": 128, "label": "stock file\n3 rows", "color": "blue"},
+    {"id": "job", "shape": "icon", "icon": "gear", "x": 320, "y": 50, "w": 150, "h": 104, "label": "import job", "color": "ink"},
+    {"id": "db", "shape": "icon", "icon": "database", "x": 630, "y": 50, "w": 150, "h": 128, "label": "stock\n0 rows", "color": "ink"},
+    {"id": "broom", "shape": "icon", "icon": "broom", "x": 250, "y": 260, "w": 170, "h": 128, "label": "except:\nlog, carry on", "color": "orange"},
+    {"id": "done", "shape": "icon", "icon": "flag", "x": 630, "y": 260, "w": 170, "h": 104, "label": "file: new", "color": "ink"}
+  ],
+  "edges": [
+    {"id": "read", "from": "file", "to": "job", "label": "rows"},
+    {"id": "save", "from": "job", "to": "db", "label": "save"},
+    {"id": "sweep", "from": "job", "to": "broom", "label": "row 2"},
+    {"id": "mark", "from": "job", "to": "done", "label": "done!"}
+  ],
+  "steps": [
+    {"say": "A nightly job imports a stock file with three rows.", "show": ["read"], "flow": ["read"]},
+    {"say": "Rows 1 and 3 save fine.", "show": ["save"], "flow": ["save"], "label": {"db": "stock\n2 rows"}},
+    {"say": "Row 2 raises. The except block logs it and carries on.", "show": ["sweep"], "flow": ["sweep"], "highlight": ["broom"]},
+    {"say": "The loop ends, so the job marks the whole file as imported.", "show": ["mark"], "flow": ["mark"], "label": {"done": "file: DONE"}},
+    {"say": "No later run opens this file again. Row 2 is gone and the job reported success.", "highlight": ["broom", "done"]}
+  ]
+}
