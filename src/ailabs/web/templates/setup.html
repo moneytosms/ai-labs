@@ -3,7 +3,7 @@
 {% block main %}
 <div class="prose narrow-page">
   <h1>Your workspace</h1>
-  <p>A git repo of your own. Your work and progress live there.</p>
+  <p>A git repo of your own. Your work and progress live there. Everything in the repo you choose is committed automatically.</p>
   {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% elif current %}<p>Now using <code>{{ current }}</code>.</p>{% endif %}
   <form id="setup">
     <fieldset>

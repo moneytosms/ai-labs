@@ -1,4 +1,4 @@
-/* A whiteboard: hand-drawn accents, clean reading. No shadows or gradients.
+/* A clean, calm whiteboard. Only the visuals are hand-drawn. No shadows or gradients.
    The --sketch-* colors and the hand-drawn font come from scene.css; fallbacks keep pages usable. */
 :root {
   --bg: var(--sketch-paper, #fcfcfa);
@@ -41,18 +41,16 @@
 body { margin: 0; background: var(--bg); color: var(--fg); }
 a { color: inherit; text-underline-offset: 0.18em; }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
-h1, h2, h3, .brand, .card-title, .side-track, .map text { font-family: var(--hand); }
+.map text { font-family: var(--hand); }
 h1, h2, h3 { line-height: 1.2; font-weight: 700; }
 h1 { font-size: 2.3rem; margin: 0 0 0.9rem; }
-h1::after { content: ""; display: block; width: 3.2em; height: 7px; margin-top: 4px;
-  border-top: 3px solid var(--fg); border-radius: 50% 40% 0 0 / 100% 80% 0 0; }
 h2 { font-size: 1.5rem; margin: 2.4rem 0 0.8rem; }
 h3 { font-size: 1.15rem; margin: 1.8rem 0 0.6rem; }
 
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: var(--bg); padding: 8px; z-index: 1; }
 .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
-  padding: 14px 24px; border-bottom: 2px solid var(--fg); }
+  padding: 14px 24px; border-bottom: 1px solid var(--rule); }
 .brand { font-weight: 700; font-size: 1.3rem; text-decoration: none; }
 .top nav { display: flex; gap: 20px; }
 main { max-width: 1248px; margin: 0 auto; padding: 32px 24px 96px; }
@@ -105,36 +103,31 @@ summary { font-weight: 700; cursor: pointer; }
 .m, .mb, .mf, .mh, .mi, .mo, .il { color: var(--orange); }
 .nf, .fm, .nc, .nd, .nt { color: var(--blue); }
 
-.scene { margin: 28px 0; }
+.scene { margin: 36px 0; }
 
-/* The exercise card: a box drawn on the board */
-.card { position: relative; border: 2px solid var(--flow); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
-  padding: 20px 26px; margin: 32px 0; }
-.card.sketched { border-color: transparent; }
-.card-ink { position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
-  overflow: visible; pointer-events: none; }
-.card > :not(.card-ink) { position: relative; }
-.card-title { font-size: 1.3rem; margin: 0; }
+/* The exercise card */
+.card { border: 1px solid var(--rule); border-left: 4px solid var(--flow); border-radius: 6px;
+  padding: 20px 24px; margin: 36px 0; }
+.card-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
 .card .actions { margin-bottom: 0; }
 
 /* The lesson's flow down the side: one node per exercise */
 .with-side { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; }
 .side { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto;
   font-size: 0.9rem; line-height: 1.35; padding: 4px; }
-.side-track { margin: 0; color: var(--flow); font-size: 1.05rem; }
+.side-track { margin: 0; color: var(--flow); font-weight: 700; }
 .side-lesson { margin: 4px 0 18px; font-size: 1.1rem; font-weight: 700; }
 .stops { list-style: none; margin: 0; padding: 0; }
-.stop { position: relative; margin-bottom: 26px; padding: 8px 12px; border: 2px solid var(--flow);
-  border-radius: 225px 12px 255px 12px / 12px 255px 12px 225px; }
-.stop:not(:last-child)::after { content: "↓"; position: absolute; left: 18px; top: 100%; line-height: 24px;
-  color: var(--flow); font-family: var(--hand); }
-.stop[data-state="Passed"] { background: repeating-linear-gradient(-48deg,
-  transparent 0 7px, color-mix(in srgb, var(--green) 22%, transparent) 7px 9px); }
-.stop[data-state="Passed"] .stop-state::before { content: "✓ "; }
-.stop.just-passed { animation: scribble 0.9s ease-out; }
-@keyframes scribble { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.stop { position: relative; padding: 0 0 22px 32px; }
+.stop::before { content: ""; position: absolute; left: 8px; top: 20px; bottom: 2px; border-left: 2px solid var(--flow); }
+.stop:last-child::before { display: none; }
+.stop::after { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--flow); }
+.stop[data-state="Passed"]::after { content: "✓"; background: var(--flow); color: var(--bg); font-size: 0.8rem;
+  font-weight: 700; text-align: center; line-height: 14px; }
+.stop.just-passed::after { animation: fill-in 0.9s ease-out; }
+@keyframes fill-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .stop a[aria-current] { font-weight: 700; }
-.stop:has([aria-current]) { border-width: 4px; }
 .stop-state { display: block; color: var(--muted); font-size: 0.85em; }
 
 /* Map: one board */

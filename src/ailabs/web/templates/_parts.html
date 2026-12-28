@@ -1,6 +1,5 @@
 {% macro card(stop, color) -%}
-<section class="card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}" data-color="{{ color }}">
-<svg class="card-ink" aria-hidden="true"></svg>
+<section class="card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}">
 <p class="meta"><span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}">{{ stop.state }}</span></p>
 <p class="card-title">{{ stop.title }}</p>
 <p class="actions"><a class="button primary" href="/exercise/{{ stop.id }}">Open</a> <button type="button" data-check>Check</button></p>

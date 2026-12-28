@@ -2,9 +2,10 @@
 {% block body %} class="board"{% endblock %}
 
 {% block main %}
+<script type="module" src="/static/sketched.js"></script>
 <h1>Map</h1>
 <p class="summary">
-  {% if map.next %}Next: <a href="/exercise/{{ map.next.id }}">{{ map.next.title }}</a> ({{ map.next.minutes }} min)
+  {% if map.next %}<span>Next: <a href="/exercise/{{ map.next.id }}">{{ map.next.title }}</a> ({{ map.next.minutes }} min)</span>
   {% elif map.boards %}Every exercise is passed.
   {% else %}No lessons yet.{% endif %}
 </p>

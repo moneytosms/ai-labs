@@ -176,6 +176,48 @@ def test_lesson_places_cards_scene_and_quiz_inline(client, ws):
 def test_lesson_serves_its_assets(client, ws):
     response = client.get(f"/lesson/{LESSON}/assets/adding.scene.json")
     assert response.json()["title"] == "Adding two numbers"
+    assert response.json()["icons"] == {}  # resolved by the server, with its artwork
+
+
+def test_scene_json_embeds_artwork_and_bad_scenes_are_404(course, ws, tmp_path):
+    lesson = course.lessons[0]
+    icons = tmp_path / "assets" / "icons"
+    icons.mkdir(parents=True)
+    (icons / "bike.svg").write_text('<svg viewBox="0 0 100 100"><path d="M0 0L9 9"/></svg>')
+    node = {"id": "a", "shape": "icon", "icon": "bike"}
+    (tmp_path / "assets" / "good.scene.json").write_text(json.dumps({"nodes": [node]}))
+    (tmp_path / "assets" / "bad.scene.json").write_text("{")
+    track = replace(course.tracks[0], lessons=[replace(lesson, path=tmp_path)])
+    client = client_for(Course([track]))
+    url = f"/lesson/{LESSON}/assets/"
+    good = client.get(url + "good.scene.json").json()
+    assert good["icons"] == {"bike": [{"d": "M0 0L9 9", "fill": False}]}
+    assert client.get(url + "bad.scene.json").status_code == 404
+    assert client.get(url + "none.scene.json").status_code == 404
+
+
+def test_stills_fall_back_to_their_caption(client, ws):
+    page = client.get(f"/lesson/{LESSON}").text
+    for name in ("parts", "budget"):
+        still = page.split(f'assets/{name}.scene.json">')[1].split("</div>")[0]
+        assert still.startswith("<p>")
+
+
+def test_briefs_show_scenes(course, ws, tmp_path):
+    lesson = course.lessons[0]
+    path = tmp_path / "lesson"
+    shutil.copytree(lesson.path, path)
+    brief = path / "exercises" / "build-add" / "brief.md"
+    brief.write_text("Do it.\n\n[[scene: adding]]\n")
+    exercises = [replace(lesson.exercises[0], path=brief.parent), *lesson.exercises[1:]]
+    track = replace(course.tracks[0], lessons=[replace(lesson, path=path, exercises=exercises)])
+    page = client_for(Course([track])).get(f"/exercise/{BUILD}").text
+    assert f'data-scene="/lesson/{LESSON}/assets/adding.scene.json"' in page
+    assert "[[scene" not in page
+
+
+def test_setup_says_the_repo_is_committed_automatically(client):
+    assert "committed automatically" in client.get("/setup").text
 
 
 def test_relative_asset_links_and_broken_scenes(course, ws, tmp_path):

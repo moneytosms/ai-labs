@@ -7,7 +7,7 @@
   <article class="work" data-exercise="{{ exercise.id }}" data-kind="{{ exercise.kind }}" {% if not opened %}data-needs-open{% endif %}>
     <p class="meta"><span class="kind">{{ exercise.kind|capitalize }}</span> <span>{{ exercise.minutes }} min</span></p>
     <h1>{{ exercise.title }}</h1>
-    <div class="prose">{{ exercise.brief|markdown }}</div>
+    <div class="prose">{{ brief }}</div>
 
     <h2>Your files</h2>
     <p class="path"><code id="path">{{ folder }}</code> <button type="button" data-copy="path">Copy path</button></p>

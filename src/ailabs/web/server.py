@@ -32,7 +32,7 @@ from pygments.util import ClassNotFound
 
 from ailabs import checks, config, progress, sync
 from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson
-from ailabs.scenes import load_scene
+from ailabs.scenes import load_scene, resolve_scene
 from ailabs.workspace import Workspace, WorkspaceError
 
 HERE = Path(__file__).parent
@@ -40,6 +40,7 @@ ALLOWED_HOST = re.compile(r"(127\.0\.0\.1|localhost)(:\d+)?", re.IGNORECASE)
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
 GRAPHICAL_EDITORS = {"code", "code-insiders", "codium", "cursor", "zed", "zeditor", "windsurf"}
 GRAPHICAL_EDITORS |= {"subl", "mate", "gedit", "kate", "gvim", "mvim", "idea", "pycharm"}
+SCENE_FILE = re.compile(r"([a-z0-9-]+)\.scene\.json")
 ANSWER_FILES = {"answer.toml", "grades.toml"}
 # One sketch color per track, repeating. Green and red are kept for pass and fail.
 TRACK_COLORS = ("blue", "orange", "teal", "ink")
@@ -402,12 +403,29 @@ def _map(course: Course, events: list[dict]) -> dict:
 def _scene(lesson: Lesson, name: str) -> str:
     """Where the player mounts a scene. The captions are the fallback without JavaScript."""
     try:
-        says = [str(step["say"]) for step in load_scene(lesson.path, name)["steps"]]
+        scene = load_scene(lesson.path, name)
+        if "steps" in scene:
+            items = "".join(f"<li>{escape(step['say'])}</li>" for step in scene["steps"])
+            fallback = f"<ol>{items}</ol>"
+        else:
+            fallback = f"<p>{escape(scene['caption'])}</p>"
     except (OSError, ValueError, KeyError, TypeError):
         return "<p>This diagram could not be loaded.</p>"
-    captions = "".join(f"<li>{escape(say)}</li>" for say in says)
     url = f"/lesson/{lesson.id}/assets/{name}.scene.json"
-    return f'<div class="scene" data-scene="{url}"><ol>{captions}</ol></div>'
+    return f'<div class="scene" data-scene="{url}">{fallback}</div>'
+
+
+def _render_course_text(lesson: Lesson, text: str, cards: dict[str, str] | None = None) -> Markup:
+    """Theory or a brief, with scenes and exercise cards where their marks are."""
+    marked = EXERCISE_MARK.sub(lambda m: f"<!--exercise:{m[1]}-->", text)
+    marked = SCENE_MARK.sub(lambda m: f"<!--scene:{m[1]}-->", marked)
+    html = re.sub(
+        r"<!--(exercise|scene):([a-z0-9-]+)-->",
+        lambda m: (cards or {}).get(m[2], "") if m[1] == "exercise" else _scene(lesson, m[2]),
+        str(render_markdown(marked)),
+    )
+    assets = rf"\1=\2/lesson/{lesson.id}/assets/"
+    return Markup(re.sub(r"""(src|href)=(["'])(?:\./)?assets/""", assets, html))
 
 
 def create_app(course: Course) -> FastAPI:
@@ -529,20 +547,18 @@ def create_app(course: Course) -> FastAPI:
         line = _lesson_line(course, lesson, events)
         card = templates.env.get_template("_parts.html").module.card
         cards = {stop["slug"]: str(card(stop, line["color"])) for stop in line["stops"]}
-        marked = EXERCISE_MARK.sub(lambda m: f"<!--exercise:{m[1]}-->", lesson.theory)
-        marked = SCENE_MARK.sub(lambda m: f"<!--scene:{m[1]}-->", marked)
-        theory = re.sub(
-            r"<!--(exercise|scene):([a-z0-9-]+)-->",
-            lambda m: cards.get(m[2], "") if m[1] == "exercise" else _scene(lesson, m[2]),
-            str(render_markdown(marked)),
-        )
-        assets = rf"\1=\2/lesson/{lesson.id}/assets/"
-        theory = re.sub(r"""(src|href)=(["'])(?:\./)?assets/""", assets, theory)
-        return page(request, "lesson.html", lesson=lesson, line=line, theory=Markup(theory))
+        theory = _render_course_text(lesson, lesson.theory, cards)
+        return page(request, "lesson.html", lesson=lesson, line=line, theory=theory)
 
     @app.get("/lesson/{track}/{name}/assets/{file:path}")
     def asset(track: str, name: str, file: str):
-        root = (find_lesson(f"{track}/{name}").path / "assets").resolve()
+        lesson = find_lesson(f"{track}/{name}")
+        if scene := SCENE_FILE.fullmatch(file):
+            try:
+                return JSONResponse(resolve_scene(lesson.path, scene[1]))
+            except (OSError, ValueError, KeyError, TypeError):
+                raise HTTPException(404, "This diagram could not be loaded.") from None
+        root = (lesson.path / "assets").resolve()
         target = (root / file).resolve()
         if not target.is_relative_to(root) or not target.is_file():
             raise HTTPException(404, "No such file.")
@@ -556,6 +572,7 @@ def create_app(course: Course) -> FastAPI:
         folder = ws.exercise_dir(exercise)
         context = {
             "exercise": exercise,
+            "brief": _render_course_text(lesson, exercise.brief),
             "lesson": lesson,
             "line": _lesson_line(course, lesson, ws.events(), exercise.id),
             "folder": folder,
