@@ -1,6 +1,6 @@
 The front desk screen says "None in stock" while the shelf is full. Other times it says "Out of stock" when nobody has any idea.
 
-`screen.py` builds the message on that screen. Fix `stock_message` so it says exactly one of these:
+`screen.py` builds the message on that screen. Make it say exactly one of these. The fix may be in `stock_message`, in `fetch_count`, or in both:
 
 | What happened | Message |
 |---|---|

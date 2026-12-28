@@ -1,4 +1,4 @@
-Add the temperature dial to your generator.
+Write the temperature dial for your generator.
 
 In `dial.py`, write `turn_dial(followers, temperature)`. `followers` is one row of counts, such as `{"pads": 3, "cable": 1}`. It returns the chance of each word, and the chances add up to 1.
 
@@ -15,4 +15,4 @@ The rule has two steps:
 
 `temperature` is always above 0.
 
-`pairs.py` and `main.py` are already written for you. When the check passes, run `lab run turn-the-dial` (or `python main.py`) to watch your generator write.
+This exercise has its own folder, with a finished `pairs.py` and `main.py` in it. Your earlier files stay as you left them. `main.py` calls the `turn_dial` function you write in `dial.py`. When the check passes, run `lab run turn-the-dial` (or `python main.py`) to watch your generator write.

@@ -3,5 +3,4 @@ def count_pairs(notes):
     counts = {}
     for note in notes:
         words = note.split()
-        raise NotImplementedError
     return counts
