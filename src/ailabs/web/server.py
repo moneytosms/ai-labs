@@ -133,6 +133,11 @@ def _fence(tokens, idx, options, env) -> str:
 MARKDOWN.renderer.rules["fence"] = _fence
 
 
+def render_markdown(text: str) -> Markup:
+    """Course markdown to HTML. Course content is trusted; learner text never goes through here."""
+    return Markup(MARKDOWN.render(text))
+
+
 def render_inline_markdown(text: str) -> Markup:
     """Inline markdown (e.g. backtick code inside hints)."""
     return Markup(MARKDOWN.renderInline(text))
