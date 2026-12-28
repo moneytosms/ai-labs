@@ -126,36 +126,42 @@
                 {% if static %}
                 <ol class="ex-steps">
                   <li class="ex-step">
-                    <p class="ex-step-label">Set up the files</p>
-                    <p>This site runs no code. <a href="/#run">Install AI Labs</a>, then run:</p>
-                    <pre><code>lab open {{ exercise.id }}</code></pre>
+                    <div class="ex-step-body">
+                      <p class="ex-step-label">Set up the files</p>
+                      <p>This site runs no code. <a href="/#run">Install AI Labs</a>, then run:</p>
+                      <pre><code>lab open {{ exercise.id }}</code></pre>
+                    </div>
                   </li>
                   <li class="ex-step">
-                    <p class="ex-step-label">Check</p>
-                    <pre><code>lab check {{ exercise.id }}</code></pre>
-                    <p class="ex-note">Checks run on your machine.</p>
+                    <div class="ex-step-body">
+                      <p class="ex-step-label">Check</p>
+                      <pre><code>lab check {{ exercise.id }}</code></pre>
+                      <p class="ex-note">Checks run on your machine.</p>
+                    </div>
                   </li>
                 </ol>
                 {% else %}
                 <ol class="ex-steps">
                   <li class="ex-step">
-                    <p class="ex-step-label">{% if opened %}Your files{% else %}Create the files{% endif %}</p>
-                    {% if opened %}
-                    <p class="path"><code id="path">{{ folder }}</code> <button type="button" data-copy="path">Copy path</button></p>
-                    {% else %}
-                    <p><button type="button" data-open>Create the files</button></p>
-                    {% endif %}
+                    <div class="ex-step-body">
+                      <p class="ex-step-label">Your files</p>
+                      {% if opened %}
+                      <p class="path"><code id="path" data-full="{{ folder }}">{{ folder.parts[-4] }}/{{ exercise.id }}</code> <button type="button" data-copy="path">Copy path</button></p>
+                      {% else %}
+                      <p><button type="button" data-open>Create the files</button></p>
+                      {% endif %}
+                    </div>
                   </li>
                   {% if opened and has_editor %}
-                  <li class="ex-step">
-                    <p class="ex-step-label">Open in editor</p>
-                    <p><button type="button" data-editor>Open in editor</button></p>
+                  <li class="ex-step ex-step-action">
+                    <div class="ex-step-body"><button type="button" data-editor>Open in editor</button></div>
                   </li>
                   {% endif %}
-                  <li class="ex-step">
-                    <p class="ex-step-label">Check</p>
-                    <p><button type="button" class="primary" data-check>Check</button></p>
-                    <div class="result" role="status"></div>
+                  <li class="ex-step ex-step-action">
+                    <div class="ex-step-body">
+                      <button type="button" class="primary" data-check>Check</button>
+                      <div class="result" role="status"></div>
+                    </div>
                   </li>
                 </ol>
                 {% endif %}
@@ -212,8 +218,25 @@
           </div>
 
           <nav class="pager" aria-label="Exercises">
-            <a class="button" href="{{ prev_step.url }}">Previous: {{ prev_step.title }}</a>
-            {% if next_step %}<a class="button next" href="{{ next_step.url }}">Next: {{ next_step.title }}</a>{% endif %}
+            <a class="pager-link pager-prev" href="{{ prev_step.url }}">
+              <svg class="pager-arrow" viewBox="0 0 36 20" width="32" height="18" fill="none" aria-hidden="true">
+                <path d="M33 10.4 C24 9.6, 14 10.8, 4 10.1 M11.5 3.8 L3.6 10.1 L12.2 16.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="pager-text">
+                <span class="pager-label">Previous: </span>
+                <strong class="pager-title">{{ prev_step.title }}</strong>
+              </span>
+            </a>
+            {% if next_step %}
+            <a class="pager-link pager-next" href="{{ next_step.url }}">
+              <span class="pager-text">
+                <span class="pager-label">Next: </span><strong class="pager-title">{{ next_step.title }}</strong>
+              </span>
+              <svg class="pager-arrow" viewBox="0 0 36 20" width="32" height="18" fill="none" aria-hidden="true">
+                <path d="M3 10.2 C12 9.5, 22 10.7, 32 9.9 M24.4 3.6 L32.4 9.9 L23.9 16.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            {% endif %}
           </nav>
         </article>
       </div>

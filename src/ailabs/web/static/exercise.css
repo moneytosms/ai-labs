@@ -70,13 +70,36 @@ body.exercise-page code {
   overflow-wrap: anywhere;
 }
 
+body.exercise-page .prose code,
+body.exercise-page .ex-panel code,
+body.exercise-page figure.code code {
+  font-size: 16px;
+}
+
+body.exercise-page .prose pre code,
+body.exercise-page .prose pre {
+  font-size: 16px;
+}
+
+body.exercise-page .pager-label {
+  font-size: 15px;
+}
+
 /* --- Grid: brief and panel --------------------------------------------------- */
 
 body.exercise-page .ex-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: 0 32px;
   align-items: start;
+}
+
+body.exercise-page .ex-brief > .prose > :last-child {
+  margin-bottom: 0;
+}
+
+body.exercise-page .ex-panel {
+  margin-top: 56px;
 }
 
 body.exercise-page .ex-brief {
@@ -98,12 +121,13 @@ body.exercise-page .ex-wide {
 @media (min-width: 1200px) {
   body.exercise-page .ex-grid {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
-    gap: 56px;
+    gap: 0 56px;
   }
 
   body.exercise-page .ex-panel {
     position: sticky;
     top: calc(var(--topbar-h) + 24px);
+    margin-top: 0;
   }
 }
 
@@ -119,7 +143,10 @@ body.exercise-page h2 {
 }
 
 body.exercise-page .ex-brief .prose h2:first-child,
-body.exercise-page .ex-brief > h2:first-child {
+body.exercise-page .ex-brief > h2:first-child,
+body.exercise-page .ex-wide > h2:first-child,
+body.exercise-page .ex-review-code > h2:first-child,
+body.exercise-page .ex-findings > h2:first-child {
   margin-top: 0;
 }
 
@@ -157,9 +184,11 @@ body.exercise-page .ex-steps {
 }
 
 body.exercise-page .ex-step {
-  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
   margin: 0;
-  padding: 0 0 20px 44px;
+  padding: 0 0 20px;
   counter-increment: step;
 }
 
@@ -170,13 +199,17 @@ body.exercise-page .ex-step + .ex-step {
 
 body.exercise-page .ex-step::before {
   content: counter(step) ".";
-  position: absolute;
-  left: 0;
-  top: 2px;
+  flex: none;
+  width: 1.1em;
   font-family: var(--font-marker);
   font-size: 22px;
-  line-height: 1;
+  line-height: 1.5;
   color: var(--marker-green);
+}
+
+body.exercise-page .ex-step-body {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 body.exercise-page .ex-step-label {
@@ -184,11 +217,16 @@ body.exercise-page .ex-step-label {
   font-family: var(--font-head);
   font-size: 20px;
   font-weight: 700;
+  line-height: 1.5;
   color: var(--ink);
 }
 
 body.exercise-page .ex-step p {
   margin: 0 0 10px;
+}
+
+body.exercise-page .ex-step-body > :last-child {
+  margin-bottom: 0;
 }
 
 body.exercise-page .ex-note {
@@ -207,13 +245,9 @@ body.exercise-page .ex-step pre {
   line-height: 1.5;
 }
 
-body.exercise-page .ex-step .path code {
-  font-size: 17px;
-  overflow-wrap: anywhere;
-}
-
 body.exercise-page .ex-step .path {
-  margin: 0 0 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 body.exercise-page .ex-step .result {
@@ -234,6 +268,9 @@ body.exercise-page .result .verdict {
 }
 
 body.exercise-page .result .verdict.fail {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   color: var(--marker-red);
   font-size: 28px;
   font-weight: 800;
@@ -247,14 +284,21 @@ body.exercise-page .result .verdict.pass {
   font-weight: 800;
 }
 
-body.exercise-page .result .verdict.pass::before {
+body.exercise-page .result .verdict.pass::before,
+body.exercise-page .result .verdict.fail::before {
   content: "";
   flex: none;
   width: 28px;
   height: 28px;
-  background: var(--marker-green);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.8 L9.6 17.6 L19.8 6.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.8 L9.6 17.6 L19.8 6.4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  margin-top: 2px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7.5 14.6 L12.2 19.2 L20.8 9.2' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7.5 14.6 L12.2 19.2 L20.8 9.2' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body.exercise-page .result .verdict.fail::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9.2 9.2 L18.8 18.8 M18.6 9.4 L9.4 18.6' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9.2 9.2 L18.8 18.8 M18.6 9.4 L9.4 18.6' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 body.exercise-page .result ul {
@@ -484,6 +528,13 @@ body.exercise-page .ex-findings {
   min-width: 0;
 }
 
+@media (min-width: 1200px) {
+  body.exercise-page .ex-findings {
+    position: sticky;
+    top: calc(var(--topbar-h) + 24px);
+  }
+}
+
 body.exercise-page .ex-findings h2 {
   margin-top: 0;
   font-size: 1.3rem;
@@ -597,14 +648,6 @@ body.exercise-page details.predict summary {
 
 /* --- Pager and notices ------------------------------------------------------- */
 
-body.exercise-page nav.pager {
-  margin-top: 56px;
-}
-
-body.exercise-page nav.pager .button.next {
-  margin-left: auto;
-}
-
 body.exercise-page .notice {
   font-size: 18px;
   color: var(--marker-red);
@@ -641,4 +684,8 @@ body.exercise-page .lesson-footer {
     padding: 16px;
     font-size: 18px;
   }
+}
+
+body.exercise-page .scroll-hint {
+  font-size: 15px;
 }
