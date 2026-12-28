@@ -446,20 +446,21 @@ code, pre { font-family: var(--font-mono); }
 .lesson-flow > blockquote,
 .lesson-flow > h2,
 .lesson-flow > h3,
-.lesson-flow > .predict,
-.lesson-flow > table { grid-column: 1; min-width: 0; }
+.lesson-flow > .predict { grid-column: 1; min-width: 0; }
 
 .lesson-flow > .scene,
 .lesson-flow > pre,
 .lesson-flow > .scroll-hint,
 .lesson-flow > .runner,
 .lesson-flow > .exercise-card,
+.lesson-flow > table,
 .lesson-flow > .span-full { grid-column: 1 / -1; min-width: 0; width: 100%; }
 
 .prose p, .prose ul, .prose ol { margin: 0 0 20px; }
 .prose ul, .prose ol { padding-left: 1.35em; }
 .prose li { margin-bottom: 8px; }
-.prose table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: 16px 0 28px; font-size: 16px; }
+.prose table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: 16px 0 28px; font-size: 16.5px; }
+.prose table code { font-size: 15.5px; }
 .prose th, .prose td { border-bottom: 1px solid var(--line); padding: 10px 16px 10px 0; text-align: left; vertical-align: top; }
 .prose blockquote { margin: 16px 0 24px; padding: 4px 0 4px 18px; border-left: 2px solid var(--marker-blue); color: var(--muted); }
 .prose img { max-width: 100%; height: auto; }

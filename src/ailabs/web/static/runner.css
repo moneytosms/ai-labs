@@ -31,6 +31,10 @@
   background: transparent;
   color: var(--ink);
   font: 16px/1.55 var(--font-mono);
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  word-break: normal;
   resize: vertical;
   tab-size: 4;
 }

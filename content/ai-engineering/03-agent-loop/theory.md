@@ -61,11 +61,11 @@ The model never sees your Python function. It sees a **tool schema**: text you s
   "type": "function",
   "function": {
     "name": "check_stock",
-    "description": "How many of one part the shop has on the shelf. Call it before you promise a part.",
+    "description": "Count of one part on the shelf. Call before promising it.",
     "parameters": {
       "type": "object",
       "properties": {
-        "sku": {"type": "string", "description": "The shop's code for the part, such as CHAIN-10. Not the part's name."}
+        "sku": {"type": "string", "description": "Part code, like CHAIN-10. Not the part name."}
       },
       "required": ["sku"]
     }
@@ -82,8 +82,8 @@ Descriptions carry most of the weight. Here is one tool written two ways:
 | | Vague | Clear |
 |---|---|---|
 | name | `stock` | `check_stock` |
-| description | "Gets stock." | "How many of one part the shop has on the shelf. Call it before you promise a part." |
-| `sku` description | none | "The shop's code for the part, such as CHAIN-10. Not the part's name." |
+| description | "Gets stock." | "Count of one part on the shelf. Call before promising it." |
+| `sku` description | none | "Part code, like CHAIN-10. Not the part name." |
 | likely call | `{"part": "10-speed chain"}` | `{"sku": "CHAIN-10"}` |
 | what happens | your function has no `part` argument, so Python raises `TypeError`, and the model guesses again | the code finds 4 and the mechanic gets the answer |
 
