@@ -141,14 +141,15 @@
       }
     },
     {
-      "say": "Then it all happens again with the longer text.",
+      "say": "Again, with the longer text: new chances, then another pick.",
       "flow": [
         "read",
-        "pick",
-        "add"
+        "pick"
       ],
       "label": {
-        "text": "Check the\nbrake pads"
+        "g1": "pads  0.6",
+        "g2": "cable  0.3",
+        "g3": "light  0.1"
       }
     }
   ]

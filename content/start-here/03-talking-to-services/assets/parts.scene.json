@@ -30,8 +30,8 @@
       "x": 250,
       "y": 60,
       "w": 150,
-      "h": 60,
-      "label": "GET",
+      "h": 64,
+      "label": "GET\n(method)",
       "color": "teal"
     },
     {
@@ -40,8 +40,8 @@
       "x": 420,
       "y": 60,
       "w": 360,
-      "h": 60,
-      "label": "/stock?part=inner-tube",
+      "h": 64,
+      "label": "/stock?part=inner-tube\n(address)",
       "color": "teal"
     },
     {

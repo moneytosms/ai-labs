@@ -61,6 +61,11 @@
       "id": "a",
       "from": "word",
       "to": "cut"
+    },
+    {
+      "id": "b",
+      "from": "cut",
+      "to": "t1"
     }
   ],
   "caption": "A rare word may become several tokens. This split is only an example: each model has its own."

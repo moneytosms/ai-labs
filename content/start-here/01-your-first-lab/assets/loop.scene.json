@@ -121,7 +121,7 @@
       }
     },
     {
-      "say": "Change and check again until it passes.",
+      "say": "Change it and check again. Go around until it passes.",
       "show": [
         "d"
       ],
@@ -131,10 +131,7 @@
       "flow": [
         "d",
         "b"
-      ],
-      "label": {
-        "check": "Passed!"
-      }
+      ]
     }
   ]
 }
