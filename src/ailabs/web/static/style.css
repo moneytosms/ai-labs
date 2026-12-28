@@ -1,69 +1,62 @@
-/* Wayfinding signage: flat colors, strong type, no shadows or gradients. */
+/* A whiteboard: hand-drawn accents, clean reading. No shadows or gradients.
+   The --sketch-* colors and the hand-drawn font come from scene.css; fallbacks keep pages usable. */
 :root {
-  --bg: #ffffff;
-  --fg: #141414;
+  --bg: var(--sketch-paper, #fcfcfa);
+  --fg: var(--sketch-ink, #1e1e1e);
   --muted: #55595e;
   --rule: #c9ccd0;
-  --code-bg: #f3f4f5;
-  --pass: #006b37;
-  --fail: #b3140f;
-  --string: #00663a;
-  --number: #a8300c;
-  --name: #005d87;
-  --l0: #cf1f1a;
-  --l1: #00783e;
-  --l2: #0074a8;
-  --l3: #b85000;
-  --l4: #85563f;
-  --l5: #5f6368;
-  font: 18px/1.55 "Helvetica Neue", Helvetica, "Nimbus Sans", "Liberation Sans", Arial, sans-serif;
+  --code-bg: #f1f2f0;
+  --grid: var(--sketch-grid, #cdd1d4);
+  --blue: var(--sketch-blue, #0a6c94);
+  --green: var(--sketch-green, #1f7a3d);
+  --red: var(--sketch-red, #bf2a1f);
+  --orange: var(--sketch-orange, #a84f00);
+  --teal: var(--sketch-teal, #00756f);
+  --hand: Excalifont, "Helvetica Neue", Arial, sans-serif;
+  font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101112;
-    --fg: #ececec;
+    --bg: var(--sketch-paper, #141516);
+    --fg: var(--sketch-ink, #e9e9e6);
     --muted: #a9adb2;
     --rule: #3a3d41;
-    --code-bg: #1b1d1f;
-    --pass: #4fd68c;
-    --fail: #ff7b6e;
-    --string: #6fd69c;
-    --number: #ff9d7a;
-    --name: #6cc6f2;
-    --l0: #ff6b5e;
-    --l1: #3ecf7a;
-    --l2: #3db8f0;
-    --l3: #ff9442;
-    --l4: #cf9f86;
-    --l5: #a8adb3;
+    --code-bg: #1d1f21;
+    --grid: var(--sketch-grid, #35383b);
+    --blue: var(--sketch-blue, #64c3ea);
+    --green: var(--sketch-green, #62d28c);
+    --red: var(--sketch-red, #ff8073);
+    --orange: var(--sketch-orange, #ffa25c);
+    --teal: var(--sketch-teal, #52cdc4);
   }
 }
-.line-0 { --line: var(--l0); }
-.line-1 { --line: var(--l1); }
-.line-2 { --line: var(--l2); }
-.line-3 { --line: var(--l3); }
-.line-4 { --line: var(--l4); }
-.line-5 { --line: var(--l5); }
+.flow-blue { --flow: var(--blue); }
+.flow-orange { --flow: var(--orange); }
+.flow-teal { --flow: var(--teal); }
+.flow-ink { --flow: var(--fg); }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); }
 a { color: inherit; text-underline-offset: 0.18em; }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
-h1, h2, h3 { line-height: 1.15; letter-spacing: -0.015em; font-weight: 700; }
-h1 { font-size: 2.4rem; margin: 0 0 0.6rem; }
+h1, h2, h3, .brand, .card-title, .side-track, .map text { font-family: var(--hand); }
+h1, h2, h3 { line-height: 1.2; font-weight: 700; }
+h1 { font-size: 2.3rem; margin: 0 0 0.9rem; }
+h1::after { content: ""; display: block; width: 3.2em; height: 7px; margin-top: 4px;
+  border-top: 3px solid var(--fg); border-radius: 50% 40% 0 0 / 100% 80% 0 0; }
 h2 { font-size: 1.5rem; margin: 2.4rem 0 0.8rem; }
 h3 { font-size: 1.15rem; margin: 1.8rem 0 0.6rem; }
 
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: var(--bg); padding: 8px; z-index: 1; }
 .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
-  padding: 14px 24px; border-bottom: 4px solid var(--fg); }
+  padding: 14px 24px; border-bottom: 2px solid var(--fg); }
 .brand { font-weight: 700; font-size: 1.3rem; text-decoration: none; }
 .top nav { display: flex; gap: 20px; }
 main { max-width: 1248px; margin: 0 auto; padding: 32px 24px 96px; }
-.notice { border: 2px solid var(--fail); padding: 10px 14px; margin: 16px 24px; }
+.notice { border: 2px solid var(--red); padding: 10px 14px; margin: 16px 24px; }
 main .notice { margin: 16px 0; }
 
 button, .button { font: inherit; font-size: 0.95rem; font-weight: 700; color: var(--fg); background: var(--bg);
@@ -87,8 +80,8 @@ input[type="radio"] { accent-color: var(--fg); width: 1.05em; height: 1.05em; ve
 .state[data-state="In progress"]::before { content: "◐ "; }
 .state[data-state="Not started"]::before { content: "○ "; }
 .verdict { font-weight: 700; }
-.verdict.pass { color: var(--pass); }
-.verdict.fail { color: var(--fail); }
+.verdict.pass { color: var(--green); }
+.verdict.fail { color: var(--red); }
 
 /* Reading */
 .prose, .work { max-width: 68ch; min-width: 0; overflow-wrap: break-word; }
@@ -108,54 +101,61 @@ summary { font-weight: 700; cursor: pointer; }
 /* Pygments tokens */
 .c, .ch, .cm, .c1, .cs, .cp, .cpf { color: var(--muted); font-style: italic; }
 .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow { font-weight: 700; }
-.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss { color: var(--string); }
-.m, .mb, .mf, .mh, .mi, .mo, .il { color: var(--number); }
-.nf, .fm, .nc, .nd, .nt { color: var(--name); }
+.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss { color: var(--green); }
+.m, .mb, .mf, .mh, .mi, .mo, .il { color: var(--orange); }
+.nf, .fm, .nc, .nd, .nt { color: var(--blue); }
 
-/* The exercise card: a station stop inside the text */
-.card { border-left: 10px solid var(--line); background: var(--code-bg); padding: 14px 18px; margin: 32px 0; }
-.card-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+.scene { margin: 28px 0; }
+
+/* The exercise card: a box drawn on the board */
+.card { position: relative; border: 2px solid var(--flow); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
+  padding: 20px 26px; margin: 32px 0; }
+.card.sketched { border-color: transparent; }
+.card-ink { position: absolute; left: -2px; top: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
+  overflow: visible; pointer-events: none; }
+.card > :not(.card-ink) { position: relative; }
+.card-title { font-size: 1.3rem; margin: 0; }
 .card .actions { margin-bottom: 0; }
 
-/* The line down the side */
+/* The lesson's flow down the side: one node per exercise */
 .with-side { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; }
 .side { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto;
   font-size: 0.9rem; line-height: 1.35; padding: 4px; }
-.side-track { margin: 0; font-weight: 700; border-top: 8px solid var(--line); padding-top: 8px; }
+.side-track { margin: 0; color: var(--flow); font-size: 1.05rem; }
 .side-lesson { margin: 4px 0 18px; font-size: 1.1rem; font-weight: 700; }
 .stops { list-style: none; margin: 0; padding: 0; }
-.stop { position: relative; padding: 0 0 26px 36px; }
-.stop::before { content: ""; position: absolute; left: 7px; top: 9px; bottom: -9px; width: 8px; background: var(--line); }
-.stop:last-child::before { display: none; }
-.stop::after { content: ""; position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--bg); border: 5px solid var(--line); }
-.stop[data-state="Passed"]::after { content: "✓"; background: var(--line); color: var(--bg); border: 0;
-  font-weight: 700; text-align: center; line-height: 22px; }
-.stop.end::after { border-radius: 0; }
+.stop { position: relative; margin-bottom: 26px; padding: 8px 12px; border: 2px solid var(--flow);
+  border-radius: 225px 12px 255px 12px / 12px 255px 12px 225px; }
+.stop:not(:last-child)::after { content: "↓"; position: absolute; left: 18px; top: 100%; line-height: 24px;
+  color: var(--flow); font-family: var(--hand); }
+.stop[data-state="Passed"] { background: repeating-linear-gradient(-48deg,
+  transparent 0 7px, color-mix(in srgb, var(--green) 22%, transparent) 7px 9px); }
+.stop[data-state="Passed"] .stop-state::before { content: "✓ "; }
+.stop.just-passed { animation: scribble 0.9s ease-out; }
+@keyframes scribble { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .stop a[aria-current] { font-weight: 700; }
+.stop:has([aria-current]) { border-width: 4px; }
 .stop-state { display: block; color: var(--muted); font-size: 0.85em; }
 
-/* Map */
+/* Map: one board */
+.board { background-image: radial-gradient(var(--grid) 1.2px, transparent 1.6px); background-size: 22px 22px; }
+.board .top { background: var(--bg); }
 .summary { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 6px; }
-.map { display: block; width: 100%; height: auto; margin-top: 32px; overflow: visible; }
+.map { display: block; width: 100%; height: auto; margin-top: 24px; overflow: visible; }
 .map.narrow { display: none; max-width: 420px; }
-.map text { fill: var(--fg); font-size: 16px; }
-.map .track-name { font-size: 21px; font-weight: 700; }
+.map text { fill: var(--fg); font-size: 17px; }
+.map .track-name { font-size: 24px; font-weight: 700; fill: var(--flow); }
 .map .label, .map .here { text-anchor: middle; }
-.map.narrow .label { text-anchor: start; }
-.map .track { fill: none; stroke: var(--line); stroke-width: 11; }
-.map .terminus { fill: var(--line); }
-.map .dot { fill: var(--bg); stroke: var(--line); stroke-width: 6; }
-.map .done .dot { fill: var(--line); }
-.map .tick { fill: none; stroke: var(--bg); stroke-width: 4; }
-.map .halo { fill: var(--bg); stroke: var(--fg); stroke-width: 4; }
-.map .here-box { fill: var(--fg); }
-.map .here { fill: var(--bg); font-weight: 700; font-size: 15px; }
+.map .plain { fill: var(--bg); stroke: var(--flow); stroke-width: 2.5; }
+.map .done .plain { fill: color-mix(in srgb, var(--green) 20%, var(--bg)); }
+.map .plain.note { stroke: var(--orange); }
+.map .arrow, .map .pointer { fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
+.map .draw { stroke-dasharray: 1; animation: draw 0.8s ease-out backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.map .here { font-weight: 700; }
 .map .passed { font-weight: 700; }
 .map a:hover .label { text-decoration: underline; }
-.map a:focus-visible { outline: none; }
-.map a:focus-visible .dot { stroke: var(--fg); stroke-width: 8; }
-.map a:focus-visible .label { text-decoration: underline; font-weight: 700; }
+.map a:focus-visible { outline: 3px dashed var(--fg); outline-offset: 6px; }
 
 /* Exercise page */
 .path { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -176,8 +176,8 @@ summary { font-weight: 700; cursor: pointer; }
 .finding-form .actions { margin-bottom: 0; }
 #findings li { margin-bottom: 10px; }
 label.right, label.wrong { font-weight: 700; }
-label.right .mark { color: var(--pass); }
-label.wrong .mark { color: var(--fail); }
+label.right .mark { color: var(--green); }
+label.wrong .mark { color: var(--red); }
 .hints li { margin-bottom: 8px; }
 
 @media (max-width: 900px) {
@@ -187,7 +187,6 @@ label.wrong .mark { color: var(--fail); }
   .top { padding: 12px 16px; }
   .with-side { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .side { position: static; max-height: none; border-bottom: 2px solid var(--rule); }
-  .stop { padding-bottom: 14px; }
   .map.wide { display: none; }
   .map.narrow { display: block; }
 }

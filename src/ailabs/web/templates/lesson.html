@@ -4,7 +4,7 @@
 {% block main %}
 <div class="with-side">
   {{ parts.side(line, lesson, "lesson") }}
-  <article class="prose line-{{ line.color }}">
+  <article class="prose">
     <h1>{{ lesson.title }}</h1>
     <p class="lead">{{ lesson.summary }} About {{ lesson.minutes }} minutes.</p>
     <ul>{% for objective in lesson.objectives %}<li>{{ objective }}</li>{% endfor %}</ul>

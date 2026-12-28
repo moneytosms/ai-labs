@@ -40,6 +40,7 @@ function showSync(message) {
 
 function setState(id, state) {
   for (const node of $$(`[data-exercise="${id}"] .state, [data-stop="${id}"]`)) {
+    node.classList.toggle("just-passed", state === "Passed" && node.dataset.state !== "Passed");
     node.dataset.state = state;
     if (node.classList.contains("state")) node.textContent = state;
     else $(".stop-state", node).textContent = state + ($("[aria-current]", node) ? ", you are here" : "");

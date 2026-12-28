@@ -14,6 +14,7 @@ import threading
 import tomllib
 import webbrowser
 from datetime import UTC, date, datetime
+from math import atan2, cos, sin
 from pathlib import Path
 
 import uvicorn
@@ -22,7 +23,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markdown_it import MarkdownIt
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from pydantic import BaseModel
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -30,7 +31,8 @@ from pygments.lexers import TextLexer, get_lexer_by_name, get_lexer_for_filename
 from pygments.util import ClassNotFound
 
 from ailabs import checks, config, progress, sync
-from ailabs.course import EXERCISE_MARK, Course, Exercise, Lesson
+from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson
+from ailabs.scenes import load_scene
 from ailabs.workspace import Workspace, WorkspaceError
 
 HERE = Path(__file__).parent
@@ -39,7 +41,11 @@ CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline
 GRAPHICAL_EDITORS = {"code", "code-insiders", "codium", "cursor", "zed", "zeditor", "windsurf"}
 GRAPHICAL_EDITORS |= {"subl", "mate", "gedit", "kate", "gvim", "mvim", "idea", "pycharm"}
 ANSWER_FILES = {"answer.toml", "grades.toml"}
-LINE_COLORS = 6  # .line-0 to .line-5 in style.css
+# One sketch color and node shape per track, repeating. Green and red are kept for pass and fail.
+TRACK_COLORS = ("blue", "orange", "teal", "ink")
+TRACK_SHAPES = ("box", "ellipse", "note", "box")
+BOARD_SLOTS, SLOT, NODE_WIDTH = 4, 280, 204  # the wide board: nodes per row and their spacing
+WAVE = (0, 44, 8, 56)  # how far each node of a flow drops, so it reads as drawn by hand
 
 
 class Setup(BaseModel):
@@ -248,7 +254,7 @@ def _design_state(exercise: Exercise, folder: Path) -> dict:
 
 
 def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: str = "") -> dict:
-    """The line down the side of a lesson or exercise page: exercises as stops."""
+    """The flow down the side of a lesson or exercise page: exercises as nodes."""
     track_index, track = next((i, t) for i, t in enumerate(course.tracks) if lesson in t.lessons)
     passed = progress.passed_ids(events)
     opened = {e["id"] for e in events}
@@ -268,58 +274,142 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
         }
         for ex in lesson.exercises
     ]
-    return {"color": track_index % LINE_COLORS, "track": track.title, "stops": stops}
+    color = TRACK_COLORS[track_index % len(TRACK_COLORS)]
+    return {"color": color, "track": track.title, "stops": stops}
+
+
+def _arrow(x1: float, y1: float, x2: float, y2: float, bend: float) -> str:
+    """A hand-drawn arrow as SVG path data: two strokes that don't quite agree, then the head."""
+    length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5 or 1
+    cx = (x1 + x2) / 2 + bend * (y2 - y1) / length
+    cy = (y1 + y2) / 2 - bend * (x2 - x1) / length
+    angle = atan2(y2 - cy, x2 - cx)
+    left, right = (
+        f"M{x2 - 13 * cos(angle + turn):.1f} {y2 - 13 * sin(angle + turn):.1f}L{x2:.1f} {y2:.1f}"
+        for turn in (0.5, -0.45)
+    )
+    return (
+        f"M{x1:.1f} {y1:.1f}Q{cx:.1f} {cy:.1f} {x2:.1f} {y2:.1f}"
+        f"M{x1 + 1:.1f} {y1 + 2:.1f}Q{cx - 3:.1f} {cy + 3:.1f} {x2:.1f} {y2:.1f}"
+        f"{left}{right}"
+    )
+
+
+def _node(lesson: Lesson, events: list[dict], here: str, wrap: int) -> dict:
+    label = textwrap.wrap(lesson.title, wrap)
+    done = progress.lesson_done(lesson, events)
+    return {
+        "id": lesson.id,
+        "title": lesson.title,
+        "label": label,
+        "done": done,
+        "here": lesson.id == here,
+        "h": max(92, 40 + 22 * (len(label) + done)),
+        "seed": int(_version(lesson.id)[:6], 16) + 1,
+    }
+
+
+def _wide_board(tracks: list, events: list[dict], here: str) -> dict:
+    """Flows run left to right. Short tracks share a row; a lone short row is centered."""
+    rows: list[list] = []
+    for index, track in tracks:
+        used = sum(len(t.lessons) for _, t in rows[-1]) if rows else BOARD_SLOTS
+        if used + len(track.lessons) <= BOARD_SLOTS:
+            rows[-1].append((index, track))
+        else:
+            rows.append([(index, track)])
+    flows, top, width = [], 0, BOARD_SLOTS * SLOT
+    for row in rows:
+        used = sum(len(t.lessons) for _, t in row)
+        width = max(width, used * SLOT)
+        x, bottom = max(BOARD_SLOTS - used, 0) * SLOT / 2, top
+        for index, track in row:
+            nodes = []
+            for n, lesson in enumerate(track.lessons):
+                node = _node(lesson, events, here, 19)
+                node |= {"x": x + n * SLOT + 38, "y": top + 112 + WAVE[(n + index) % len(WAVE)]}
+                node["w"] = NODE_WIDTH
+                nodes.append(node)
+                bottom = max(bottom, node["y"] + node["h"])
+            arrows = [
+                _arrow(
+                    a["x"] + a["w"] + 5,
+                    a["y"] + a["h"] / 2,
+                    b["x"] - 7,
+                    b["y"] + b["h"] / 2,
+                    14 if n % 2 else -14,
+                )
+                for n, (a, b) in enumerate(zip(nodes, nodes[1:], strict=False))
+            ]
+            flows.append(_flow(index, track.title, x + 26, top + 30, nodes, arrows))
+            x += len(track.lessons) * SLOT
+        top = bottom + 56
+    return {"width": width, "height": top, "flows": flows}
+
+
+def _narrow_board(tracks: list, events: list[dict], here: str) -> dict:
+    """Flows run top to bottom, leaning left and right in turn."""
+    flows, y = [], 0
+    for index, track in tracks:
+        title_y, y = y + 30, y + 56
+        nodes = []
+        for n, lesson in enumerate(track.lessons):
+            node = _node(lesson, events, here, 24)
+            y += 44 if node["here"] else 0
+            node |= {"x": 84 if n % 2 else 12, "y": y, "w": 260}
+            nodes.append(node)
+            y += node["h"] + 46
+        arrows = [
+            _arrow(
+                a["x"] + a["w"] / 2,
+                a["y"] + a["h"] + 5,
+                b["x"] + b["w"] / 2 + (50 if b["here"] else 0) * (1 if a["x"] > b["x"] else -1),
+                b["y"] - 7,
+                14 if n % 2 else -14,
+            )
+            for n, (a, b) in enumerate(zip(nodes, nodes[1:], strict=False))
+        ]
+        flows.append(_flow(index, track.title, 4, title_y, nodes, arrows))
+    return {"width": 360, "height": y, "flows": flows}
+
+
+def _flow(index: int, title: str, x: float, y: float, nodes: list, arrows: list) -> dict:
+    return {
+        "color": TRACK_COLORS[index % len(TRACK_COLORS)],
+        "shape": TRACK_SHAPES[index % len(TRACK_SHAPES)],
+        "title": title,
+        "x": x,
+        "y": y,
+        "nodes": nodes,
+        "arrows": arrows,
+    }
 
 
 def _map(course: Course, events: list[dict]) -> dict:
-    """Station positions for the wide (lines across) and narrow (lines down) drawings."""
+    """The home board, laid out twice from course data: wide and narrow screens."""
     suggested = progress.next_exercise(course, events)
     here = suggested.id.rsplit("/", 1)[0] if suggested else ""
     tracks = [(i, t) for i, t in enumerate(course.tracks) if t.lessons]
-    longest = max((len(t.lessons) for _, t in tracks), default=1)
-    gap = 780 / max(longest - 1, 1)
-    wide, narrow, y = [], [], 0
-    for row, (index, track) in enumerate(tracks):
-        stations = [
-            {
-                "id": lesson.id,
-                "title": lesson.title,
-                "done": progress.lesson_done(lesson, events),
-                "here": lesson.id == here,
-            }
-            for lesson in track.lessons
-        ]
-        line = {"color": index % LINE_COLORS, "title": track.title}
-        row_y = row * 180 + 60
-        wide.append(
-            line
-            | {
-                "y": row_y,
-                "name": textwrap.wrap(track.title, 18),
-                "end": 320 + gap * (len(stations) - 1),
-                "stations": [
-                    s | {"x": 320 + gap * n, "y": row_y, "label": textwrap.wrap(s["title"], 24)}
-                    for n, s in enumerate(stations)
-                ],
-            }
-        )
-        title_y, y = y + 24, y + 68
-        placed = []
-        for s in stations:
-            label = textwrap.wrap(s["title"], 28)
-            y += 22 if s["here"] else 0
-            placed.append(s | {"x": 24, "y": y, "label": label})
-            y += 46 + 22 * len(label)
-        narrow.append(
-            line | {"title_y": title_y, "stations": placed, "end": placed[-1]["y"], "y": title_y}
-        )
     return {
-        "wide": wide,
-        "wide_height": len(tracks) * 180,
-        "narrow": narrow,
-        "narrow_height": y,
+        "boards": {
+            "wide": _wide_board(tracks, events, here),
+            "narrow": _narrow_board(tracks, events, here),
+        }
+        if tracks
+        else {},
         "next": suggested,
     }
+
+
+def _scene(lesson: Lesson, name: str) -> str:
+    """Where the player mounts a scene. The captions are the fallback without JavaScript."""
+    try:
+        says = [str(step["say"]) for step in load_scene(lesson.path, name)["steps"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return "<p>This diagram could not be loaded.</p>"
+    captions = "".join(f"<li>{escape(say)}</li>" for say in says)
+    url = f"/lesson/{lesson.id}/assets/{name}.scene.json"
+    return f'<div class="scene" data-scene="{url}"><ol>{captions}</ol></div>'
 
 
 def create_app(course: Course) -> FastAPI:
@@ -442,14 +532,14 @@ def create_app(course: Course) -> FastAPI:
         card = templates.env.get_template("_parts.html").module.card
         cards = {stop["slug"]: str(card(stop, line["color"])) for stop in line["stops"]}
         marked = EXERCISE_MARK.sub(lambda m: f"<!--exercise:{m[1]}-->", lesson.theory)
+        marked = SCENE_MARK.sub(lambda m: f"<!--scene:{m[1]}-->", marked)
         theory = re.sub(
-            r"<!--exercise:([a-z0-9-]+)-->",
-            lambda m: cards.get(m[1], ""),
+            r"<!--(exercise|scene):([a-z0-9-]+)-->",
+            lambda m: cards.get(m[2], "") if m[1] == "exercise" else _scene(lesson, m[2]),
             str(render_markdown(marked)),
         )
-        theory = re.sub(
-            r"""(src|href)=(["'])(\./)?assets/""", rf"\1=\2/lesson/{lesson.id}/assets/", theory
-        )
+        assets = rf"\1=\2/lesson/{lesson.id}/assets/"
+        theory = re.sub(r"""(src|href)=(["'])(?:\./)?assets/""", assets, theory)
         return page(request, "lesson.html", lesson=lesson, line=line, theory=Markup(theory))
 
     @app.get("/lesson/{track}/{name}/assets/{file:path}")

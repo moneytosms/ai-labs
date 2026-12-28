@@ -1,57 +1,44 @@
 {% extends "base.html" %}
-
-{% macro station(s) %}
-<a class="station{% if s.done %} done{% endif %}" href="/lesson/{{ s.id }}" aria-label="{{ s.title }}{% if s.done %}, passed{% endif %}{% if s.here %}, you are here{% endif %}">
-  {% if s.here %}<circle class="halo" cx="{{ s.x }}" cy="{{ s.y }}" r="23"/>{% endif %}
-  <circle class="dot" cx="{{ s.x }}" cy="{{ s.y }}" r="14"/>
-  {% if s.done %}<path class="tick" d="M{{ s.x - 7 }} {{ s.y }}l5 5 9-10"/>{% endif %}
-  {{ caller() }}
-</a>
-{% endmacro %}
+{% block body %} class="board"{% endblock %}
 
 {% block main %}
-<div class="map-page">
-  <h1>Map</h1>
-  <p class="summary">
-    {% if map.next %}Next: <a href="/exercise/{{ map.next.id }}">{{ map.next.title }}</a> ({{ map.next.minutes }} min)
-    {% elif map.wide %}Every exercise is passed.
-    {% else %}No lessons yet.{% endif %}
-  </p>
-  <p class="summary">
-    <span>Streak: <strong>{{ streak }}</strong> {{ "day" if streak == 1 else "days" }}</span>
-    <span>{% if due %}<a href="/review">{{ due }} {{ "question" if due == 1 else "questions" }} due</a>{% else %}No questions due{% endif %}</span>
-  </p>
+<h1>Map</h1>
+<p class="summary">
+  {% if map.next %}Next: <a href="/exercise/{{ map.next.id }}">{{ map.next.title }}</a> ({{ map.next.minutes }} min)
+  {% elif map.boards %}Every exercise is passed.
+  {% else %}No lessons yet.{% endif %}
+</p>
+<p class="summary">
+  <span>Streak: <strong>{{ streak }}</strong> {{ "day" if streak == 1 else "days" }}</span>
+  <span>{% if due %}<a href="/review">{{ due }} {{ "question" if due == 1 else "questions" }} due</a>{% else %}No questions due{% endif %}</span>
+</p>
 
-  <svg class="map wide" viewBox="0 0 1200 {{ map.wide_height }}" role="group" aria-label="Course map">
-    {% for t in map.wide %}
-    <g class="line-{{ t.color }}">
-      <path class="track" d="M250 {{ t.y }}H{{ t.end }}"/>
-      <rect class="terminus" x="236" y="{{ t.y - 18 }}" width="14" height="36"/>
-      <text class="track-name" x="0" y="{{ t.y + 7 }}">{% for part in t.name %}<tspan x="0" {% if not loop.first %}dy="26"{% endif %}>{{ part }}</tspan>{% endfor %}</text>
-      {% for s in t.stations %}
-      {% call station(s) %}
-        {% if s.here %}<rect class="here-box" x="{{ s.x - 62 }}" y="{{ s.y - 54 }}" width="124" height="26"/><text class="here" x="{{ s.x }}" y="{{ s.y - 36 }}">You are here</text>{% endif %}
-        <text class="label" x="{{ s.x }}" y="{{ s.y + 46 }}">{% for part in s.label %}<tspan x="{{ s.x }}" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}{% if s.done %}<tspan class="passed" x="{{ s.x }}" dy="21">Passed</tspan>{% endif %}</text>
-      {% endcall %}
-      {% endfor %}
-    </g>
+{% for size, board in map.boards.items() %}
+<svg class="map {{ size }}" viewBox="0 0 {{ board.width }} {{ board.height }}" role="group" aria-label="Course map">
+  {% for flow in board.flows %}
+  <g class="flow-{{ flow.color }}">
+    <text class="track-name" x="{{ flow.x }}" y="{{ flow.y }}">{{ flow.title }}</text>
+    {% for d in flow.arrows %}<path class="arrow draw" pathLength="1" d="{{ d }}"/>{% endfor %}
+    {% for n in flow.nodes %}
+    {% set cx = n.x + n.w / 2 %}
+    <a class="node{% if n.done %} done{% endif %}" href="/lesson/{{ n.id }}" aria-label="{{ n.title }}{% if n.done %}, passed{% endif %}{% if n.here %}, you are here{% endif %}">
+      <g data-sketch="{{ flow.shape }}" data-x="{{ n.x }}" data-y="{{ n.y }}" data-w="{{ n.w }}" data-h="{{ n.h }}" data-color="{{ flow.color }}" data-seed="{{ n.seed }}" {% if n.done %}data-fill{% endif %}>
+        {% if flow.shape == "ellipse" %}<ellipse class="plain" cx="{{ cx }}" cy="{{ n.y + n.h / 2 }}" rx="{{ n.w / 2 }}" ry="{{ n.h / 2 }}"/>
+        {% else %}<rect class="plain" x="{{ n.x }}" y="{{ n.y }}" width="{{ n.w }}" height="{{ n.h }}" rx="10"/>{% endif %}
+      </g>
+      {% set first = n.y + n.h / 2 - 11 * (n.label|length + n.done) + 17 %}
+      <text class="label" x="{{ cx }}" y="{{ first }}">{% for part in n.label %}<tspan x="{{ cx }}" {% if not loop.first %}dy="22"{% endif %}>{{ part }}</tspan>{% endfor %}{% if n.done %}<tspan class="passed" x="{{ cx }}" dy="22">✓ Passed</tspan>{% endif %}</text>
+      {% if n.here %}
+      <g data-sketch="note" data-x="{{ n.x }}" data-y="{{ n.y - 52 }}" data-w="140" data-h="32" data-color="orange" data-seed="7">
+        <rect class="plain note" x="{{ n.x }}" y="{{ n.y - 52 }}" width="140" height="32" rx="3"/>
+      </g>
+      <text class="here" x="{{ n.x + 70 }}" y="{{ n.y - 30 }}">You are here</text>
+      <path class="pointer draw" pathLength="1" d="M{{ n.x + 142 }} {{ n.y - 36 }}q22 4 20 28m-8 -9l8 10l6 -11"/>
+      {% endif %}
+    </a>
     {% endfor %}
-  </svg>
-
-  <svg class="map narrow" viewBox="0 0 360 {{ map.narrow_height }}" role="group" aria-label="Course map">
-    {% for t in map.narrow %}
-    <g class="line-{{ t.color }}">
-      <text class="track-name" x="0" y="{{ t.title_y }}">{{ t.title }}</text>
-      <path class="track" d="M24 {{ t.title_y + 16 }}V{{ t.end }}"/>
-      <rect class="terminus" x="6" y="{{ t.title_y + 12 }}" width="36" height="12"/>
-      {% for s in t.stations %}
-      {% call station(s) %}
-        {% if s.here %}<rect class="here-box" x="56" y="{{ s.y - 36 }}" width="124" height="24"/><text class="here" x="118" y="{{ s.y - 19 }}">You are here</text>{% endif %}
-        <text class="label" x="58" y="{{ s.y + 6 }}">{% for part in s.label %}<tspan x="58" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}{% if s.done %}<tspan class="passed" x="58" dy="21">Passed</tspan>{% endif %}</text>
-      {% endcall %}
-      {% endfor %}
-    </g>
-    {% endfor %}
-  </svg>
-</div>
+  </g>
+  {% endfor %}
+</svg>
+{% endfor %}
 {% endblock %}
