@@ -1,0 +1,40 @@
+{
+  "title": "How full the number is",
+  "caption": "Two of ten digits are used.",
+  "width": 600,
+  "height": 220,
+  "nodes": [
+    {
+      "id": "m",
+      "shape": "meter",
+      "x": 40,
+      "y": 40,
+      "w": 500,
+      "h": 50,
+      "label": "digits used",
+      "color": "orange",
+      "value": 0.2
+    },
+    {
+      "id": "d",
+      "shape": "document",
+      "x": 40,
+      "y": 120,
+      "w": 140,
+      "h": 80,
+      "label": "limits",
+      "color": "ink"
+    },
+    {
+      "id": "c",
+      "shape": "cloud",
+      "x": 300,
+      "y": 110,
+      "w": 200,
+      "h": 90,
+      "label": "calculator",
+      "color": "ink"
+    }
+  ],
+  "edges": []
+}
