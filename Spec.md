@@ -4,7 +4,7 @@
 
 A course you run on your own machine to become a strong engineer in an AI-heavy world. It mixes AI engineering, software engineering (SDE), system design and forward-deployed engineering (FDE). It teaches understanding, not typing: you predict, build, debug, review and design, and your progress lives in your own git repo.
 
-First learner: someone who can already code and is new to AI engineering. Programming basics are out of scope.
+First learner: someone who knows basic Python (functions, lists, dictionaries) and nothing else in here. No HTTP, no AI, no system design. They should feel "I can do this" within the first ten minutes, and again in every lesson. Learning Python itself is out of scope.
 
 ## Why it is shaped this way
 
@@ -14,12 +14,22 @@ First learner: someone who can already code and is new to AI engineering. Progra
 
 ## Curriculum
 
-Ten lessons, about an hour each. Small enough to finish, and each one earns its place. Adding a lesson means arguing that it beats one already here.
+Thirteen lessons, about an hour each, on **one path from zero** (`content/path.toml`). Small enough to finish, and each one earns its place. Adding a lesson means arguing that it beats one already here.
 
-One story runs through all of it: **Spoke**, a chain of 40 bike repair shops that wants an assistant for its mechanics and front desk. Each lesson solves one real problem Spoke has. Exercises stand alone, so lessons can be done in any order.
+| Stage | What you can do after it |
+|---|---|
+| 1. Find your feet | Use the labs, say how a model writes text, call a service and handle its errors |
+| 2. Build an assistant | Build one that remembers, looks things up and uses tools |
+| 3. Make it trustworthy | Test it, review the code behind it, measure its answers |
+| 4. Run it for real | Size it, keep it up, keep it safe, and scope one for a customer |
+
+One story runs through all of it: **Spoke**, a chain of 40 bike repair shops that wants an assistant for its mechanics and front desk. Each lesson solves one real problem Spoke has. Every lesson also opens with a short warm-up, not listed in the table. Exercises stand alone, so anyone with the background can skip ahead.
 
 | Lesson | The idea | Exercises |
 |---|---|---|
+| `start-here/01-your-first-lab` | Read, change, check, read the error, try again | build, debug |
+| `start-here/02-how-models-write` | A model picks the next word again and again; it does not look things up | build, build |
+| `start-here/03-talking-to-services` | Programs ask each other for things over HTTP, and the answer can be "no" | build, debug |
 | `ai-engineering/01-llm-call` | A model call is a stateless HTTP request that can fail in several ways | build, debug |
 | `ai-engineering/02-retrieval` | Answers are only as good as what you retrieved; measure retrieval alone | build, debug |
 | `ai-engineering/03-agent-loop` | An agent is a loop with tools, limits and validation | build, review |
@@ -74,7 +84,12 @@ title = "An LLM call is just HTTP"
 summary = "One sentence."
 minutes = 45
 objectives = ["Verb-first, checkable outcome"]
+needs = ["start-here/03-talking-to-services"]
 sources = ["https://..."]
+
+[[term]]
+name = "token"
+meaning = "A chunk of text, often part of a word. Models read and write in these."
 
 [[quiz]]
 id = "stateless"                # unique in the lesson, never reused
@@ -149,7 +164,18 @@ Every lesson has at least 3 in its theory, and at least one is animated. A reade
 ### The gate
 
 
-`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block, enough valid scenes and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
+`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, 3 to 7 terms, a warm-up first, nothing needed before it is taught, a predict block, enough valid scenes and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
+
+### The ramp
+
+Nobody should meet an idea before it has been explained.
+
+- `needs` in `lesson.toml` lists the lessons this one builds on. They must come earlier on the path. Anything else the reader must know gets explained here.
+- 3 to 7 `[[term]]` entries (`name`, `meaning`) explain the lesson's new words in one plain sentence each, before the theory. Use something familiar: "a token is a chunk of text, often part of a word".
+- Order inside a lesson: a problem anyone can picture, the simplest version of the idea, the warm-up, then one complication at a time. Each paragraph may use only words already explained.
+- The first exercise is a **warm-up**: one tiny function or fix, 10 minutes at most, almost impossible to fail, and really part of the topic. Then one step up at a time. If a later exercise needs two new ideas, teach and practice them separately.
+- Show the smallest working code before asking for any. Say what the reader will see when it works.
+- Tone: a patient colleague at the next desk. Never "simply", "just" or "obviously".
 
 ### Theory rules
 
@@ -218,8 +244,8 @@ Motion explains or responds, never decorates: scenes play, strokes draw themselv
 | Page | Shows |
 |---|---|
 | `/setup` | first run: start fresh, or use an existing repo |
-| `/` | skill map of all tracks, the next exercise, streak, due questions |
-| `/lesson/<id>` | theory with exercise cards placed inline, then the quiz |
+| `/` | map of the path, stage by stage, the next exercise, streak, due questions |
+| `/lesson/<id>` | new words, then theory with exercise cards placed inline, then the quiz |
 | `/exercise/<id>` | brief, file path, open in editor, check, hints one at a time; for review a line-numbered code view to mark findings; for design the text and grading |
 | `/review` | due questions |
 
@@ -257,7 +283,7 @@ One OpenAI-compatible endpoint from `LAB_BASE_URL`, `LAB_API_KEY`, `LAB_MODEL` o
 
 ## Increments
 
-1. **Engine and the ten lessons** (current).
+1. **Engine and the thirteen lessons** (current).
 2. In-app AI tutor that hints and never hands over answers; LLM grading for design exercises.
 
 ## Out of scope

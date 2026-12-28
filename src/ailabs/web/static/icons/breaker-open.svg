@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path d="M3 66H22M78 66H97" fill="none"/>
+  <path d="M20 62L60 16Q66 12 71 17Q74 22 70 26L31 70Z" fill="currentColor"/>
+  <path d="M16 66A9 9 0 1 1 34 66A9 9 0 1 1 16 66Z" fill="currentColor"/>
+  <path d="M66 66A9 9 0 1 1 84 66A9 9 0 1 1 66 66Z" fill="currentColor"/>
+  <path d="M73 50L70 38M82 52L90 40M86 58L97 55" fill="none"/>
+</svg>

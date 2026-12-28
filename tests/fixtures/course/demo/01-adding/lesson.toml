@@ -4,6 +4,18 @@ minutes = 20
 objectives = ["Add two numbers"]
 sources = ["https://docs.python.org/3/"]
 
+[[term]]
+name = "sum"
+meaning = "What you get when you add."
+
+[[term]]
+name = "service"
+meaning = "A program that answers other programs."
+
+[[term]]
+name = "limit"
+meaning = "The most something can take."
+
 [[quiz]]
 id = "q1"
 prompt = "What is 1 + 1?"
