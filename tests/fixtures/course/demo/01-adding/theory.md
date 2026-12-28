@@ -14,6 +14,10 @@ print(1 + 1)
 
 [[scene: adding]]
 
+[[scene: parts]]
+
+[[scene: budget]]
+
 [[exercise: build-add]]
 
 [[exercise: debug-add]]
