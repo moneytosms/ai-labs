@@ -29,9 +29,9 @@
       "id": "out",
       "shape": "icon",
       "icon": "checklist",
-      "x": 600,
+      "x": 620,
       "y": 40,
-      "w": 170,
+      "w": 160,
       "h": 120,
       "label": "tidy list",
       "color": "green"
@@ -48,7 +48,7 @@
       "id": "b",
       "from": "clean",
       "to": "out",
-      "label": "59"
+      "label": "59 tickets"
     }
   ],
   "caption": "Lines go in with repeats, spelling variants and blanks. One tidy ticket per id comes out."

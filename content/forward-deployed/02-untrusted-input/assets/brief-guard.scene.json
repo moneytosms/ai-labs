@@ -1,7 +1,7 @@
 {
   "title": "Where the guard sits",
   "width": 860,
-  "height": 300,
+  "height": 340,
   "nodes": [
     {
       "id": "bot",
@@ -40,8 +40,8 @@
       "id": "log",
       "shape": "icon",
       "icon": "spreadsheet",
-      "x": 350,
-      "y": 170,
+      "x": 640,
+      "y": 200,
       "w": 140,
       "h": 120,
       "label": "Audit log",

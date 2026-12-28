@@ -88,7 +88,7 @@
       "id": "refuse",
       "from": "gate",
       "to": "bot",
-      "label": "refused",
+      "label": "no email",
       "bend": 100,
       "dashed": true
     },
@@ -105,13 +105,6 @@
       "to": "gate",
       "label": "no",
       "bend": 30,
-      "dashed": true
-    },
-    {
-      "id": "send",
-      "from": "gate",
-      "to": "mail",
-      "label": "blocked",
       "dashed": true
     },
     {
@@ -175,7 +168,6 @@
     {
       "say": "The model tries to email data out. It has read an outsider's invoice, so the guard now refuses to send anything.",
       "show": [
-        "send",
         "refuse"
       ],
       "flow": [

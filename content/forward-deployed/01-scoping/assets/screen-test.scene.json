@@ -38,14 +38,13 @@
     },
     {
       "id": "count",
-      "shape": "meter",
+      "shape": "box",
       "x": 250,
       "y": 230,
       "w": 360,
       "h": 50,
       "label": "matches: ?",
-      "color": "ink",
-      "value": 0.0
+      "color": "ink"
     },
     {
       "id": "stop",
@@ -113,25 +112,29 @@
       ],
       "label": {
         "count": "12 of 20 match"
-      },
-      "show": [
-        "stop"
-      ]
+      }
     },
     {
       "say": "That fails. Fix how jobs get marked done before building anything.",
       "highlight": [
         "stop"
+      ],
+      "show": [
+        "stop"
       ]
     },
     {
-      "say": "Build only when the screen can be trusted. This test took an afternoon and no code.",
+      "say": "After the fix, run the test again. All twenty match, so now build. It took no code to find this out.",
       "highlight": [
         "go"
       ],
       "show": [
         "go"
-      ]
+      ],
+      "label": {
+        "count": "20 of 20 match",
+        "stop": "Fixed"
+      }
     }
   ]
 }

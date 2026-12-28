@@ -1,7 +1,7 @@
 {
   "title": "The boring option is the bar a model has to clear",
   "width": 800,
-  "height": 340,
+  "height": 420,
   "nodes": [
     {
       "id": "mech",
@@ -41,7 +41,7 @@
       "shape": "icon",
       "icon": "scale",
       "x": 330,
-      "y": 200,
+      "y": 270,
       "w": 140,
       "h": 120,
       "label": "Worth it?",
@@ -52,7 +52,7 @@
       "shape": "icon",
       "icon": "robot",
       "x": 640,
-      "y": 200,
+      "y": 270,
       "w": 140,
       "h": 120,
       "label": "Model",
