@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_parts.html" as parts %}
+{% block title %}{{ lesson.title }} · AI Labs{% endblock %}
+{% block main %}
+<div class="with-side">
+  {{ parts.side(line, lesson, "lesson") }}
+  <article class="prose">
+    <h1>{{ lesson.title }}</h1>
+    <p class="lead">{{ lesson.summary }} About {{ lesson.minutes }} minutes.</p>
+    {% if missing %}
+    <p class="note">This lesson builds on {% for other in missing %}<a href="/lesson/{{ other.id }}">{{ other.title }}</a>{{ " and " if loop.revindex == 2 else (", " if not loop.last) }}{% endfor %}. It will feel easier after {{ "that one" if missing|length == 1 else "those" }}, but you are welcome to read on.</p>
+    {% endif %}
+    <ul>{% for objective in lesson.objectives %}<li>{{ objective }}</li>{% endfor %}</ul>
+    {% if lesson.terms %}
+    <section class="terms">
+      <h2>New words</h2>
+      <dl>{% for term in lesson.terms %}<dt>{{ term.name }}</dt><dd>{{ term.meaning }}</dd>{% endfor %}</dl>
+    </section>
+    {% endif %}
+    {{ theory }}
+    {% if lesson.quiz %}
+    <h2 id="quiz">Quiz</h2>
+    {{ parts.quiz(lesson.quiz) }}
+    {% endif %}
+    {% if lesson.sources %}
+    <h2>Sources</h2>
+    <ul class="sources">{% for url in lesson.sources %}<li><a href="{{ url }}" rel="noreferrer">{{ url }}</a></li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}
