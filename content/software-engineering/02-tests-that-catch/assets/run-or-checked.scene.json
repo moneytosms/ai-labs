@@ -1,15 +1,27 @@
 {
-  "title": "Coverage measures lines run, not results checked",
-  "width": 840,
-  "height": 320,
-  "caption": "The suite ran the labour line and stayed green. Nothing compared its answer with the rule.",
+  "title": "A labour line that runs, is wrong, and is never compared",
+  "width": 430,
+  "height": 450,
   "nodes": [
-    {"id": "run", "shape": "meter", "x": 30, "y": 40, "w": 260, "h": 80, "label": "lines run: 95%", "color": "green", "value": 0.95},
-    {"id": "chk", "shape": "meter", "x": 30, "y": 190, "w": 260, "h": 80, "label": "results checked: few", "color": "red", "value": 0.2},
-    {"id": "mech", "shape": "icon", "icon": "mechanic", "x": 390, "y": 110, "w": 150, "h": 104, "label": "worked 1h 05m", "color": "blue"},
-    {"id": "bill", "shape": "icon", "icon": "receipt", "x": 660, "y": 110, "w": 150, "h": 104, "label": "billed 1h 00m", "color": "red"}
+    {"id": "mech", "shape": "icon", "x": 0, "y": 0, "w": 118, "h": 104, "label": "65 minutes", "color": "blue", "icon": "mechanic"},
+    {"id": "line", "shape": "document", "x": 122, "y": 20, "w": 308, "h": 62, "label": "quarters = minutes // 15\nlabour = quarters * 1500", "color": "ink"},
+    {"id": "value", "shape": "box", "x": 122, "y": 110, "w": 308, "h": 62, "label": "labour_cents = 6000\n(4 quarters)", "color": "ink"},
+    {"id": "test", "shape": "icon", "x": 0, "y": 190, "w": 118, "h": 104, "label": "the test", "color": "ink", "icon": "checklist"},
+    {"id": "check", "shape": "box", "x": 122, "y": 210, "w": 308, "h": 62, "label": "assert parts_cents == 0\nresult: not run", "color": "ink"},
+    {"id": "rule", "shape": "icon", "x": 0, "y": 330, "w": 118, "h": 104, "label": "the rule", "color": "ink", "icon": "manager"},
+    {"id": "want", "shape": "box", "x": 122, "y": 350, "w": 308, "h": 62, "label": "65 min starts 5 quarters\n5 x 1500 = 7500", "color": "teal"}
   ],
   "edges": [
-    {"id": "b", "from": "mech", "to": "bill", "label": "invoice"}
+    {"id": "in", "from": "mech", "to": "line"},
+    {"id": "out", "from": "line", "to": "value"},
+    {"id": "cmp", "from": "test", "to": "check"}
+  ],
+  "steps": [
+    {"say": "A mechanic works 65 minutes. The test calls invoice_total.", "flow": ["in"], "highlight": ["mech"]},
+    {"say": "The labour line runs, so coverage counts it as tested.", "show": ["value", "out"], "flow": ["out"], "highlight": ["line"]},
+    {"say": "It returns 6000 cents. The test only compares the parts, so it stays green.", "flow": ["cmp"], "highlight": ["check"], "label": {"check": "assert parts_cents == 0\nresult: green"}},
+    {"say": "The rule bills every quarter hour started: 7500. Nobody compared the two.", "show": ["rule", "want"], "highlight": ["value", "want"]},
+    {"say": "Turn the complaint into an assert. It fails, which proves it can see the bug.", "highlight": ["check"], "label": {"check": "assert labour_cents == 7500\nresult: red, got 6000"}},
+    {"say": "Fix the line. The same assert passes, and the bug cannot quietly return.", "highlight": ["line", "check"], "label": {"line": "quarters = (minutes+14) // 15\nlabour = quarters * 1500", "value": "labour_cents = 7500\n(5 quarters)", "check": "assert labour_cents == 7500\nresult: green"}}
   ]
 }

@@ -1,24 +1,24 @@
 {
-  "title": "Code and test from one wrong idea agree with each other",
-  "width": 850,
-  "height": 500,
+  "title": "Code and test written from one wrong guess agree",
+  "width": 430,
+  "height": 470,
   "nodes": [
-    {"id": "rule", "shape": "icon", "icon": "manager", "x": 20, "y": 20, "w": 200, "h": 104, "label": "late after 7 days", "color": "ink"},
-    {"id": "bot", "shape": "icon", "icon": "robot", "x": 340, "y": 140, "w": 180, "h": 104, "label": "assumes 14 days", "color": "orange"},
-    {"id": "code", "shape": "icon", "icon": "page", "x": 40, "y": 360, "w": 150, "h": 104, "label": "code: 14", "color": "blue"},
-    {"id": "test", "shape": "icon", "icon": "checklist", "x": 660, "y": 360, "w": 150, "h": 104, "label": "test: 14", "color": "blue"}
+    {"id": "rule", "shape": "icon", "x": 0, "y": 0, "w": 210, "h": 104, "label": "late after 7 days", "color": "teal", "icon": "manager"},
+    {"id": "bot", "shape": "icon", "x": 230, "y": 0, "w": 200, "h": 104, "label": "guesses 14 days", "color": "orange", "icon": "robot"},
+    {"id": "code", "shape": "document", "x": 0, "y": 170, "w": 212, "h": 86, "label": "def is_late(days):\nreturn days > 14", "color": "ink"},
+    {"id": "test", "shape": "document", "x": 218, "y": 170, "w": 212, "h": 86, "label": "assert is_late(10)\nis False", "color": "ink"},
+    {"id": "run", "shape": "box", "x": 100, "y": 300, "w": 230, "h": 38, "label": "run the test: ?", "color": "ink"},
+    {"id": "real", "shape": "box", "x": 0, "y": 380, "w": 430, "h": 62, "label": "a bill 10 days old: the shop says late\nthe code says not late", "color": "red"}
   ],
   "edges": [
-    {"id": "write-code", "from": "bot", "to": "code", "label": "writes"},
-    {"id": "write-test", "from": "bot", "to": "test", "label": "writes"},
-    {"id": "agree", "from": "test", "to": "code", "label": "passes"},
-    {"id": "check", "from": "rule", "to": "code", "label": "disagrees", "dashed": true}
+    {"id": "wc", "from": "bot", "to": "code"},
+    {"id": "wt", "from": "bot", "to": "test"}
   ],
   "steps": [
-    {"say": "The model never saw the shop's rule. It guesses a common value.", "highlight": ["bot"]},
-    {"say": "It writes the code from that guess.", "show": ["write-code"], "flow": ["write-code"]},
-    {"say": "Then it writes the test from the same guess.", "show": ["write-test"], "flow": ["write-test"]},
-    {"say": "The test passes. It only shows that the two copies of the guess match.", "show": ["agree"], "flow": ["agree"], "label": {"test": "test: green"}},
-    {"say": "Something from outside, the rule itself, shows that both are wrong.", "show": ["check"], "flow": ["check"], "highlight": ["rule"], "label": {"code": "code: wrong", "test": "test: wrong"}}
+    {"say": "The shop's rule is 7 days. The model was never told.", "highlight": ["rule"]},
+    {"say": "It guesses 14 and writes the code from the guess.", "show": ["code", "wc"], "flow": ["wc"], "highlight": ["code"]},
+    {"say": "It writes the test from the same guess: 10 days is expected to be fine.", "show": ["test", "wt"], "flow": ["wt"], "highlight": ["test"]},
+    {"say": "The test passes. It has only shown that two copies of one guess match.", "show": ["run"], "highlight": ["run"], "label": {"run": "run the test: green"}},
+    {"say": "Check 10 days against the rule itself. The code and the test are both wrong.", "show": ["real"], "highlight": ["real"], "label": {"code": "def is_late(days):\nreturn days > 14\n# bug", "test": "assert is_late(10)\nis False\n# bug"}}
   ]
 }

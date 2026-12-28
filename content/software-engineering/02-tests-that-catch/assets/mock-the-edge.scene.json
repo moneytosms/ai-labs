@@ -1,15 +1,22 @@
 {
-  "title": "Mock the outside service and assert on what your code sent",
-  "width": 850,
-  "height": 220,
-  "caption": "Assert that charge got 1180. Asserting what the mock returns only tests your setup.",
+  "title": "Asserting on a mock's answer and on what it was sent",
+  "width": 430,
+  "height": 460,
   "nodes": [
-    {"id": "test", "shape": "icon", "icon": "checklist", "x": 20, "y": 50, "w": 150, "h": 104, "label": "test", "color": "ink"},
-    {"id": "code", "shape": "icon", "icon": "gear", "x": 335, "y": 50, "w": 150, "h": 104, "label": "your code", "color": "blue"},
-    {"id": "mock", "shape": "cloud", "x": 640, "y": 50, "w": 200, "h": 100, "label": "mock pay", "color": "orange"}
+    {"id": "code", "shape": "icon", "x": 0, "y": 0, "w": 140, "h": 104, "label": "bill is 1180", "color": "blue", "icon": "gear"},
+    {"id": "mock", "shape": "cloud", "x": 220, "y": 10, "w": 210, "h": 100, "label": "mock payment\nreturns 'ok'", "color": "orange"},
+    {"id": "bad-t", "shape": "document", "x": 0, "y": 170, "w": 430, "h": 62, "label": "assert result == 'ok'\nnot run", "color": "ink"},
+    {"id": "good-t", "shape": "document", "x": 0, "y": 260, "w": 430, "h": 62, "label": "pay.charge.assert_called_once_with(1180)\nnot run", "color": "ink"},
+    {"id": "cust", "shape": "icon", "x": 95, "y": 340, "w": 240, "h": 104, "label": "pays 1.18, not 11.80", "color": "red", "icon": "customer"}
   ],
   "edges": [
-    {"id": "call", "from": "test", "to": "code", "label": "pay invoice"},
-    {"id": "sent", "from": "code", "to": "mock", "label": "charge(1180)"}
+    {"id": "charge", "from": "code", "to": "mock", "label": "charge(118)"}
+  ],
+  "steps": [
+    {"say": "The test swaps the payment service for a mock that answers 'ok'."},
+    {"say": "The code has a bug: the bill is 1180 cents, but it charges 118.", "flow": ["charge"], "highlight": ["code"]},
+    {"say": "Assert on the answer. 'ok' is what the test itself told the mock to say: green.", "highlight": ["bad-t"], "label": {"bad-t": "assert result == 'ok'\ngreen, bug and all"}},
+    {"say": "Assert on what was sent to the mock. It was 118, not 1180: red.", "highlight": ["good-t"], "label": {"good-t": "pay.charge.assert_called_once_with(1180)\nred: called with 118"}},
+    {"say": "Only the second assert protects the customer's money.", "show": ["cust"], "highlight": ["good-t", "cust"]}
   ]
 }

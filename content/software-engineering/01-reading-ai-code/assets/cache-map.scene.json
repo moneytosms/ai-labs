@@ -1,15 +1,25 @@
 {
-  "title": "Where the price cache sits",
-  "width": 840,
-  "height": 180,
-  "caption": "The desk asks the cache. The cache asks the supplier only when it has to.",
+  "title": "When a cached price is reused and when it is fetched",
+  "width": 430,
+  "height": 440,
   "nodes": [
-    {"id": "desk", "shape": "icon", "icon": "clerk", "x": 20, "y": 30, "w": 150, "h": 104, "label": "front desk", "color": "blue"},
-    {"id": "cache", "shape": "icon", "icon": "price-tag", "x": 345, "y": 30, "w": 160, "h": 104, "label": "PriceCache", "color": "ink"},
-    {"id": "sup", "shape": "cloud", "x": 650, "y": 40, "w": 180, "h": 90, "label": "supplier", "color": "ink"}
+    {"id": "desk", "shape": "icon", "x": 0, "y": 0, "w": 140, "h": 104, "label": "front desk", "color": "blue", "icon": "clerk"},
+    {"id": "cache", "shape": "icon", "x": 145, "y": 0, "w": 140, "h": 104, "label": "PriceCache", "color": "ink", "icon": "price-tag"},
+    {"id": "sup", "shape": "icon", "x": 290, "y": 0, "w": 140, "h": 128, "label": "supplier\ncalls: 0", "color": "ink", "icon": "server"},
+    {"id": "c1", "shape": "box", "x": 0, "y": 150, "w": 430, "h": 62, "label": "0 s: get BRK-01 leeds\nasks the supplier, returns 1250", "color": "ink"},
+    {"id": "c2", "shape": "box", "x": 0, "y": 222, "w": 430, "h": 62, "label": "60 s: get BRK-01 leeds\nfrom the cache, returns 1250", "color": "green"},
+    {"id": "c3", "shape": "box", "x": 0, "y": 294, "w": 430, "h": 62, "label": "60 s: get BRK-01 york\nasks the supplier, returns 1400", "color": "ink"},
+    {"id": "c4", "shape": "box", "x": 0, "y": 366, "w": 430, "h": 62, "label": "300 s: get BRK-01 leeds\ntoo old, asks the supplier again", "color": "ink"}
   ],
   "edges": [
-    {"id": "ask", "from": "desk", "to": "cache", "label": "get(part, shop)"},
-    {"id": "miss", "from": "cache", "to": "sup", "label": "on a miss"}
+    {"id": "get", "from": "desk", "to": "cache"},
+    {"id": "miss", "from": "cache", "to": "sup"}
+  ],
+  "steps": [
+    {"say": "This is what the fixed cache must do. Watch the supplier's call count."},
+    {"say": "First lookup: nothing saved, so ask the supplier.", "show": ["c1"], "flow": ["get", "miss"], "label": {"sup": "supplier\ncalls: 1"}},
+    {"say": "Same part, same shop, one minute later: answer from the cache.", "show": ["c2"], "flow": ["get"], "highlight": ["c2"]},
+    {"say": "Same part, another shop: that is a different price.", "show": ["c3"], "flow": ["get", "miss"], "label": {"sup": "supplier\ncalls: 2"}},
+    {"say": "Five minutes after the first lookup, the saved price is too old.", "show": ["c4"], "flow": ["get", "miss"], "label": {"sup": "supplier\ncalls: 3"}}
   ]
 }

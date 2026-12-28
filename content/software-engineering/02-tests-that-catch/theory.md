@@ -45,8 +45,6 @@ So ask of each test: **which bug would turn it red?**
 For rules with "at least", "up to" or "for every quarter hour started", try the edge and one
 step either side.
 
-[[scene: on-the-edge]]
-
 Rounding has edges too: an amount ending in exactly half a cent. Python's `round()` sends an
 exact half to the nearest even number. Money rules often say "half up". They agree on some
 halves, so try more than one.
@@ -57,9 +55,10 @@ halves, so try more than one.
 
 A tool can record which lines ran during your tests. The share is called **coverage**.
 
-[[scene: run-or-checked]]
+A line that never ran is certainly untested. A line that ran is only possibly tested. The bill
+from the start of this lesson shows how.
 
-A line that never ran is certainly untested. A line that ran is only possibly tested.
+[[scene: run-or-checked]]
 
 ## Expected answers and expected errors
 
@@ -83,13 +82,10 @@ Now use all of it on Spoke's invoices.
 ## Two more habits
 
 **State what must always hold.** A discount never raises a total. Printing a bill twice gives
-the same figure.
+the same figure. A test can try many inputs against such a rule.
 
-[[scene: always-true]]
-
-**Turn every real bug into a test**, before fixing it.
-
-[[scene: regression]]
+**Turn every real bug into a test**, before fixing it, and watch that test fail once. A test you
+have never seen red might not be able to turn red.
 
 ## Who wrote the tests?
 

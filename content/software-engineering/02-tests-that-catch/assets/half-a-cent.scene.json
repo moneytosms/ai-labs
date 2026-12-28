@@ -1,15 +1,27 @@
 {
-  "title": "round() and half up can disagree on an exact half",
-  "width": 840,
-  "height": 380,
-  "caption": "round(2.5) is 2 but round(3.5) is 4. Under a half-up rule the books say 3 and 4.",
+  "title": "round() and half up on four exact halves",
+  "width": 430,
+  "height": 320,
+  "caption": "round() picks the even neighbour: 0, 2, 2, 4. Half up gives 1, 2, 3, 4. A test on 1.5 or 3.5 cannot tell them apart.",
   "nodes": [
-    {"id": "amount", "shape": "icon", "icon": "coins", "x": 20, "y": 130, "w": 150, "h": 104, "label": "2.5 cents", "color": "blue"},
-    {"id": "even", "shape": "icon", "icon": "cross", "x": 610, "y": 10, "w": 200, "h": 128, "label": "round(2.5)\ngives 2", "color": "red"},
-    {"id": "up", "shape": "icon", "icon": "tick", "x": 610, "y": 240, "w": 200, "h": 128, "label": "half up\ngives 3", "color": "green"}
-  ],
-  "edges": [
-    {"id": "r", "from": "amount", "to": "even", "label": "nearest even"},
-    {"id": "u", "from": "amount", "to": "up", "label": "rule in the books"}
+    {"id": "coins", "shape": "icon", "x": 0, "y": 0, "w": 100, "h": 104, "label": "cents", "color": "ink", "icon": "coins"},
+    {"id": "h-r", "shape": "box", "x": 110, "y": 60, "w": 110, "h": 38, "label": "round()", "color": "blue"},
+    {"id": "h-u", "shape": "box", "x": 230, "y": 60, "w": 110, "h": 38, "label": "half up", "color": "teal"},
+    {"id": "v0", "shape": "box", "x": 0, "y": 116, "w": 100, "h": 38, "label": "0.5", "color": "ink"},
+    {"id": "r0", "shape": "box", "x": 110, "y": 116, "w": 110, "h": 38, "label": "0", "color": "red"},
+    {"id": "u0", "shape": "box", "x": 230, "y": 116, "w": 110, "h": 38, "label": "1", "color": "red"},
+    {"id": "s0", "shape": "text", "x": 350, "y": 116, "w": 80, "h": 38, "label": "differ", "color": "red"},
+    {"id": "v1", "shape": "box", "x": 0, "y": 168, "w": 100, "h": 38, "label": "1.5", "color": "ink"},
+    {"id": "r1", "shape": "box", "x": 110, "y": 168, "w": 110, "h": 38, "label": "2", "color": "green"},
+    {"id": "u1", "shape": "box", "x": 230, "y": 168, "w": 110, "h": 38, "label": "2", "color": "green"},
+    {"id": "s1", "shape": "text", "x": 350, "y": 168, "w": 80, "h": 38, "label": "same", "color": "green"},
+    {"id": "v2", "shape": "box", "x": 0, "y": 220, "w": 100, "h": 38, "label": "2.5", "color": "ink"},
+    {"id": "r2", "shape": "box", "x": 110, "y": 220, "w": 110, "h": 38, "label": "2", "color": "red"},
+    {"id": "u2", "shape": "box", "x": 230, "y": 220, "w": 110, "h": 38, "label": "3", "color": "red"},
+    {"id": "s2", "shape": "text", "x": 350, "y": 220, "w": 80, "h": 38, "label": "differ", "color": "red"},
+    {"id": "v3", "shape": "box", "x": 0, "y": 272, "w": 100, "h": 38, "label": "3.5", "color": "ink"},
+    {"id": "r3", "shape": "box", "x": 110, "y": 272, "w": 110, "h": 38, "label": "4", "color": "green"},
+    {"id": "u3", "shape": "box", "x": 230, "y": 272, "w": 110, "h": 38, "label": "4", "color": "green"},
+    {"id": "s3", "shape": "text", "x": 350, "y": 272, "w": 80, "h": 38, "label": "same", "color": "green"}
   ]
 }

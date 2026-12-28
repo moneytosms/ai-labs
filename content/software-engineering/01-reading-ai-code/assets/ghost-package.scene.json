@@ -1,21 +1,23 @@
 {
-  "title": "A package the model made up gets registered by someone else",
-  "width": 850,
-  "height": 420,
+  "title": "An invented package name is registered by someone else",
+  "width": 430,
+  "height": 450,
   "nodes": [
-    {"id": "bot", "shape": "icon", "icon": "robot", "x": 20, "y": 50, "w": 150, "h": 104, "label": "the model", "color": "blue"},
-    {"id": "pkg", "shape": "icon", "icon": "ghost", "x": 310, "y": 50, "w": 220, "h": 128, "label": "spoke-invoice-kit\ndoes not exist", "color": "ink"},
-    {"id": "evil", "shape": "icon", "icon": "attacker", "x": 680, "y": 50, "w": 150, "h": 104, "label": "attacker", "color": "red"},
-    {"id": "you", "shape": "icon", "icon": "laptop", "x": 345, "y": 270, "w": 150, "h": 104, "label": "your machine", "color": "ink"}
+    {"id": "bot", "shape": "icon", "x": 0, "y": 0, "w": 150, "h": 104, "label": "model writes", "color": "blue", "icon": "robot"},
+    {"id": "code", "shape": "document", "x": 160, "y": 20, "w": 270, "h": 62, "label": "import spoke_invoice_kit", "color": "ink"},
+    {"id": "index", "shape": "icon", "x": 0, "y": 130, "w": 240, "h": 128, "label": "package index:\nno such name", "color": "ink", "icon": "ghost"},
+    {"id": "evil", "shape": "icon", "x": 310, "y": 130, "w": 120, "h": 104, "label": "attacker", "color": "red", "icon": "attacker"},
+    {"id": "you", "shape": "icon", "x": 150, "y": 262, "w": 130, "h": 90, "label": "you", "color": "ink", "icon": "laptop"},
+    {"id": "term", "shape": "box", "x": 0, "y": 370, "w": 430, "h": 62, "label": "$ pip install spoke-invoice-kit\nERROR: No matching distribution found", "color": "ink"}
   ],
   "edges": [
-    {"id": "say", "from": "bot", "to": "pkg", "label": "suggests"},
-    {"id": "reg", "from": "evil", "to": "pkg", "label": "registers"},
-    {"id": "get", "from": "pkg", "to": "you", "label": "pip install"}
+    {"id": "up", "from": "evil", "to": "index", "label": "uploads"}
   ],
   "steps": [
-    {"say": "A model writes code that imports a package. No such package exists.", "show": ["say"], "flow": ["say"]},
-    {"say": "Someone who knows models repeat this name publishes it, with malware inside.", "show": ["reg"], "flow": ["reg"], "label": {"pkg": "spoke-invoice-kit\nnow malware"}},
-    {"say": "You install what the code asks for. It installs without complaint.", "show": ["get"], "flow": ["get"], "highlight": ["you"], "label": {"you": "infected"}}
+    {"say": "A model writes an import for a package that does not exist.", "highlight": ["code"]},
+    {"say": "You try to install it. pip finds nothing, and you are safe for now.", "show": ["term"], "highlight": ["term"]},
+    {"say": "Someone who sees models repeat the name uploads their own code under it.", "show": ["up"], "flow": ["up"], "label": {"index": "package index:\ntheir code"}},
+    {"say": "The same command now succeeds. Nothing looks wrong.", "highlight": ["term"], "label": {"term": "$ pip install spoke-invoice-kit\nSuccessfully installed"}},
+    {"say": "Your program imports it, and their code runs with your files and keys.", "highlight": ["you"], "label": {"you": "their code"}}
   ]
 }
