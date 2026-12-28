@@ -1,13 +1,19 @@
 # Retries that make things worse
 
-The assistant now retries when the model server is busy. Since then the logs show the same question sent four times in one request, bad requests hammering the server, and a crash in unrelated code that received `None`. Fix `retry.py`.
+Spoke's app now tries again when the model server is busy. Since then the logs show the same question four times in one request, broken requests sent again and again, and a crash elsewhere because `ask` returned nothing. Fix `retry.py`.
 
-`ask(client, history, question, model, max_attempts=4, sleep=time.sleep)` should:
+`ask(client, history, question, model)` should behave like this:
 
-- Send `history` plus the question to `chat/completions` and return the reply.
-- On success, add the question and the reply to `history`, once each. On failure, leave `history` as it was.
-- Retry only `429`, `500`, `502`, `503` and `504`. Any other error status raises `httpx.HTTPStatusError` immediately.
-- Before a retry, wait the number of seconds in the `Retry-After` header. This server only sends seconds. Without the header, wait 1, then 2, then 4.
-- Make at most `max_attempts` requests. If all fail, raise `httpx.HTTPStatusError`.
+| The server answers | `ask` should |
+|---|---|
+| `200` | return the reply, and add the question and the reply to `history` once each |
+| `429`, `500`, `502`, `503`, `504` | wait, then try again |
+| any other error, such as `400` or `401` | raise `httpx.HTTPStatusError` at once |
 
-Wait by calling `sleep`, so the tests can watch without waiting.
+- **How long to wait:** if the response has a `Retry-After` header, that many seconds. Otherwise 1, then 2, then 4.
+- **When to stop:** after `max_attempts` requests, raise `httpx.HTTPStatusError`.
+- **When it fails:** `history` is left as it was.
+
+`sleep` is a parameter so that the tests can note each wait without really waiting. Call `sleep(seconds)`, not `time.sleep`.
+
+**Success:** Check shows `14 passed`. There are four bugs.

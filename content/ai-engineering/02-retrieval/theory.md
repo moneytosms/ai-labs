@@ -1,93 +1,107 @@
-A Spoke mechanic asks "what torque for the stem faceplate on the Metro E3?" The assistant answers "8 Nm" without hesitating. That figure belongs to a different bike. On the E3 it could crack the handlebar.
-
-The model never saw the E3 manual. It produced a plausible number, because producing plausible text is what it does.
+A Spoke mechanic asks "what torque for the stem faceplate on the Metro E3?" (Torque is how hard to tighten a bolt, measured in Nm.) The assistant answers "8 Nm" without hesitating. That figure belongs to a different bike, and on the E3 it could crack the handlebar.
 
 [[scene: wrong-manual]]
 
-## Fetch, then ask
+## Give it the page
 
-The fix is **retrieval-augmented generation**: find the relevant pieces of your own documents, put them in the request, and tell the model to answer only from them.
+The model never read the E3 manual. It wrote a likely number, because likely text is what it writes. You already know how to give it facts: put them in the request, in the system message, and tell it to answer only from them.
+
+Spoke has manuals for hundreds of bikes, too much to send each time. So first find the few pieces that matter, then send those. This is **retrieval**, and the full name of the method is retrieval-augmented generation, or RAG. (If all your documents are small, send everything and skip this lesson's machinery.)
+
+A piece of a manual is called a **chunk**. Each chunk has an **id**, a short name saying where it came from, such as `metro-e3/cockpit`.
 
 [[scene: pipeline]]
 
-If your documents are small, send everything instead. Anthropic suggests that is reasonable below about 200,000 tokens. Spoke has manuals for hundreds of bikes, so it has to choose.
+## The simplest search
 
-## Chunking
+Count how many words of the question appear in each chunk. Highest count wins. Searching by the words themselves is called **term scoring**. Try writing that first.
 
-A **chunk** is the unit you search and send. Too large, and one covers five topics. Too small, and "5 Nm" loses "faceplate bolts". Neighbours usually **overlap** by a few words. Splitting on headings is better still when the document has them.
+[[exercise: shared-words]]
 
-[[scene: overlap]]
+## Is the search any good?
 
-Each chunk gets an **id** that says where it came from, such as `metro-e3/cockpit`.
+When an answer is wrong, either the search missed the right chunk or the model misread it. You can test the search alone, without any model. Write down real questions, and for each the ids of the chunks that answer it.
 
-## Scoring by terms
+**recall@k** is the share of those chunks that show up in the first `k` results, averaged over your questions. If `k` is 3, it asks: did the right chunk make the top three?
 
-Counting shared words fails quickly: "the" is everywhere, and long chunks match more just by being long. **BM25** repairs both.
+[[scene: recall]]
+
+[[exercise: build-recall]]
+
+## Better scoring: BM25
+
+Counting shared words has two weak spots. "bolt" is in most chunks, so matching it tells you little. And a long chunk matches more words only because it has more of them.
 
 [[scene: bm25]]
 
-For each query term in a chunk it adds:
+**BM25** is a well-known formula that fixes both. For each question word found in a chunk, it adds this much:
 
 ```
-idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * length / average_length))
 idf = ln(1 + (N - df + 0.5) / (df + 0.5))
+add = idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * length / average_length))
 ```
 
-`tf` is how often the term appears in this chunk, `df` how many of the `N` chunks contain it, and lengths are in words. Lucene, the library under many search engines, defaults to `k1 = 1.2` and `b = 0.75`.
+`N` is how many chunks there are, `df` how many of them contain the word, `tf` how often it appears in this chunk, and `length` the chunk's word count. `k1 = 1.2` and `b = 0.75` are the usual settings. `ln` is the natural logarithm.
 
-## Embeddings
+One worked example. There are 4 chunks, and the word appears once in one chunk of average length:
 
-A mechanic types "handlebar clamp screws". The manual says "stem faceplate bolts". Term scoring finds nothing in common.
+```
+df = 1:  idf = ln(1 + 3.5 / 1.5) = 1.20,  add = 1.20 * 2.2 / 2.2 = 1.20
+df = 4:  idf = ln(1 + 0.5 / 4.5) = 0.11,  add = 0.11
+```
 
-An **embedding model** turns text into a vector, a long list of numbers, so that related meanings are close. You embed every chunk once, embed the question, and take the nearest, usually by cosine similarity. A vector database makes that last step fast.
+The rare word is worth about eleven times the common one. That is the whole idea; the rest of the formula handles repeats and length.
 
-<details class="predict"><summary>Predict: manuals for the Metro E3 and Metro E5 are nearly identical. Which method is more likely to confuse them?</summary>
+[[exercise: build-search]]
 
-Embeddings. The two chunks mean almost the same thing. Term scoring sees that `e3` and `e5` are different tokens, and that a rare token such as a model name is worth a lot. Many systems run both and merge the rankings.
+## When the words differ
+
+A mechanic types "handlebar clamp screws". The manual says "stem faceplate bolts". No word is shared, so BM25 finds nothing.
+
+An **embedding** is a long list of numbers that a second kind of model makes from a text, so that texts with similar meaning get similar numbers. You search for the chunks whose numbers are closest to the question's.
+
+<details class="predict"><summary>Predict: the Metro E3 and Metro E5 manuals are nearly identical. Which search is more likely to mix them up?</summary>
+
+Embeddings. The two chunks mean almost the same. BM25 sees that `e3` and `e5` are different words, and rare ones. Many systems use both.
 
 </details>
 
 [[scene: embeddings]]
 
-You will implement term scoring by hand, because you can read why each chunk ranked where it did.
+## Cutting the manuals
 
-## Measure retrieval alone
+Somebody has to cut the manuals into chunks. Too big, and one chunk covers five topics. Too small, and "5 Nm" is separated from "faceplate bolts". So neighbouring chunks usually **overlap**: each one repeats the last few words of the one before.
 
-A wrong answer has two suspects: the search missed the chunk, or the model misread it. Test the first without the second. Write down real questions with the ids that answer them. **recall@k** is the share of those ids found in the top `k`, averaged over questions.
+[[scene: overlap]]
 
-[[scene: recall]]
+[[exercise: debug-chunker]]
 
-[[exercise: build-search]]
+## Show where it came from
 
-## The prompt
-
-Label every chunk with its id and ask for citations:
+Put each chunk's id before its text, and ask the model to name the id it used. That name is a **citation**.
 
 ```
 Answer only from the sources. Cite the source id.
 If they do not contain the answer, say "Not in the manuals".
 
 [metro-e3/cockpit] Metro E3 stem faceplate bolts: 5 Nm...
-[metro-e3/brakes] ...
 ```
 
 [[scene: citation]]
 
-<details class="predict"><summary>Predict: an off-by-one puts each id next to another chunk's text. What does the mechanic see?</summary>
+<details class="predict"><summary>Predict: a bug puts each id next to another chunk's text. What does the mechanic see?</summary>
 
-A confident citation to the wrong page, or a wrong value that appears to come from the right bike. It is worse than no citation, because people trust it. Nothing raises an error.
+A confident citation to the wrong page. That is worse than no citation, because people trust it. No error appears anywhere.
 
 </details>
 
-"Not in the manuals" needs the instruction above and a search that returns nothing when nothing matches.
-
-[[exercise: debug-chunker]]
+[[exercise: debug-prompt]]
 
 ## Where it breaks
 
-- **Common words match everything.** "What is the warranty?" shares "the" with most chunks, so scores are small but not zero. Real systems drop stop words or set a score threshold.
-- **Lost context.** A chunk reading "tighten to 5 Nm" no longer says which bike. Prefix each chunk with its manual and section.
-- **Tables and diagrams** turn into word soup when cut by word count. Parse them deliberately.
-- **Stale index.** The manual is revised and the old chunks still answer.
-- **Citations are claims.** A model can cite a real id that does not support its sentence. Spot-check them.
-- **A tiny test set flatters you.** Questions written by whoever built the search use the manual's own words. Collect questions from mechanics.
+- **Common words match everything.** "What is the warranty?" shares "the" with most chunks, so scores are small but not zero. Real systems ignore such words or require a minimum score.
+- **Lost context.** A chunk saying "tighten to 5 Nm" does not say which bike. Put the manual's name in every chunk.
+- **Tables** turn into word soup when cut by word count. Handle them separately.
+- **Old pages.** The manual changes and the old chunks still answer.
+- **Wrong citations.** A model can name a real id that does not say what it claims. Check some by hand.
+- **Easy tests.** Questions written by whoever built the search use the manual's own words. Collect questions from mechanics.

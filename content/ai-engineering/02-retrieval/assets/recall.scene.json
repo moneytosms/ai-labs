@@ -1,5 +1,5 @@
 {
-  "title": "recall@3: did the right page make the top three?",
+  "title": "recall@3: did the right chunk make the top three?",
   "width": 880,
   "height": 440,
   "nodes": [
@@ -82,5 +82,5 @@
     }
   ],
   "edges": [],
-  "caption": "Five questions, one right page each. Two never reach the top three, so no prompt can rescue those answers."
+  "caption": "Five questions, one right chunk each. Three reach the top three. No model can answer well from a chunk it was never given."
 }

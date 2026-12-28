@@ -1,5 +1,4 @@
-import pytest
-from search import recall_at_k, search
+from search import search
 
 
 def chunks(**texts):
@@ -48,19 +47,3 @@ def test_nothing_shared_means_nothing_returned():
         "No chunk shares a word with this. Returning something invites a made-up answer."
     )
     assert search(BIKES, "gravel warranty", k=3) == ["gravel"], "drop chunks that match nothing"
-
-
-def test_recall_is_the_share_of_relevant_chunks_found():
-    cases = [
-        {"question": "metro torque", "relevant": ["metro", "gravel"]},
-        {"question": "gravel chain", "relevant": ["gravel"]},
-    ]
-    assert recall_at_k(BIKES, cases, k=1) == pytest.approx(0.75), (
-        "Case 1 finds 1 of 2 relevant ids (0.5), case 2 finds 1 of 1 (1.0). The mean is 0.75."
-    )
-
-
-def test_recall_depends_on_k():
-    cases = [{"question": "hawk stem torque", "relevant": ["metro"]}]
-    assert recall_at_k(BIKES, cases, k=1) == 0
-    assert recall_at_k(BIKES, cases, k=2) == 1

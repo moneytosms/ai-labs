@@ -48,46 +48,24 @@
     {
       "id": "stop",
       "shape": "icon",
-      "x": 45,
+      "x": 160,
       "y": 280,
-      "w": 180,
+      "w": 220,
       "h": 150,
-      "label": "stop\nfinished",
+      "label": "stop\nit was done",
       "color": "green",
       "icon": "tick"
     },
     {
       "id": "length",
       "shape": "icon",
-      "x": 250,
+      "x": 500,
       "y": 280,
-      "w": 180,
+      "w": 220,
       "h": 150,
-      "label": "length\ncut off",
+      "label": "length\nit was cut off",
       "color": "red",
       "icon": "warning"
-    },
-    {
-      "id": "filter",
-      "shape": "icon",
-      "x": 455,
-      "y": 280,
-      "w": 180,
-      "h": 150,
-      "label": "content_filter\nwithheld",
-      "color": "orange",
-      "icon": "shield"
-    },
-    {
-      "id": "tools",
-      "shape": "icon",
-      "x": 660,
-      "y": 280,
-      "w": 180,
-      "h": 150,
-      "label": "tool_calls\nwants a tool",
-      "color": "blue",
-      "icon": "tool-call"
     }
   ],
   "edges": [
@@ -95,7 +73,7 @@
       "id": "writes",
       "from": "model",
       "to": "cut",
-      "label": "200 OK",
+      "label": "",
       "bend": 0,
       "dashed": false
     },
@@ -108,5 +86,5 @@
       "dashed": false
     }
   ],
-  "caption": "A cut-off reply still arrives as 200 OK and looks fine at a glance. Only finish_reason says it is half an instruction."
+  "caption": "A cut-off reply arrives like any other and looks fine at a glance. Only finish_reason says it is half an instruction."
 }

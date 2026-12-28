@@ -6,6 +6,7 @@ objectives = [
   "Detect a cut-off reply from finish_reason and track token usage",
   "Retry only the requests that can succeed, waiting as long as the server asks",
 ]
+needs = ["start-here/02-how-models-write", "start-here/03-talking-to-services"]
 sources = [
   "https://developers.openai.com/api/reference/resources/chat",
   "https://developers.openai.com/api/docs/guides/conversation-state",
@@ -14,6 +15,30 @@ sources = [
   "https://www.rfc-editor.org/rfc/rfc9110#field.retry-after",
   "https://www.rfc-editor.org/rfc/rfc6585#section-4",
 ]
+
+[[term]]
+name = "history"
+meaning = "The list of everything said so far, which your program keeps and sends each time."
+
+[[term]]
+name = "system message"
+meaning = "Standing instructions to the model, like a note pinned above a new worker's desk."
+
+[[term]]
+name = "finish reason"
+meaning = "Why the model stopped writing: it was done, or it ran out of room."
+
+[[term]]
+name = "context window"
+meaning = "The most one request can hold, like the size of a single sheet of paper."
+
+[[term]]
+name = "retry"
+meaning = "Asking again after a failure, like redialling a busy phone number."
+
+[[term]]
+name = "backoff"
+meaning = "Waiting longer after each failed try: 1 second, then 2, then 4."
 
 [[quiz]]
 id = "stateless"
@@ -46,7 +71,7 @@ options = [
   "Grow roughly with the square of the turns",
 ]
 answer = 2
-why = "Turn n resends about n turns of text, and you pay for all of them again. Each request grows linearly, so the running total grows quadratically."
+why = "Every request is longer than the one before and you pay for each in full, so doubling the turns costs about four times as much."
 
 [[quiz]]
 id = "retry"
@@ -60,14 +85,25 @@ answer = 2
 why = "429 is about timing, so waiting can fix it. A 400 or 401 is about what you sent, and sending it again gets the same answer."
 
 [[exercise]]
+slug = "first-message"
+kind = "build"
+title = "Warm-up: put the question at the end"
+minutes = 5
+hints = [
+  "Look at the numbers example in the brief. You need the same move with a list of messages.",
+  "Make a list holding one dictionary with the keys role and content, and add it to history with +.",
+  "return history + [{\"role\": \"user\", \"content\": question}]",
+]
+
+[[exercise]]
 slug = "build-chat"
 kind = "build"
 title = "A conversation that remembers"
 minutes = 20
 hints = [
-  "The server only knows what is in `messages`. Decide what that list holds before the request, and what it holds after a failure.",
-  "Build the outgoing list as a new list (history plus the new user message). Only assign to `self.messages` once you know the turn succeeded.",
-  "Order: post, raise_for_status, parse, add usage, check finish_reason and raise TruncatedReply, then append the user message and the reply to history.",
+  "Start in send, at the line that says \"messages\". Press Check and read the first failing test's message.",
+  "Name the new message user = {...}, send self.messages + [user], and only after a good reply do self.messages += [user, reply_message].",
+  "Order: post, raise_for_status, data = response.json(), add data.get(\"usage\") or {} to self.usage, raise TruncatedReply if finish_reason is length, then append both messages and return the text.",
 ]
 
 [[exercise]]
@@ -76,7 +112,7 @@ kind = "debug"
 title = "Retries that make things worse"
 minutes = 15
 hints = [
-  "Trace one call where the server answers 429 twice and then 200. Write down the messages in each request.",
-  "Ask of each line in the loop: should this happen once per call or once per attempt? Then ask which status codes can change if you wait.",
-  "Four things: 400 is not retryable; append the question outside the loop (and only keep it on success); prefer the Retry-After header over 2**attempt; raise when the attempts run out.",
+  "Start at the RETRYABLE line, and compare it with the table in the brief. Then press Check and read one failing test at a time.",
+  "For each line inside the loop ask: should this happen once per call, or once per attempt? Then look at how long it sleeps.",
+  "Take 400 out; add the question once, outside the loop, and keep it only on success; sleep for the Retry-After header if present, else 2**attempt; raise when the attempts run out.",
 ]

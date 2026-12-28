@@ -63,7 +63,7 @@
       "y": 80,
       "w": 200,
       "h": 140,
-      "label": "400\nbad body",
+      "label": "400\nbad request",
       "color": "red",
       "icon": "bug"
     },

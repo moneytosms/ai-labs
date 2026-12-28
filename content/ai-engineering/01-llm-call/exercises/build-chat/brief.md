@@ -1,17 +1,18 @@
 # A conversation that remembers
 
-Spoke's assistant forgets the bike between messages. Write the class that stops that, in `chat.py`.
+`chat.py` already talks to the model. It also forgets everything after each message, which is Spoke's complaint. Teach it to remember.
 
 [[scene: turn]]
 
-`Conversation(client, model, system=None, max_tokens=300, temperature=0.2)` gets an `httpx.Client` whose base URL and key are already set. Implement `send(text)`:
+`Conversation` is a small class. `self.messages` is the history and `self.usage` counts tokens. Both are set up for you, and so is the request. You change `send`.
 
-- POST to `chat/completions` with `model`, `messages`, `max_tokens` and `temperature`.
-- `messages` is the system prompt (if any), then every earlier successful turn, then the new user message.
-- Return the reply text.
-- Add the response's `prompt_tokens` and `completion_tokens` to `self.usage`. Every response that reports usage was billed, so count it even if you then reject the reply. Some compatible servers leave `usage` out: then add nothing and carry on as normal.
-- If `finish_reason` is `"length"`, raise `TruncatedReply`.
-- If the server answers with an error status, raise `httpx.HTTPStatusError`.
-- A turn that raises leaves `self.messages` exactly as it was.
+Press Check before you change anything. Some tests already pass. Then take the failing ones in this order:
 
-The tests use a fake server, so no model or key is needed. When they pass, `lab run` starts `main.py`, a chat loop against your real endpoint.
+1. **Remember.** Send `self.messages` plus the new question (your warm-up). After a good reply, add the question and the reply to `self.messages`. The reply is `{"role": "assistant", "content": ...}`.
+2. **Count.** The response has `usage`, with `prompt_tokens` and `completion_tokens`. Add both to `self.usage`. Some servers leave `usage` out: then add nothing and carry on.
+3. **Refuse half answers.** `data["choices"][0]["finish_reason"] == "length"` means the reply was cut off. Then `raise TruncatedReply("cut off")`. Count its tokens first, because you paid for them.
+4. **Keep failures out.** If `send` raises for any reason, `self.messages` must be as it was before.
+
+An error status already raises `httpx.HTTPStatusError`, thanks to `response.raise_for_status()`.
+
+**Success:** Check shows `7 passed`. The tests use a pretend server, so you need no model and no key. Then `lab run build-chat` chats with your real model, and it remembers.

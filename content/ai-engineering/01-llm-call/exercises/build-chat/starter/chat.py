@@ -22,4 +22,15 @@ class Conversation:
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0}
 
     def send(self, text: str) -> str:
-        raise NotImplementedError
+        response = self.client.post(
+            "chat/completions",
+            json={
+                "model": self.model,
+                "messages": [{"role": "user", "content": text}],
+                "max_tokens": self.max_tokens,
+                "temperature": self.temperature,
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+        return data["choices"][0]["message"]["content"]

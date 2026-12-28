@@ -20,7 +20,7 @@
       "y": 70,
       "w": 200,
       "h": 105,
-      "label": "system rules",
+      "label": "system message",
       "color": "ink",
       "icon": "prompt"
     },
@@ -130,5 +130,5 @@
       "dashed": false
     }
   ],
-  "caption": "One POST, one JSON reply. Read all three parts of the reply, not just the text."
+  "caption": "One POST, one JSON reply. Read all three parts of the reply, not only the text."
 }

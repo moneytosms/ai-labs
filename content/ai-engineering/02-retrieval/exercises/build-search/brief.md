@@ -1,16 +1,22 @@
-# Search the manuals and score the search
+# Better search: rare words and short chunks
 
-Mechanics get torque values from the wrong bike. Before any model is involved, build a search that finds the right chunk and a number that says how often it does. Work in `search.py`. A chunk is `{"id": ..., "text": ...}`, and `manuals.py` has some to try. Use the given `tokenize`.
+Your warm-up counted shared words. `search.py` does exactly that, and everything around it is written: reading the chunks, sorting by score, dropping zeros. You rewrite one function, `score`.
 
 [[scene: search]]
 
-`search(chunks, query, k=3)` returns up to `k` chunk ids, best first:
+Press Check first. Three tests pass and two fail:
 
-- Score by terms, with BM25 or TF-IDF, written by hand.
-- A rare query word counts for more than a common one.
-- A long chunk must not win just for being long: take chunk length into account.
-- A chunk sharing no word with the query is never returned. If none shares a word, return `[]`.
+- **A rare word should count for more.** "derailleur" in one chunk says more than "bolt" in most of them.
+- **A long chunk should not win for being long.** The same match in a short chunk says more.
 
-`recall_at_k(chunks, cases, k)` takes cases like `{"question": ..., "relevant": [ids]}`. For each case, find the share of its relevant ids that `search` returns in the top `k`. Return the mean over cases.
+Use the BM25 formula from the lesson (the worked example there is a good place to start). `score` gets:
 
-When the tests pass, `lab run` prints recall on the sample questions, then answers a question from the manuals using your real endpoint.
+| Name | What it is |
+|---|---|
+| `query_words` | the question's different words |
+| `chunk_words` | this chunk's words, repeats included |
+| `all_chunks` | the word list of every chunk |
+
+Add up one value per query word that is in the chunk. `math.log` is the `ln` in the formula.
+
+**Success:** Check shows `5 passed`. Then `lab run build-search` prints your recall on sample questions and answers one using your real model.
