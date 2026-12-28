@@ -1,0 +1,73 @@
+import shutil
+
+import pytest
+
+from ailabs import checks
+from ailabs.checks import check
+from ailabs.verify import verify_exercise, verify_lesson
+
+LESSON = "demo/01-adding"
+
+
+def test_fixture_course_passes_the_gate(course):
+    lesson = course.lesson(LESSON)
+    assert verify_lesson(lesson) == []
+    assert [p for ex in lesson.exercises for p in verify_exercise(ex)] == []
+
+
+def test_gate_rejects_a_starter_that_already_passes(course, tmp_path):
+    ex = course.exercise(f"{LESSON}/build-add")
+    copy = tmp_path / "ex"
+    shutil.copytree(ex.path, copy)
+    shutil.copytree(copy / "solution", copy / "starter", dirs_exist_ok=True)
+    broken = type(ex)(ex.id, ex.kind, ex.title, ex.minutes, copy, ex.hints)
+    assert "already passes" in verify_exercise(broken)[0]
+
+
+def test_edited_tests_in_the_workspace_are_ignored(course, tmp_path):
+    ex = course.exercise(f"{LESSON}/build-add")
+    work = tmp_path / "work"
+    shutil.copytree(ex.starter, work)
+    (work / "test_calc.py").write_text("def test_nothing():\n    pass\n")
+    assert not check(ex, work).passed
+
+
+def test_endless_loop_is_stopped(course, tmp_path, monkeypatch):
+    monkeypatch.setattr(checks, "TIMEOUT_SECONDS", 2)
+    ex = course.exercise(f"{LESSON}/build-add")
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "calc.py").write_text("while True:\n    pass\n")
+    result = check(ex, tmp_path / "work")
+    assert not result.passed and "Stopped after 2s" in result.summary
+
+
+@pytest.mark.parametrize(
+    ("answer", "passed"),
+    [
+        ('[[finding]]\nfile = "calc.py"\nline = 2\nwhy = "shared mutable default list"', True),
+        ('[[finding]]\nfile = "calc.py"\nline = 2\nwhy = "bad"', False),
+        ('[[finding]]\nfile = "calc.py"\nline = 3\nwhy = "shared mutable default list"', False),
+        ("not toml", False),
+        ("finding = 3", False),
+    ],
+)
+def test_review(course, tmp_path, answer, passed):
+    (tmp_path / "answer.toml").write_text(answer)
+    assert check(course.exercise(f"{LESSON}/review-add"), tmp_path).passed is passed
+
+
+def test_review_rejects_marking_every_line(course, tmp_path):
+    finding = '[[finding]]\nfile = "calc.py"\nline = {}\nwhy = "this line looks suspicious"\n'
+    (tmp_path / "answer.toml").write_text("".join(finding.format(n) for n in range(1, 7)))
+    assert not check(course.exercise(f"{LESSON}/review-add"), tmp_path).passed
+
+
+def test_design_needs_words_and_all_grades(course, tmp_path):
+    ex = course.exercise(f"{LESSON}/design-add")
+    (tmp_path / "design.md").write_text("# Title words do not count\n<!-- nor\nthis -->\n")
+    assert "0 words" in check(ex, tmp_path).summary
+    (tmp_path / "design.md").write_text("one two three four five")
+    (tmp_path / "grades.toml").write_text('[grades]\noverflow = "met"')
+    assert check(ex, tmp_path).summary == "1 of 2 criteria graded"
+    (tmp_path / "grades.toml").write_text('[grades]\noverflow = "met"\nerrors = "missed"')
+    assert check(ex, tmp_path).passed

@@ -1,0 +1,4 @@
+[[finding]]
+file = "calc.py"
+line = 1
+why = "The default list is shared between calls."

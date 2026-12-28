@@ -1,0 +1,6 @@
+[[flaw]]
+file = "calc.py"
+start = 1
+end = 2
+title = "Shared default list"
+why = "The default list is created once and shared by every call."

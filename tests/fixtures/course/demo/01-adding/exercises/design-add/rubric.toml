@@ -1,0 +1,11 @@
+min_words = 5
+
+[[criterion]]
+id = "overflow"
+text = "Handles big numbers"
+look_for = "Look for a stated limit."
+
+[[criterion]]
+id = "errors"
+text = "Handles bad input"
+look_for = "Look for what callers get back."

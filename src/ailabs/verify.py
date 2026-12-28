@@ -1,0 +1,107 @@
+"""The gate: prove that content is well formed and every exercise really works."""
+
+import shutil
+import sys
+import tempfile
+import tomllib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from ailabs.checks import check
+from ailabs.course import ContentError, Exercise, Lesson, load_course
+
+MIN_QUIZ = 3
+THEORY_WORDS = (600, 1500)
+
+
+def verify_lesson(lesson: Lesson) -> list[str]:
+    """Problems with a lesson's own files. Exercises are verified separately."""
+    problems = []
+    if len(lesson.quiz) < MIN_QUIZ:
+        problems.append(f"needs at least {MIN_QUIZ} quiz questions")
+    if len({q.id for q in lesson.quiz}) != len(lesson.quiz):
+        problems.append("quiz question ids must be unique")
+    for q in lesson.quiz:
+        if not 0 <= q.answer < len(q.options):
+            problems.append(f"{q.id}: answer is not an option")
+    if not lesson.objectives:
+        problems.append("needs objectives")
+    if not lesson.exercises:
+        problems.append("needs exercises")
+    if not (lesson.path / "theory.md").is_file():
+        return [f"{lesson.id}: {p}" for p in [*problems, "theory.md is missing"]]
+    words = len(lesson.theory.split())
+    if not THEORY_WORDS[0] <= words <= THEORY_WORDS[1]:
+        problems.append(f"theory.md has {words} words, expected {THEORY_WORDS}")
+    if '<details class="predict">' not in lesson.theory:
+        problems.append("theory.md needs a predict block")
+    if "## Where it breaks" not in lesson.theory:
+        problems.append("theory.md needs a '## Where it breaks' section")
+    return [f"{lesson.id}: {p}" for p in problems]
+
+
+def verify_exercise(exercise: Exercise) -> list[str]:
+    needed = {"review": "flaws.toml", "design": "rubric.toml"}.get(exercise.kind, "tests")
+    missing = [n for n in ("brief.md", "starter", "solution", needed) if not _exists(exercise, n)]
+    if missing:
+        return [f"{exercise.id}: missing {', '.join(missing)}"]
+    problems = []
+    if exercise.kind in ("build", "debug") and len(exercise.hints) != 3:
+        problems.append("needs exactly 3 hints")
+    if exercise.kind == "review":
+        problems += _flaw_problems(exercise)
+    if not problems:
+        with tempfile.TemporaryDirectory(prefix="ailabs-gate-") as tmp:
+            work = Path(tmp) / "work"
+            shutil.copytree(exercise.starter, work)
+            before = check(exercise, work)
+            if before.passed:
+                problems.append("the untouched starter already passes")
+            elif "error" in before.summary.lower() and "failed" not in before.summary.lower():
+                problems.append(f"the starter crashes instead of failing tests: {before.summary}")
+            shutil.copytree(exercise.solution, work, dirs_exist_ok=True)
+            after = check(exercise, work)
+            if not after.passed:
+                problems.append(f"the solution fails: {after.summary}\n{after.output}")
+    return [f"{exercise.id}: {p}" for p in problems]
+
+
+def _exists(exercise: Exercise, name: str) -> bool:
+    return (exercise.path / name).exists()
+
+
+def _flaw_problems(exercise: Exercise) -> list[str]:
+    problems = []
+    for flaw in tomllib.loads((exercise.path / "flaws.toml").read_text()).get("flaw", []):
+        file = exercise.starter / flaw["file"]
+        if not file.is_file():
+            problems.append(f"flaw file {flaw['file']} is not in starter/")
+        elif not 1 <= flaw["start"] <= flaw["end"] <= len(file.read_text().splitlines()):
+            problems.append(f"flaw {flaw['title']!r} has lines outside {flaw['file']}")
+    return problems
+
+
+def main(argv: list[str] | None = None) -> int:
+    wanted = sys.argv[1:] if argv is None else argv
+    try:
+        course = load_course()
+        lessons = [course.lesson(i) for i in wanted] if wanted else course.lessons
+    except ContentError as e:
+        print(e)
+        return 1
+    except KeyError as e:
+        print(f"No lesson {e}. Known: {', '.join(x.id for x in course.lessons) or 'none'}")
+        return 1
+    exercises = [ex for lesson in lessons for ex in lesson.exercises]
+    problems = [p for lesson in lessons for p in verify_lesson(lesson)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for found in pool.map(verify_exercise, exercises):
+            problems += found
+    for problem in problems:
+        print(f"FAIL {problem}")
+    print(f"{len(lessons)} lessons, {len(exercises)} exercises, {len(problems)} problems")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

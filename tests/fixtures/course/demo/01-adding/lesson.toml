@@ -1,0 +1,52 @@
+title = "Adding"
+summary = "How to add."
+minutes = 20
+objectives = ["Add two numbers"]
+sources = ["https://docs.python.org/3/"]
+
+[[quiz]]
+id = "q1"
+prompt = "What is 1 + 1?"
+options = ["1", "2", "3", "4"]
+answer = 1
+why = "Because 1 + 1 is 2."
+
+[[quiz]]
+id = "q2"
+prompt = "What is 1 + 2?"
+options = ["1", "2", "3", "4"]
+answer = 2
+why = "Because 1 + 2 is 3."
+
+[[quiz]]
+id = "q3"
+prompt = "What is 1 + 3?"
+options = ["1", "2", "3", "4"]
+answer = 3
+why = "Because 1 + 3 is 4."
+
+[[exercise]]
+slug = "build-add"
+kind = "build"
+title = "Demo build"
+minutes = 5
+hints = ["a", "b", "c"]
+
+[[exercise]]
+slug = "debug-add"
+kind = "debug"
+title = "Demo debug"
+minutes = 5
+hints = ["a", "b", "c"]
+
+[[exercise]]
+slug = "review-add"
+kind = "review"
+title = "Demo review"
+minutes = 5
+
+[[exercise]]
+slug = "design-add"
+kind = "design"
+title = "Demo design"
+minutes = 5
