@@ -149,7 +149,11 @@ def cmd_list(args: argparse.Namespace) -> int:
 
 
 def cmd_next(args: argparse.Namespace) -> int:
-    ex = next_exercise(load_course(), _workspace().events())
+    course = load_course()
+    if not course.exercises:
+        print("This course has no exercises yet.")
+        return 0
+    ex = next_exercise(course, _workspace().events())
     if ex is None:
         print("Every exercise is passed.")
         return 0
@@ -160,11 +164,12 @@ def cmd_next(args: argparse.Namespace) -> int:
 
 def cmd_read(args: argparse.Namespace) -> int:
     lesson = _find(load_course().lessons, args.lesson, "lesson")
-    print(_plain_theory(lesson))
+    print(_expand(lesson, lesson.theory))
     return 0
 
 
-def _plain_theory(lesson: Lesson) -> str:
+def _expand(lesson: Lesson, text: str) -> str:
+    """Replace scene and exercise lines with plain text. Used for theory and briefs."""
     titles = {ex.id: ex.title for ex in lesson.exercises}
 
     def scene(match: re.Match) -> str:
@@ -174,21 +179,26 @@ def _plain_theory(lesson: Lesson) -> str:
         except FileNotFoundError as e:
             raise ContentError(f"{lesson.path}: no scene file for {name!r}") from e
         lines = [f"Scene: {data['title']}"]
-        lines += [f"  {n}. {step['say']}" for n, step in enumerate(data["steps"], 1)]
+        if "steps" in data:  # animated: captions in order
+            lines += [f"  {n}. {step['say']}" for n, step in enumerate(data["steps"], 1)]
+        else:  # still: one caption
+            lines.append(f"  {data['caption']}")
         return "\n".join(lines)
 
     def exercise(match: re.Match) -> str:
         ex_id = f"{lesson.id}/{match.group(1)}"
         return f"Exercise: {titles.get(ex_id, match.group(1))}. Run: lab open {ex_id}"
 
-    text = SCENE_MARK.sub(scene, lesson.theory)
+    text = SCENE_MARK.sub(scene, text)
     return EXERCISE_MARK.sub(exercise, text).strip()
 
 
 def cmd_open(args: argparse.Namespace) -> int:
-    ex = _find(load_course().exercises, args.exercise, "exercise")
+    course = load_course()
+    ex = _find(course.exercises, args.exercise, "exercise")
+    lesson = course.lesson(ex.id.rpartition("/")[0])
     path = _workspace().open_exercise(ex)
-    print(ex.brief.rstrip())
+    print(_expand(lesson, ex.brief).rstrip())
     print(f"\nFiles: {path}")
     print(f"Run: lab check {ex.id}")
     return 0

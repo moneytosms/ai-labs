@@ -7,6 +7,7 @@ import pytest
 
 from ailabs import cli, sync
 from ailabs.config import config_file, load_settings, save_settings
+from ailabs.course import Course
 from ailabs.progress import passed_ids
 from ailabs.sync import SyncResult
 from ailabs.workspace import Workspace
@@ -93,6 +94,22 @@ def test_read_prints_scene_captions_and_exercise_lines(course_fixture, capsys):
     assert "Scene: Adding two numbers" in out
     assert "  1. " in out and "  2. " in out
     assert f"Exercise: Demo build. Run: lab open {BUILD}" in out
+    assert "[[" not in out
+
+
+def test_read_prints_a_still_as_its_title_and_caption(course_fixture, capsys):
+    assert run("read", "01-adding") == 0
+    out = capsys.readouterr().out
+    assert "Scene: Where adding happens\n  You ask, a service adds, a store remembers." in out
+    assert "Scene: How full the number is\n  Two of ten digits are used." in out
+
+
+def test_brief_markers_expand_like_theory(course_fixture):
+    lesson = course_fixture.lesson(LESSON)
+    text = "Look first.\n\n[[scene: budget]]\n\n[[exercise: debug-add]]"
+    out = cli._expand(lesson, text)
+    assert "Scene: How full the number is\n  Two of ten digits are used." in out
+    assert f"Exercise: Demo debug. Run: lab open {DEBUG}" in out
     assert "[[" not in out
 
 
@@ -317,7 +334,7 @@ def test_reset_keeps_the_old_files(workspace, capsys):
     capsys.readouterr()
     assert run("reset", BUILD) == 0
     assert "Starter restored" in capsys.readouterr().out
-    kept = [p.read_text() for p in workspace.rglob("*.old-*")]
+    kept = [(p / "calc.py").read_text() for p in workspace.rglob("build-add.old-*")]
     assert "# my work\n" in kept
 
 
@@ -368,3 +385,9 @@ def test_quiz_stops_cleanly_at_end_of_input(workspace, monkeypatch, capsys):
 def test_save_without_a_remote_succeeds(workspace, capsys):
     assert run("save") == 0
     assert "Traceback" not in capsys.readouterr().err
+
+
+def test_next_says_when_the_course_has_no_exercises(workspace, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "load_course", lambda: Course([]))
+    assert run("next") == 0
+    assert "no exercises yet" in capsys.readouterr().out
