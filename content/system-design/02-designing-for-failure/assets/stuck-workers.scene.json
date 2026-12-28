@@ -1,0 +1,132 @@
+{
+  "title": "A slow model takes the whole booking site down",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "chat",
+      "shape": "icon",
+      "x": 20,
+      "y": 40,
+      "w": 160,
+      "h": 110,
+      "label": "Assistant",
+      "color": "teal",
+      "icon": "chat"
+    },
+    {
+      "id": "cust",
+      "shape": "icon",
+      "x": 20,
+      "y": 300,
+      "w": 160,
+      "h": 110,
+      "label": "Booking",
+      "color": "blue",
+      "icon": "customer"
+    },
+    {
+      "id": "site",
+      "shape": "icon",
+      "x": 340,
+      "y": 160,
+      "w": 180,
+      "h": 130,
+      "label": "20 workers",
+      "color": "ink",
+      "icon": "server"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 690,
+      "y": 40,
+      "w": 170,
+      "h": 120,
+      "label": "Model: 2 s",
+      "color": "ink",
+      "icon": "robot"
+    },
+    {
+      "id": "fire",
+      "shape": "icon",
+      "x": 360,
+      "y": 10,
+      "w": 140,
+      "h": 110,
+      "label": "Site down",
+      "color": "red",
+      "icon": "fire"
+    }
+  ],
+  "edges": [
+    {
+      "id": "q",
+      "from": "chat",
+      "to": "site"
+    },
+    {
+      "id": "m",
+      "from": "site",
+      "to": "model"
+    },
+    {
+      "id": "b",
+      "from": "cust",
+      "to": "site"
+    }
+  ],
+  "steps": [
+    {
+      "say": "One assistant question a second, 2 seconds each: 2 of 20 workers are busy.",
+      "flow": [
+        "q",
+        "m"
+      ],
+      "label": {
+        "site": "20 workers\n2 busy"
+      }
+    },
+    {
+      "say": "The model slows to 40 seconds. Each question now holds its worker 20 times longer.",
+      "highlight": [
+        "model"
+      ],
+      "flow": [
+        "q",
+        "m"
+      ],
+      "label": {
+        "model": "Model: 40 s"
+      }
+    },
+    {
+      "say": "Within 20 seconds every worker is waiting on the model.",
+      "highlight": [
+        "site"
+      ],
+      "flow": [
+        "q"
+      ],
+      "label": {
+        "site": "20 workers\n20 busy"
+      }
+    },
+    {
+      "say": "A customer booking a repair needs no model, and still cannot get a worker.",
+      "show": [
+        "fire"
+      ],
+      "highlight": [
+        "cust",
+        "fire"
+      ],
+      "flow": [
+        "b"
+      ],
+      "label": {
+        "cust": "Waiting"
+      }
+    }
+  ]
+}

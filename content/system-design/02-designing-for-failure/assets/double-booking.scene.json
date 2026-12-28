@@ -1,0 +1,111 @@
+{
+  "title": "Without a key, a retry books twice",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "client",
+      "shape": "icon",
+      "x": 20,
+      "y": 160,
+      "w": 170,
+      "h": 120,
+      "label": "Your client",
+      "color": "blue",
+      "icon": "laptop"
+    },
+    {
+      "id": "api",
+      "shape": "icon",
+      "x": 370,
+      "y": 160,
+      "w": 170,
+      "h": 120,
+      "label": "Booking API",
+      "color": "ink",
+      "icon": "api"
+    },
+    {
+      "id": "db",
+      "shape": "icon",
+      "x": 700,
+      "y": 160,
+      "w": 170,
+      "h": 120,
+      "label": "9:00 free",
+      "color": "ink",
+      "icon": "calendar"
+    },
+    {
+      "id": "lost",
+      "shape": "icon",
+      "x": 190,
+      "y": 300,
+      "w": 170,
+      "h": 120,
+      "label": "reply lost",
+      "color": "red",
+      "icon": "lost-letter"
+    },
+    {
+      "id": "twice",
+      "shape": "icon",
+      "x": 700,
+      "y": 10,
+      "w": 170,
+      "h": 120,
+      "label": "two bikes!",
+      "color": "red",
+      "icon": "twice-booked"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ask",
+      "from": "client",
+      "to": "api",
+      "label": "book"
+    },
+    {
+      "id": "save",
+      "from": "api",
+      "to": "db",
+      "label": "save"
+    }
+  ],
+  "steps": [
+    {
+      "say": "The client asks for Monday 9:00. The API saves it.",
+      "flow": [
+        "ask",
+        "save"
+      ],
+      "label": {
+        "db": "9:00 booked"
+      }
+    },
+    {
+      "say": "The reply never arrives. The client only knows that it timed out.",
+      "show": [
+        "lost"
+      ],
+      "highlight": [
+        "lost",
+        "client"
+      ]
+    },
+    {
+      "say": "It retries. The API cannot tell a retry from a new booking.",
+      "show": [
+        "twice"
+      ],
+      "highlight": [
+        "twice"
+      ],
+      "flow": [
+        "ask",
+        "save"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+title = "Scoping: from \"we want AI\" to one slice"
+summary = "Turn a vague wish into one measurable piece of work, with a baseline and a cheap test."
+minutes = 75
+needs = ["ai-engineering/04-evals"]
+objectives = [
+  "Compute a baseline for volume, time and accuracy from a messy ticket export",
+  "Pick one slice to automate and state the success number before building",
+  "Name the riskiest assumption and a cheap way to test it",
+]
+sources = [
+  "https://developers.google.com/machine-learning/guides/rules-of-ml",
+  "https://www.anthropic.com/engineering/building-effective-agents",
+  "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+]
+
+[[term]]
+name = "ticket"
+meaning = "One line in the desk's log: who asked what, and how long it took. Like one row in a spreadsheet."
+
+[[term]]
+name = "slice"
+meaning = "A small piece of the whole job that you can finish and measure, like fixing one bike before promising the whole rack."
+
+[[term]]
+name = "baseline"
+meaning = "How things are today, written down as a number, so you can tell later whether anything got better."
+
+[[term]]
+name = "target"
+meaning = "The number you hope to reach, and by when."
+
+[[term]]
+name = "guard metric"
+meaning = "Something that must not get worse while you chase the target, such as wrong answers to customers."
+
+[[term]]
+name = "coverage"
+meaning = "Out of all the questions, the share a rule or model dares to answer."
+
+[[term]]
+name = "accuracy"
+meaning = "Out of the answers it gave, the share that were right."
+
+[[quiz]]
+id = "first-step"
+prompt = "Spoke's operations lead says \"we want AI for the front desk\". What do you do first?"
+options = [
+  "Prototype a chat assistant so they have something to react to",
+  "Watch the desk work and count where the minutes go",
+  "Ask them which model and budget they prefer",
+  "Write a list of every feature the desk might use",
+]
+answer = 1
+why = "Without knowing where time goes you cannot pick a slice or prove it helped. A prototype first is tempting, but people then react to the demo instead of the problem."
+
+[[quiz]]
+id = "baseline-when"
+prompt = "Why record the baseline before building anything?"
+options = [
+  "So the model has training data",
+  "Because afterwards the old process has changed and 'better' has nothing to compare with",
+  "Because it is faster than recording it later",
+  "So the success number can be chosen to match what was built",
+]
+answer = 1
+why = "Once the tool is in use you can no longer measure the desk without it. Choosing the target after seeing the result is the failure this prevents."
+
+[[quiz]]
+id = "riskiest"
+prompt = "Which assumption should you test first?"
+options = [
+  "The one that is easiest to test",
+  "The one the sponsor cares most about",
+  "The one most likely to be false and that would sink the project if it were",
+  "Whether the user interface looks right",
+]
+answer = 2
+why = "Rank by damage times doubt. An easy test of something you already believe feels like progress and changes no decision."
+
+[[quiz]]
+id = "boring"
+prompt = "A keyword rule handles 60% of tickets correctly. What does that mean for a model-based version?"
+options = [
+  "The model is unnecessary",
+  "The model must beat the rule by enough to pay for its cost and failure modes",
+  "The rule should be thrown away once the model exists",
+  "The model only needs to reach 60%",
+]
+answer = 1
+why = "The non-AI option is the bar to clear. Matching it buys nothing while adding cost, latency and unpredictable answers."
+
+[[exercise]]
+slug = "warmup-label"
+kind = "build"
+title = "Warm-up: one label, one spelling"
+minutes = 5
+hints = [
+  "Look at the example in the brief: what changed between the input and the output?",
+  "Python strings have a method that removes outer spaces and another that makes lowercase.",
+  "Return raw.strip().lower().",
+]
+
+[[exercise]]
+slug = "build-clean"
+kind = "build"
+title = "Clean the export"
+minutes = 15
+hints = [
+  "Look at rule 2 first and write only normalise_label. Run the check: the label tests should pass before you move on. Then dates, then clean.",
+  "In clean, make a dict keyed by id so a later line replaces an earlier one. Missing minutes can only be filled after every line is read, because you need the median of the known ones.",
+  "Pass 1: latest = {row['id']: row for row in rows}. Pass 2: collect known minutes per category. Pass 3: build each Ticket, using median(...) where minutes are missing. Raise ValueError if there are rows but no known minutes.",
+]
+
+[[exercise]]
+slug = "build-baseline"
+kind = "build"
+title = "Count the desk, then try a plain rule"
+minutes = 20
+hints = [
+  "Look at the letter-counting example in the brief: totals has the same shape. Get it passing before you start classify.",
+  "In classify, collect every category that matches, then look at how many you got. In score, make one list of tickets that got an answer, and a smaller one that also has a real label.",
+  "best_target: take totals(tickets), drop 'unlabelled' and 'complaint', and pick with min(candidates, key=lambda c: (-candidates[c], c)).",
+]
+
+[[exercise]]
+slug = "design-scope"
+kind = "design"
+title = "Write the scoping memo"
+minutes = 20
+hints = [
+  "Look at Kim's answers about how a status question is handled today. Something there changes the plan.",
+  "Notice where two people disagree, and write down both. Then ask: which number would settle it, and how would you get it this week?",
+  "Pick status questions at a few shops. The screen is only updated at closing time, so test that before building, and compare with an automatic text.",
+]

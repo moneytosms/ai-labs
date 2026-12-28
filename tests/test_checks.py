@@ -75,3 +75,21 @@ def test_design_needs_words_and_all_grades(course, tmp_path):
     assert "There is no criterion called speed" in check(ex, tmp_path).details
     (tmp_path / "grades.toml").write_text('[grades]\noverflow = "met"\nerrors = "missed"')
     assert check(ex, tmp_path).passed
+
+
+def test_first_failure_shows_one_problem(course, tmp_path):
+    ex = course.exercise(f"{LESSON}/debug-add")
+    shutil.copytree(ex.path, tmp_path / "ex")
+    tests = tmp_path / "ex" / "tests" / "test_calc.py"
+    tests.write_text(tests.read_text() + "\n\ndef test_second():\n    assert add(5, 5) == 10\n")
+    two = type(ex)(ex.id, ex.kind, ex.title, ex.minutes, tmp_path / "ex", ex.hints)
+    result = check(two, two.starter)
+    assert "2 failed" in result.summary
+    assert "assert -1 == 3" in result.first_failure
+    assert "== 10" not in result.first_failure and "short test summary" not in result.first_failure
+
+
+def test_first_failure_for_code_that_does_not_load(course, tmp_path):
+    (tmp_path / "calc.py").write_text("def add(a, b)\n")
+    result = check(course.exercise(f"{LESSON}/build-add"), tmp_path)
+    assert "SyntaxError" in result.first_failure

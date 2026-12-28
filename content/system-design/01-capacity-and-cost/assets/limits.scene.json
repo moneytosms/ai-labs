@@ -1,0 +1,122 @@
+{
+  "title": "One busy minute fills the output limit first",
+  "width": 880,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "shops",
+      "shape": "icon",
+      "x": 20,
+      "y": 150,
+      "w": 150,
+      "h": 120,
+      "label": "60 calls\nin a minute",
+      "color": "blue",
+      "icon": "crowd"
+    },
+    {
+      "id": "rpm",
+      "shape": "meter",
+      "x": 320,
+      "y": 50,
+      "w": 380,
+      "h": 50,
+      "label": "requests 60 of 80",
+      "color": "teal",
+      "value": 0.75
+    },
+    {
+      "id": "itpm",
+      "shape": "meter",
+      "x": 320,
+      "y": 185,
+      "w": 380,
+      "h": 50,
+      "label": "input 60k of 100k",
+      "color": "teal",
+      "value": 0.6
+    },
+    {
+      "id": "otpm",
+      "shape": "meter",
+      "x": 320,
+      "y": 320,
+      "w": 380,
+      "h": 50,
+      "label": "output 30k of 20k",
+      "color": "red",
+      "value": 1.0
+    },
+    {
+      "id": "no",
+      "shape": "icon",
+      "x": 740,
+      "y": 290,
+      "w": 120,
+      "h": 110,
+      "label": "429",
+      "color": "red",
+      "icon": "cross"
+    }
+  ],
+  "edges": [
+    {
+      "id": "r",
+      "from": "shops",
+      "to": "rpm"
+    },
+    {
+      "id": "i",
+      "from": "shops",
+      "to": "itpm"
+    },
+    {
+      "id": "o",
+      "from": "shops",
+      "to": "otpm"
+    }
+  ],
+  "steps": [
+    {
+      "say": "At the Monday peak, 60 calls arrive in a minute. Each draws on three limits.",
+      "highlight": [
+        "shops"
+      ]
+    },
+    {
+      "say": "Requests: 75% used. Fine.",
+      "show": [
+        "r",
+        "rpm"
+      ],
+      "flow": [
+        "r"
+      ]
+    },
+    {
+      "say": "Uncached input, the biggest token count: 60% used. Fine.",
+      "show": [
+        "i",
+        "itpm"
+      ],
+      "flow": [
+        "i"
+      ]
+    },
+    {
+      "say": "Output, the smallest count, is 150% of its limit. Calls are rejected.",
+      "show": [
+        "o",
+        "otpm",
+        "no"
+      ],
+      "highlight": [
+        "otpm",
+        "no"
+      ],
+      "flow": [
+        "o"
+      ]
+    }
+  ]
+}

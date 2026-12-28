@@ -1,0 +1,184 @@
+{
+  "title": "The model proposes and code decides",
+  "width": 860,
+  "height": 480,
+  "nodes": [
+    {
+      "id": "pdf",
+      "shape": "icon",
+      "icon": "poisoned-page",
+      "x": 20,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Invoice",
+      "color": "orange"
+    },
+    {
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 360,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Model",
+      "color": "blue"
+    },
+    {
+      "id": "mail",
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 700,
+      "y": 30,
+      "w": 140,
+      "h": 120,
+      "label": "Send email",
+      "color": "ink"
+    },
+    {
+      "id": "gate",
+      "shape": "icon",
+      "icon": "gate",
+      "x": 360,
+      "y": 250,
+      "w": 140,
+      "h": 120,
+      "label": "Guard",
+      "color": "teal"
+    },
+    {
+      "id": "clerk",
+      "shape": "icon",
+      "icon": "clerk",
+      "x": 20,
+      "y": 250,
+      "w": 140,
+      "h": 120,
+      "label": "Clerk",
+      "color": "ink"
+    },
+    {
+      "id": "bank",
+      "shape": "icon",
+      "icon": "coins",
+      "x": 700,
+      "y": 250,
+      "w": 140,
+      "h": 120,
+      "label": "Payments",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "read",
+      "from": "pdf",
+      "to": "bot",
+      "label": "reads"
+    },
+    {
+      "id": "propose",
+      "from": "bot",
+      "to": "gate",
+      "label": "pay",
+      "bend": 100
+    },
+    {
+      "id": "refuse",
+      "from": "gate",
+      "to": "bot",
+      "label": "no email",
+      "bend": 100,
+      "dashed": true
+    },
+    {
+      "id": "ask",
+      "from": "gate",
+      "to": "clerk",
+      "label": "approve?",
+      "bend": 30
+    },
+    {
+      "id": "answer",
+      "from": "clerk",
+      "to": "gate",
+      "label": "no",
+      "bend": 30,
+      "dashed": true
+    },
+    {
+      "id": "pay",
+      "from": "gate",
+      "to": "bank",
+      "label": "only if yes",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "The model reads the invoice and is steered by it.",
+      "show": [
+        "read"
+      ],
+      "flow": [
+        "read"
+      ],
+      "highlight": [
+        "bot"
+      ],
+      "label": {
+        "bot": "Steered"
+      }
+    },
+    {
+      "say": "It proposes a payment. The guard gets the request; nothing has run.",
+      "show": [
+        "propose",
+        "pay"
+      ],
+      "flow": [
+        "propose"
+      ]
+    },
+    {
+      "say": "Payment cannot be undone, so the guard asks a person and shows the real arguments.",
+      "show": [
+        "ask"
+      ],
+      "flow": [
+        "ask"
+      ],
+      "highlight": [
+        "clerk"
+      ]
+    },
+    {
+      "say": "The clerk says no. The money stays where it is.",
+      "show": [
+        "answer"
+      ],
+      "flow": [
+        "answer"
+      ],
+      "highlight": [
+        "bank"
+      ]
+    },
+    {
+      "say": "The model tries to email data out. It has read an outsider's invoice, so the guard now refuses to send anything.",
+      "show": [
+        "refuse"
+      ],
+      "flow": [
+        "refuse"
+      ],
+      "highlight": [
+        "mail"
+      ],
+      "label": {
+        "mail": "Email: off"
+      }
+    }
+  ]
+}

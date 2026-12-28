@@ -1,0 +1,173 @@
+{
+  "title": "Where the minutes of one status call go",
+  "width": 860,
+  "height": 460,
+  "nodes": [
+    {
+      "id": "cust",
+      "shape": "icon",
+      "icon": "customer",
+      "x": 20,
+      "y": 40,
+      "w": 140,
+      "h": 120,
+      "label": "Customer",
+      "color": "ink"
+    },
+    {
+      "id": "clerk",
+      "shape": "icon",
+      "icon": "clerk",
+      "x": 300,
+      "y": 40,
+      "w": 140,
+      "h": 120,
+      "label": "Kim",
+      "color": "blue"
+    },
+    {
+      "id": "screen",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 680,
+      "y": 40,
+      "w": 160,
+      "h": 120,
+      "label": "Screen",
+      "color": "ink"
+    },
+    {
+      "id": "mech",
+      "shape": "icon",
+      "icon": "mechanic",
+      "x": 680,
+      "y": 300,
+      "w": 160,
+      "h": 120,
+      "label": "Sam",
+      "color": "teal"
+    },
+    {
+      "id": "rack",
+      "shape": "icon",
+      "icon": "pickup-rack",
+      "x": 300,
+      "y": 300,
+      "w": 170,
+      "h": 120,
+      "label": "Pickup rack",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "call",
+      "from": "cust",
+      "to": "clerk",
+      "label": "ready?",
+      "bend": 30
+    },
+    {
+      "id": "look",
+      "from": "clerk",
+      "to": "screen",
+      "label": "looks up",
+      "bend": 30
+    },
+    {
+      "id": "stale",
+      "from": "screen",
+      "to": "clerk",
+      "label": "in progress",
+      "bend": 30,
+      "dashed": true
+    },
+    {
+      "id": "walk",
+      "from": "clerk",
+      "to": "mech",
+      "label": "walks over"
+    },
+    {
+      "id": "see",
+      "from": "mech",
+      "to": "rack",
+      "label": "checks"
+    },
+    {
+      "id": "reply",
+      "from": "clerk",
+      "to": "cust",
+      "label": "yes",
+      "bend": 30,
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "A customer calls: is my bike ready?",
+      "show": [
+        "call"
+      ],
+      "flow": [
+        "call"
+      ]
+    },
+    {
+      "say": "Kim looks at the screen. It still says in progress.",
+      "show": [
+        "look",
+        "stale"
+      ],
+      "flow": [
+        "look",
+        "stale"
+      ],
+      "highlight": [
+        "screen"
+      ],
+      "label": {
+        "screen": "In progress"
+      }
+    },
+    {
+      "say": "Kim does not trust it and walks to the workshop.",
+      "show": [
+        "walk"
+      ],
+      "flow": [
+        "walk"
+      ],
+      "highlight": [
+        "mech"
+      ]
+    },
+    {
+      "say": "The bike has been on the pickup rack since ten.",
+      "show": [
+        "see"
+      ],
+      "flow": [
+        "see"
+      ],
+      "highlight": [
+        "rack"
+      ],
+      "label": {
+        "rack": "Done at 10:00"
+      }
+    },
+    {
+      "say": "Kim walks back and answers. The walk was the slow part, and no interview mentioned it.",
+      "show": [
+        "reply"
+      ],
+      "flow": [
+        "reply"
+      ],
+      "highlight": [
+        "clerk"
+      ]
+    }
+  ]
+}

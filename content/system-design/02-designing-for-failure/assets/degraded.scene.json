@@ -1,0 +1,117 @@
+{
+  "title": "What each feature does with the model gone",
+  "caption": "Decide before the outage. Booking never needed the model; answers shrink; summaries can wait.",
+  "width": 860,
+  "height": 500,
+  "nodes": [
+    {
+      "id": "down",
+      "shape": "icon",
+      "x": 30,
+      "y": 190,
+      "w": 170,
+      "h": 110,
+      "label": "Model down",
+      "color": "red",
+      "icon": "fire"
+    },
+    {
+      "id": "form",
+      "shape": "icon",
+      "x": 330,
+      "y": 30,
+      "w": 190,
+      "h": 110,
+      "label": "plain form",
+      "color": "green",
+      "icon": "browser"
+    },
+    {
+      "id": "cal",
+      "shape": "icon",
+      "x": 660,
+      "y": 30,
+      "w": 180,
+      "h": 110,
+      "label": "Booking works",
+      "color": "green",
+      "icon": "calendar"
+    },
+    {
+      "id": "find",
+      "shape": "icon",
+      "x": 330,
+      "y": 190,
+      "w": 190,
+      "h": 110,
+      "label": "search only",
+      "color": "teal",
+      "icon": "magnifier"
+    },
+    {
+      "id": "man",
+      "shape": "icon",
+      "x": 660,
+      "y": 190,
+      "w": 180,
+      "h": 110,
+      "label": "Manuals work",
+      "color": "green",
+      "icon": "book"
+    },
+    {
+      "id": "later",
+      "shape": "icon",
+      "x": 330,
+      "y": 350,
+      "w": 190,
+      "h": 110,
+      "label": "queue it",
+      "color": "orange",
+      "icon": "inbox"
+    },
+    {
+      "id": "sum",
+      "shape": "icon",
+      "x": 660,
+      "y": 350,
+      "w": 180,
+      "h": 110,
+      "label": "Summaries wait",
+      "color": "orange",
+      "icon": "page"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "down",
+      "to": "form"
+    },
+    {
+      "id": "b",
+      "from": "form",
+      "to": "cal"
+    },
+    {
+      "id": "c",
+      "from": "down",
+      "to": "find"
+    },
+    {
+      "id": "d",
+      "from": "find",
+      "to": "man"
+    },
+    {
+      "id": "f",
+      "from": "down",
+      "to": "later"
+    },
+    {
+      "id": "g",
+      "from": "later",
+      "to": "sum"
+    }
+  ]
+}
