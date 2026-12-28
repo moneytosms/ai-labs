@@ -14,6 +14,7 @@
   <script src="/static/runner.js" defer></script>
   {% if static %}<script src="/static/site.js" defer></script>{% endif %}
   <script type="module" src="/static/scene.js"></script>
+  {% block head %}{% endblock %}
 </head>
 <body{% block body %}{% endblock %}>
   <a class="skip" href="#main">Skip to content</a>
@@ -35,8 +36,10 @@
     </nav>
   </header>
   <p class="notice" id="sync" role="status" {% if not sync_problem %}hidden{% endif %}><strong>Sync problem:</strong> <span>{{ sync_problem }}</span> Your work is saved on this machine; you can keep going.</p>
+  {% block layout %}
   <main id="main">{% block main %}{% endblock %}</main>
   {% if static %}<footer class="site-footer">AI Labs. Free and open source, MIT licensed. <a href="https://github.com/moneytosms/ai-labs">Source on GitHub</a></footer>{% endif %}
   {% block drawer %}{% endblock %}
+  {% endblock %}
 </body>
 </html>

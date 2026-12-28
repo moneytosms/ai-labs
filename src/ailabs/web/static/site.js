@@ -29,6 +29,7 @@ function updateLessonMeter(node, id, exercises, countSelector, labelVerb) {
   const isDone = lessonDone(id, exercises);
   const count = isDone ? exercises.length : exercises.filter((ex) => done.has(ex)).length;
   node.classList.toggle("done", isDone);
+  node.classList.toggle("is-done", isDone);
   const counter = $(countSelector, node);
   if (counter) counter.textContent = `${count}/${exercises.length}`;
   const bar = $("progress.bar", node);

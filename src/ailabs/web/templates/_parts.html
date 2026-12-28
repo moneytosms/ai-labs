@@ -6,12 +6,34 @@
 </span>
 {%- endmacro %}
 
+{% macro icon_svg(paths, cls="art") -%}
+<svg class="{{ cls }}" viewBox="-4 -4 108 108" aria-hidden="true">
+  {% for p in paths %}<path class="art-path{% if p.fill %} fill{% endif %}" d="{{ p.d }}"/>{% endfor %}
+</svg>
+{%- endmacro %}
+
+{% macro drawn_tick(cls="drawn-tick") -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+  <path d="M4.5 12.8 L9.6 17.6 L19.8 6.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+{%- endmacro %}
+
 {% macro card(stop, color) -%}
-<section class="card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}">
-<p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}" {% if static %}hidden{% endif %}>{{ stop.state }}</span></p>
-<p class="card-title">{{ stop.title }}</p>
-<p class="actions"><a class="button primary" href="/exercise/{{ stop.id }}">Open</a> {% if not static %}<button type="button" data-check>Check</button>{% endif %}</p>
-<div class="result" role="status"></div>
+<section class="card exercise-card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" data-kind="{{ stop.kind }}" aria-label="Exercise: {{ stop.title }}">
+  <div class="exercise-frame" aria-hidden="true"></div>
+  <div class="exercise-inner">
+    <div class="exercise-aside">
+      {% if stop.icon %}<span class="exercise-icon" aria-hidden="true">{{ icon_svg(stop.icon, "kind-svg") }}</span>{% endif %}
+      <span class="exercise-marker">your turn</span>
+    </div>
+    <div class="exercise-body">
+      <p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span class="meta-time">{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}" {% if static %}hidden{% endif %}>{{ stop.state }}</span></p>
+      <p class="card-title">{{ stop.title }}</p>
+      {% if stop.blurb %}<p class="exercise-blurb">{{ stop.blurb }}</p>{% endif %}
+      <p class="actions"><a class="button primary exercise-open" href="/exercise/{{ stop.id }}">Open</a> {% if not static %}<button type="button" data-check>Check</button>{% endif %}</p>
+      <div class="result" role="status"></div>
+    </div>
+  </div>
 </section>
 {%- endmacro %}
 
@@ -20,6 +42,57 @@
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
   <span>Progress</span>
 </button>
+{%- endmacro %}
+
+{% macro lesson_sidebar_button() -%}
+<button type="button" class="wb-sidebar-toggle" data-sidebar-toggle aria-controls="lesson-sidebar" aria-expanded="true">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+  <span class="wb-toggle-label">Lessons</span>
+</button>
+{%- endmacro %}
+
+{% macro lesson_sidebar(nav, outline, current_id) -%}
+<div class="drawer-scrim" data-drawer-close></div>
+<aside class="wb-sidebar" id="lesson-sidebar" aria-label="Course lessons">
+  <div class="wb-sidebar-head">
+    <a class="wb-sidebar-brand" href="/">AI Labs</a>
+    <button type="button" class="icon-btn drawer-close" data-drawer-close aria-label="Close lessons">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <nav class="wb-toc" aria-label="Course table of contents">
+    {% for stage in nav %}
+    <section class="toc-stage">
+      <p class="toc-stage-title">{{ stage.number }}. {{ stage.title }}</p>
+      <ol class="toc-lessons">
+        {% for item in stage.lessons %}
+        <li class="toc-lesson{% if item.done %} is-done done{% endif %}{% if item.current %} is-current{% endif %}" data-nav-lesson="{{ item.id }}" data-exercises="{{ item.exercises|map(attribute='id')|join(' ') }}">
+          <a class="toc-lesson-row" href="/lesson/{{ item.id }}"{% if item.current %} aria-current="true"{% endif %}>
+            <span class="toc-num">{{ "%02d"|format(item.number) }}</span>
+            <span class="toc-icon" aria-hidden="true">{% if item.art %}{{ icon_svg(item.art, "toc-svg") }}{% endif %}</span>
+            <span class="toc-title">{{ item.title }}</span>
+            <span class="toc-check" aria-label="Done">{{ drawn_tick("toc-tick") }}</span>
+          </a>
+          {% if item.current and outline %}
+          <ol class="toc-parts" aria-label="In this lesson">
+            {% for part in outline %}
+            <li class="toc-part toc-part-{{ part.kind }}"{% if part.exercise_id %} data-stop="{{ part.exercise_id }}" data-state="{{ part.state }}"{% endif %}>
+              <a class="toc-part-link" href="#{{ part.id }}" data-toc-target="{{ part.id }}">
+                <span class="toc-part-title">{{ part.title }}</span>
+                {% if part.kind != "read" %}<span class="toc-part-kind">{{ part.kind }}</span>{% endif %}
+                {% if part.exercise_id %}<span class="stop-state sr-only">{% if not static %}{{ part.state }}{% endif %}</span>{% endif %}
+              </a>
+            </li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </nav>
+</aside>
 {%- endmacro %}
 
 {% macro drawer(nav, here) -%}
@@ -67,18 +140,37 @@
 </aside>
 {%- endmacro %}
 
-{% macro quiz(questions) %}
+{% macro quiz(questions, numbered=False) %}
 {% for q in questions %}
 <form class="question" data-question="{{ q.id }}" {% if static %}data-answer="{{ q.answer }}"{% endif %}>
   {% if static %}<template>{{ q.why|markdown }}</template>{% endif %}
-  <fieldset>
-    <legend>{{ q.prompt|markdown }}</legend>
-    {% for option in q.options %}
-    <label><input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}" required> <span>{{ option }}</span> <em class="mark"></em></label>
-    {% endfor %}
+  <fieldset class="quiz-fieldset">
+    <legend class="quiz-legend">{% if numbered %}<span class="quiz-num">{{ loop.index }}.</span>{% endif %}<span class="quiz-prompt">{{ q.prompt|markdown }}</span></legend>
+    <div class="quiz-options">
+      {% for option in q.options %}
+      <label class="quiz-option">
+        <input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}" required>
+        <span class="quiz-circle" aria-hidden="true">
+          <svg class="circle-ring" viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M14.2 3.4 C20.4 3.1, 24.8 7.8, 24.6 14.1 C24.4 20.5, 19.8 24.9, 13.7 24.6 C7.6 24.4, 3.2 19.7, 3.4 13.6 C3.6 7.9, 8.1 3.7, 14.2 3.4 Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="circle-tick" viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M7.5 14.6 L12.2 19.2 L20.8 9.2" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="circle-cross" viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M9.2 9.2 L18.8 18.8 M18.6 9.4 L9.4 18.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="quiz-option-text">{{ option }}</span>
+        <em class="mark"></em>
+      </label>
+      {% endfor %}
+    </div>
   </fieldset>
-  <button>Answer</button>
-  <div class="result" role="status"></div>
+  <div class="quiz-actions">
+    <button type="submit" class="quiz-submit">Check answer</button>
+    <div class="result" role="status"></div>
+  </div>
 </form>
 {% endfor %}
 {% endmacro %}

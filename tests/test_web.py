@@ -183,14 +183,57 @@ def test_map_with_no_lessons(ws):
     assert "No lessons yet." in client_for(Course([])).get("/").text
 
 
-def test_lesson_opens_with_its_words_and_marks_the_warm_up(client, ws):
+def test_lesson_opens_without_new_words_box_and_marks_the_warm_up(client, ws):
     page = client.get(f"/lesson/{LESSON}").text
-    assert "New words" in page and "What you get when you add." in page
-    assert page.index("New words") < page.index('class="scene"')
-    assert page.count(">Warm-up<") == 1
+    assert "New words" not in page
+    # Fixture theory does not mention "sum", so no margin note is shown for it.
+    assert "What you get when you add." not in page
+    main = page.split("<main", 1)[1]
+    assert main.count(">Warm-up<") == 1
     assert (
-        page.index('id="ex-build-add"') < page.index(">Warm-up<") < page.index('id="ex-debug-add"')
+        main.index('id="ex-build-add"') < main.index(">Warm-up<") < main.index('id="ex-debug-add"')
     )
+
+
+def test_lesson_marks_first_term_occurrence_in_prose_and_skips_code_links_headings():
+    from ailabs.course import Term
+
+    terms = [
+        Term("tool", "A Python function the model can ask for."),
+        Term("tool call", "A request to run a tool."),
+        Term("unused", "Never appears in the text."),
+        Term("secret", "Only inside predict."),
+    ]
+    raw = (
+        "<h2>About tools</h2>"
+        "<p>See <code>tool</code> and <a href='/x'>tool</a>. "
+        "Then use tools and a tool call. Tools again.</p>"
+        '<details class="predict"><summary>Predict: what is a secret?</summary>'
+        "<p>A secret stays hidden.</p></details>"
+    )
+    html, seen, headings = server._annotate_lesson_html(raw, terms)
+    assert [t.name for t in seen] == ["tool", "tool call"]
+    assert html.count('class="term-mark"') == 2
+    assert 'id="term-tool">tools</mark>' in html
+    assert 'id="term-tool-call">tool call</mark>' in html
+    assert "unused" not in html and "Never appears" not in html
+    assert "Only inside predict." not in html
+    assert headings == [{"id": "sec-about-tools", "title": "About tools"}]
+    assert "brush-line" in html
+
+
+def test_lesson_sidebar_outline_follows_page_order(course, ws):
+    client = client_for(course)
+    page = client.get(f"/lesson/{LESSON}").text
+    toc = page.split('class="toc-parts"', 1)[1].split("</ol>", 1)[0]
+    order = [
+        toc.index('href="#sec-where-it-breaks"'),
+        toc.index('href="#ex-review-add"'),
+        toc.index('href="#ex-design-add"'),
+        toc.index('href="#quiz"'),
+    ]
+    assert order == sorted(order)
+    assert ">review<" in toc and ">design<" in toc and ">quiz<" in toc
 
 
 def test_unmet_needs_are_mentioned_and_never_block(course, ws):
@@ -212,13 +255,16 @@ def test_unmet_needs_are_mentioned_and_never_block(course, ws):
 def test_lesson_places_cards_scene_and_quiz_inline(client, ws):
     page = client.get(f"/lesson/{LESSON}").text
     assert "[[" not in page
-    positions = [page.index(x) for x in ('class="scene"', 'id="ex-build-add"', "Where it breaks")]
+    main = page.split("<main", 1)[1]
+    positions = [
+        main.index(x) for x in ('class="scene"', 'id="ex-build-add"', 'id="sec-where-it-breaks"')
+    ]
     assert positions == sorted(positions)
-    assert f'data-scene="/lesson/{LESSON}/assets/adding.scene.json"' in page
-    assert "<li>The sum comes back.</li>" in page
+    assert f'data-scene="/lesson/{LESSON}/assets/adding.scene.json"' in main
+    assert "<li>The sum comes back.</li>" in main
     for slug in ("build-add", "debug-add", "review-add", "design-add"):
-        assert f'id="ex-{slug}"' in page
-    assert "Not started" in page and 'class="predict"' in page
+        assert f'id="ex-{slug}"' in main
+    assert "Not started" in main and 'class="predict"' in main
     assert "Because 1 + 1 is 2." not in page  # answers only after answering
 
 
@@ -574,5 +620,6 @@ def test_lesson_page_links_to_the_next_lesson(course, ws):
     second = replace(first, id="demo/02-more", title="More adding")
     longer = Course([replace(course.tracks[0], lessons=[first, second])])
     client = TestClient(create_app(longer), base_url="http://127.0.0.1")
-    assert "Next lesson: More adding" in client.get(f"/lesson/{first.id}").text
+    first_html = client.get(f"/lesson/{first.id}").text
+    assert "Next lesson:" in first_html and "More adding" in first_html
     assert "Next lesson:" not in client.get(f"/lesson/{second.id}").text

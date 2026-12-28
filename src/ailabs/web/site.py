@@ -24,6 +24,7 @@ ROOT_LINK = re.compile(r"""\b(href|src|data-scene)="/(?!/)""")
 def build(course: Course, out: Path, base: str = "") -> None:
     templates = Jinja2Templates(server.HERE / "templates")
     templates.env.filters["markdown"] = server.render_markdown
+    templates.env.filters["brush"] = server.brush_heading
     templates.env.globals["static"] = True
     base = base.rstrip("/")
 
@@ -42,20 +43,10 @@ def build(course: Course, out: Path, base: str = "") -> None:
     card = templates.env.get_template("_parts.html").module.card
 
     for lesson in course.path:
-        line = server._lesson_line(course, lesson, [])
-        cards = {stop["slug"]: str(card(stop, line["color"])) for stop in line["stops"]}
         write(
             f"lesson/{lesson.id}",
             "lesson.html",
-            lesson=lesson,
-            line=line,
-            nav=server._nav(course, [], lesson.id),
-            theory=server._render_course_text(
-                lesson, re.sub(r"\A\s*# .*", "", lesson.theory), cards
-            ),
-            missing=[x for x in course.path if x.id in lesson.needs],
-            prev_lesson=server._prev_lesson(course, lesson),
-            next_lesson=server._next_lesson(course, lesson),
+            **server._lesson_context(course, lesson, [], card, static_mode=True),
         )
         _assets(lesson.path, out / "lesson" / lesson.id / "assets")
 

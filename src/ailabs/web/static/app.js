@@ -197,13 +197,14 @@ for (const form of $$("form[data-question]")) {
       const result = await api("/api/quiz", { id: form.dataset.question, answer: picked });
       $$("label", form).forEach((label, index) => {
         const right = index === result.answer;
-        label.className = right ? "right" : index === picked ? "wrong" : "";
-        $(".mark", label).textContent = right ? "✓ correct" : index === picked ? "✗ your answer" : "";
+        label.classList.toggle("right", right);
+        label.classList.toggle("wrong", !right && index === picked);
+        $(".mark", label).textContent = right ? "Right" : index === picked ? "Not quite" : "";
       });
       const why = el("div");
       why.innerHTML = result.why; // course content, rendered by the server
       say(box, el("p", { className: "verdict " + (result.correct ? "pass" : "fail") },
-        result.correct ? "✓ Correct." : "✗ Not quite."), why);
+        result.correct ? "Right." : "Not quite."), why);
     } catch (error) {
       say(box, el("p", { className: "verdict fail" }, error.message));
     }
