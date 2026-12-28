@@ -7,11 +7,10 @@ waiting on brake pads that the supplier shipped against an order Spoke never rec
 Nothing in the style warned anyone. Clean style is what a model produces most reliably, so it
 tells you almost nothing. The bugs live in what the code assumes about the world.
 
-<details class="predict"><summary>Predict: the sync saves each order inside try/except, logs failures, then stores the newest timestamp it saw. What happens to an order that fails?</summary>
+<details class="predict"><summary>Predict: a stock import saves each row inside try/except, logs failures, then marks the whole file as imported. What happens to a row that fails?</summary>
 
-It is gone. The next run asks only for orders after the stored timestamp, so the failed one is
-never requested again. The job reports success. The only trace is a warning in a log that
-nobody reads on Sunday.
+It is gone. The file is marked done, so no later run reads that row again. The job reports
+success. The only trace is a warning in a log that nobody reads on Sunday.
 
 </details>
 
@@ -19,8 +18,6 @@ nobody reads on Sunday.
 
 Read the code once for what it means to do. Then go over it five more times, asking one
 question each time.
-
-![Data flows from the supplier through parsing to the database; errors and the cursor are followed separately](assets/follow-the-data.svg)
 
 **Input. What does it assume arrives?** Find every value that comes from outside: HTTP bodies,
 query strings, files, model output. What if it is missing, empty, huge, or contains a quote?
@@ -41,6 +38,8 @@ in between.
 if not db.execute("SELECT 1 FROM bookings WHERE slot = ?", (slot,)).fetchone():
     db.execute("INSERT INTO bookings (slot) VALUES (?)", (slot,))  # two callers get here
 ```
+
+[[scene: double-booking]]
 
 A unique index plus `ON CONFLICT` moves the check into the database, where it is atomic.
 
@@ -79,6 +78,8 @@ far from its cause, and only for whoever asks second.
 
 Caches deserve suspicion because one wrong entry is repeated to everyone until it expires. Ask
 what is in the key, what gets stored, who can modify it, and when it dies.
+
+[[scene: shared-quote]]
 
 [[exercise: debug-cache]]
 
