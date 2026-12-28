@@ -26,7 +26,7 @@ uv run lab start --no-browser             run the app
 ## Writing lessons
 
 - Read "Content format" in `Spec.md` and look at `tests/fixtures/course` for a tiny valid example.
-- Teach one idea well. The learner can code; skip syntax, explain mechanisms and failure modes.
+- Teach one idea well. The learner knows basic Python and nothing else here. Read "The ramp" in `Spec.md`: explain every new word before using it, and start with an easy win.
 - Planted bugs must be bugs people and models really write, not typos. Tests must fail for the reason the brief describes.
 - Never leave comments in starter code that give the answer away.
 - Prose: short sentences, concrete examples, no hype, no em dashes.
