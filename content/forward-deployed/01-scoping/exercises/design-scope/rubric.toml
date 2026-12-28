@@ -1,0 +1,31 @@
+min_words = 200
+
+[[criterion]]
+id = "outcome"
+text = "States a measurable outcome with a baseline and a target"
+look_for = "A metric with a unit, how and when today's value gets measured, a target and a date. 'Sixty a day' and 'thirty-one before lunch' are recollections, not a baseline."
+
+[[criterion]]
+id = "slice"
+text = "Picks one narrow slice and says why"
+look_for = "One kind of request, a few shops, and a reason based on time cost. It should note that Dana, Kim and Marta disagree about the problem instead of silently picking one."
+
+[[criterion]]
+id = "constraint"
+text = "Finds the hidden constraint and lets it change the plan"
+look_for = "Job status is only updated when mechanics close up, so the system is wrong during the day. A status assistant needs that fixed (or needs to say less) before it can work."
+
+[[criterion]]
+id = "risk"
+text = "Names the riskiest assumption and a cheap test for it"
+look_for = "An assumption that could sink the slice, tested in days without building the product, with a stated result that would stop or change the plan."
+
+[[criterion]]
+id = "boring"
+text = "Compares with a non-AI option"
+look_for = "For example a text message when the job is marked done, or a status board, and what AI would have to add on top of it."
+
+[[criterion]]
+id = "bounds"
+text = "States what is out of scope and who decides"
+look_for = "Named exclusions (quotes, complaints, all 40 shops, job cuts) and that Marta approves anything sent to customers, while Dana runs the trial."

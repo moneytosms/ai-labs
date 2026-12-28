@@ -1,0 +1,106 @@
+{
+  "title": "What the invoice agent does",
+  "width": 860,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "mail",
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 20,
+      "y": 150,
+      "w": 140,
+      "h": 120,
+      "label": "Invoice",
+      "color": "ink"
+    },
+    {
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 220,
+      "y": 150,
+      "w": 140,
+      "h": 120,
+      "label": "Model",
+      "color": "blue"
+    },
+    {
+      "id": "code",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 440,
+      "y": 150,
+      "w": 160,
+      "h": 120,
+      "label": "agent.py",
+      "color": "ink"
+    },
+    {
+      "id": "po",
+      "shape": "icon",
+      "icon": "page",
+      "x": 700,
+      "y": 10,
+      "w": 140,
+      "h": 120,
+      "label": "Order file",
+      "color": "ink"
+    },
+    {
+      "id": "web",
+      "shape": "icon",
+      "icon": "browser",
+      "x": 700,
+      "y": 150,
+      "w": 140,
+      "h": 120,
+      "label": "Status page",
+      "color": "ink"
+    },
+    {
+      "id": "bank",
+      "shape": "icon",
+      "icon": "coins",
+      "x": 700,
+      "y": 290,
+      "w": 140,
+      "h": 120,
+      "label": "Bank",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "mail",
+      "to": "bot",
+      "label": "text"
+    },
+    {
+      "id": "b",
+      "from": "bot",
+      "to": "code",
+      "label": "JSON"
+    },
+    {
+      "id": "c",
+      "from": "code",
+      "to": "po",
+      "label": ""
+    },
+    {
+      "id": "d",
+      "from": "code",
+      "to": "web",
+      "label": ""
+    },
+    {
+      "id": "e",
+      "from": "code",
+      "to": "bank",
+      "label": ""
+    }
+  ],
+  "caption": "The invoice goes to the model; the code acts on the reply: it reads an order, fetches a page and may pay."
+}

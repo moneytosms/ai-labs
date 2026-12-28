@@ -1,0 +1,140 @@
+{
+  "title": "Testing the riskiest assumption without building anything",
+  "width": 860,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "screen",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 40,
+      "y": 40,
+      "w": 160,
+      "h": 120,
+      "label": "Screen says",
+      "color": "ink"
+    },
+    {
+      "id": "rack",
+      "shape": "icon",
+      "icon": "pickup-rack",
+      "x": 660,
+      "y": 40,
+      "w": 160,
+      "h": 120,
+      "label": "Rack shows",
+      "color": "ink"
+    },
+    {
+      "id": "look",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 350,
+      "y": 40,
+      "w": 160,
+      "h": 120,
+      "label": "Compare",
+      "color": "teal"
+    },
+    {
+      "id": "count",
+      "shape": "box",
+      "x": 250,
+      "y": 230,
+      "w": 360,
+      "h": 50,
+      "label": "matches: ?",
+      "color": "ink"
+    },
+    {
+      "id": "stop",
+      "shape": "icon",
+      "icon": "warning",
+      "x": 100,
+      "y": 290,
+      "w": 170,
+      "h": 120,
+      "label": "Fix workflow",
+      "color": "red"
+    },
+    {
+      "id": "go",
+      "shape": "icon",
+      "icon": "tick",
+      "x": 590,
+      "y": 290,
+      "w": 140,
+      "h": 120,
+      "label": "Build",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "screen",
+      "to": "look",
+      "label": "20 jobs"
+    },
+    {
+      "id": "b",
+      "from": "rack",
+      "to": "look",
+      "label": "20 bikes"
+    }
+  ],
+  "steps": [
+    {
+      "say": "The slice only works if the screen matches the bikes on the rack.",
+      "highlight": [
+        "screen",
+        "rack"
+      ]
+    },
+    {
+      "say": "Take twenty recent jobs. Check each one by eye against its status.",
+      "show": [
+        "a",
+        "b"
+      ],
+      "flow": [
+        "a",
+        "b"
+      ],
+      "highlight": [
+        "look"
+      ]
+    },
+    {
+      "say": "Twelve match. Eight bikes were ready while the screen said otherwise.",
+      "highlight": [
+        "count"
+      ],
+      "label": {
+        "count": "12 of 20 match"
+      }
+    },
+    {
+      "say": "That fails. Fix how jobs get marked done before building anything.",
+      "highlight": [
+        "stop"
+      ],
+      "show": [
+        "stop"
+      ]
+    },
+    {
+      "say": "After the fix, run the test again. All twenty match, so now build. It took no code to find this out.",
+      "highlight": [
+        "go"
+      ],
+      "show": [
+        "go"
+      ],
+      "label": {
+        "count": "20 of 20 match",
+        "stop": "Fixed"
+      }
+    }
+  ]
+}

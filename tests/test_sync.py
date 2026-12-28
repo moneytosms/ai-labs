@@ -3,6 +3,7 @@ import time
 
 import pytest
 
+from ailabs.config import save_settings
 from ailabs.sync import Autosave, commit, create_github_repo, pull, push
 from ailabs.workspace import Workspace
 
@@ -325,3 +326,10 @@ def test_stop_without_start_pushes(ws, remote):
     (ws.root / "a").write_text("x")
     result = Autosave(ws).stop()
     assert result.ok and result.pushed
+
+
+def test_commit_holds_back_a_key_saved_with_lab_config(ws):
+    save_settings(api_key="plain-local-key-123")
+    (ws.root / "notes.py").write_text('key = "plain-local-key-123"\n')
+    result = commit(ws, "save")
+    assert not result.ok and "notes.py" in result.message

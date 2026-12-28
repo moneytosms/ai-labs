@@ -1,0 +1,85 @@
+{
+  "title": "What your three functions take and give",
+  "caption": "Calls per second and the size of a call give tokens a minute. The call also sets the cost and which limit fills first.",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "rate",
+      "shape": "icon",
+      "x": 40,
+      "y": 40,
+      "w": 170,
+      "h": 110,
+      "label": "calls/second",
+      "color": "teal",
+      "icon": "stopwatch"
+    },
+    {
+      "id": "call",
+      "shape": "icon",
+      "x": 40,
+      "y": 260,
+      "w": 150,
+      "h": 110,
+      "label": "Call",
+      "color": "blue",
+      "icon": "prompt"
+    },
+    {
+      "id": "tpm",
+      "shape": "icon",
+      "x": 370,
+      "y": 40,
+      "w": 170,
+      "h": 110,
+      "label": "tokens/min",
+      "color": "teal",
+      "icon": "tokens"
+    },
+    {
+      "id": "cost",
+      "shape": "icon",
+      "x": 670,
+      "y": 150,
+      "w": 170,
+      "h": 110,
+      "label": "dollars",
+      "color": "orange",
+      "icon": "coins"
+    },
+    {
+      "id": "lim",
+      "shape": "icon",
+      "x": 370,
+      "y": 300,
+      "w": 170,
+      "h": 110,
+      "label": "first limit",
+      "color": "red",
+      "icon": "gate"
+    }
+  ],
+  "edges": [
+    {
+      "id": "c",
+      "from": "rate",
+      "to": "tpm"
+    },
+    {
+      "id": "d",
+      "from": "call",
+      "to": "tpm"
+    },
+    {
+      "id": "f",
+      "from": "call",
+      "to": "cost"
+    },
+    {
+      "id": "g",
+      "from": "call",
+      "to": "lim"
+    }
+  ]
+}
