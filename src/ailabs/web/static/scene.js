@@ -446,7 +446,8 @@ function buildNode(layer, node, scene) {
 
   // The marker goes above the backing and below the outline and the words.
   let marker;
-  if (node.shape === "frame") {
+  if (["frame", "box", "note", "document", "meter"].includes(node.shape)) {
+    // Words fill these, so the highlight runs around them instead.
     marker = el("g", { class: "sk-marker" }, g);
     ink(marker, generator.rectangle(node.x, node.y, node.w, node.h, pen(seed + 2)));
   } else {
