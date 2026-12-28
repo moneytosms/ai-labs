@@ -116,10 +116,11 @@ def test_design_page_after_files_exist(client_for_course):
 
 
 def test_failed_and_passed_result_hooks_exist(client_for_course):
-    # app.js writes these classes; the page must keep the box that receives them.
+    # app.js writes these classes; the page must keep the boxes that receive them.
     client = client_for_course
     page = client.get(f"/exercise/{EXERCISES['build']}").text
     assert 'role="status"' in panel(page)
+    assert 'id="check-error"' in page
 
 
 # Static site

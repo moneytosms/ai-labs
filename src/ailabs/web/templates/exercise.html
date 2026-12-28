@@ -125,6 +125,10 @@
               </div>
             </section>
 
+            {% if not static %}
+            <div id="check-error" class="ex-wide ex-error" role="region" aria-label="Check failure details" hidden></div>
+            {% endif %}
+
             {% if opened and exercise.kind == "review" %}
             <section class="ex-wide ex-review" aria-labelledby="code-heading">
               <div class="ex-review-code">

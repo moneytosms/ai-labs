@@ -46,27 +46,59 @@ function setState(id, state) {
   }
 }
 
+function cleanSummary(summary) {
+  return String(summary || "").replace(/\s+in\s+\d+(?:\.\d+)?s\s*$/, "").trim();
+}
+
+function failurePre(text) {
+  const lines = String(text || "").replace(/\n+$/, "").split("\n");
+  const last = lines.pop() ?? "";
+  const pre = el("pre", { className: "ex-error-pre", tabIndex: 0 });
+  if (lines.length) pre.append(lines.join("\n") + "\n");
+  pre.append(el("span", { className: "ex-error-last" }, last));
+  return pre;
+}
+
 async function check(container) {
   const id = container.dataset.exercise;
   const box = $(".result", container);
+  const errorBox = container.matches("article.work") ? $("#check-error") : null;
   const button = $("[data-check]", container);
   button.disabled = true;
   say(box, "Checking…");
   try {
     const result = await api("/api/check", { id });
-    const parts = [el("p", { className: "verdict " + (result.passed ? "pass" : "fail") },
-      (result.passed ? "Passed. " : "Not yet. ") + result.summary)];
-    if (result.details.length) {
-      parts.push(el("ul", {}, ...result.details.map((line) => el("li", {}, line))));
-    }
+    const summary = cleanSummary(result.summary);
+    const verdict = el("p", { className: "verdict " + (result.passed ? "pass" : "fail") },
+      result.passed ? "Passed" : "Not yet");
+    const panelParts = [verdict];
+    if (summary) panelParts.push(el("p", { className: "ex-panel-summary" }, summary));
+
+    const detailParts = [];
     if (result.first_failure) {
-      parts.push(el("pre", { className: "first-failure", tabIndex: 0 }, result.first_failure));
+      detailParts.push(failurePre(result.first_failure));
+    }
+    if (result.details.length) {
+      detailParts.push(el("ul", {}, ...result.details.map((line) => el("li", {}, line))));
     }
     if (result.output && result.output.trim() !== result.first_failure) {
-      parts.push(el("details", {}, el("summary", {}, "Show all output"),
+      detailParts.push(el("details", {}, el("summary", {}, "Show all output"),
         el("pre", { tabIndex: 0 }, result.output)));
     }
-    say(box, ...parts);
+
+    if (errorBox) {
+      say(box, ...panelParts);
+      if (result.passed || !detailParts.length) {
+        errorBox.hidden = true;
+        errorBox.replaceChildren();
+      } else {
+        say(errorBox, ...detailParts);
+        errorBox.hidden = false;
+      }
+    } else {
+      say(box, ...panelParts, ...detailParts);
+    }
+
     if (result.passed) {
       setState(id, "Passed");
       if (container.matches("article.work") && result.next) {
@@ -317,9 +349,11 @@ function designView(id) {
             fileError(error.message);
           }
         });
-        return el("label", {}, input, " ", grade);
+        const label = grade[0].toUpperCase() + grade.slice(1);
+        return el("label", {}, input, " ", label);
       });
-      return el("fieldset", {}, el("legend", {}, c.text), el("p", { className: "hint" }, c.look_for), ...choices);
+      return el("fieldset", {}, el("legend", {}, c.text), el("p", { className: "hint" }, c.look_for),
+        el("div", { className: "grade-options" }, ...choices));
     }));
     $("#model").innerHTML = state.model; // course content, rendered by the server
   }
