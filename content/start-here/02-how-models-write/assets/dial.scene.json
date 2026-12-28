@@ -1,0 +1,135 @@
+{
+  "title": "The same counts, 3 and 1, at three temperatures",
+  "width": 880,
+  "height": 330,
+  "nodes": [
+    {
+      "id": "h1",
+      "shape": "text",
+      "x": 10,
+      "y": 20,
+      "w": 190,
+      "h": 70,
+      "label": "low: 0.5",
+      "color": "ink"
+    },
+    {
+      "id": "w1",
+      "shape": "note",
+      "x": 210,
+      "y": 20,
+      "w": 190,
+      "h": 70,
+      "label": "weights\n9 and 1",
+      "color": "ink"
+    },
+    {
+      "id": "a1",
+      "shape": "meter",
+      "x": 420,
+      "y": 32,
+      "w": 220,
+      "h": 46,
+      "label": "pads 0.9",
+      "color": "green",
+      "value": 0.9
+    },
+    {
+      "id": "b1",
+      "shape": "meter",
+      "x": 660,
+      "y": 32,
+      "w": 220,
+      "h": 46,
+      "label": "cable 0.1",
+      "color": "orange",
+      "value": 0.1
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 10,
+      "y": 130,
+      "w": 190,
+      "h": 70,
+      "label": "as counted: 1",
+      "color": "ink"
+    },
+    {
+      "id": "w2",
+      "shape": "note",
+      "x": 210,
+      "y": 130,
+      "w": 190,
+      "h": 70,
+      "label": "weights\n3 and 1",
+      "color": "ink"
+    },
+    {
+      "id": "a2",
+      "shape": "meter",
+      "x": 420,
+      "y": 142,
+      "w": 220,
+      "h": 46,
+      "label": "pads 0.75",
+      "color": "green",
+      "value": 0.75
+    },
+    {
+      "id": "b2",
+      "shape": "meter",
+      "x": 660,
+      "y": 142,
+      "w": 220,
+      "h": 46,
+      "label": "cable 0.25",
+      "color": "orange",
+      "value": 0.25
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 10,
+      "y": 240,
+      "w": 190,
+      "h": 70,
+      "label": "high: 2",
+      "color": "ink"
+    },
+    {
+      "id": "w3",
+      "shape": "note",
+      "x": 210,
+      "y": 240,
+      "w": 190,
+      "h": 70,
+      "label": "weights\n1.7 and 1",
+      "color": "ink"
+    },
+    {
+      "id": "a3",
+      "shape": "meter",
+      "x": 420,
+      "y": 252,
+      "w": 220,
+      "h": 46,
+      "label": "pads 0.63",
+      "color": "green",
+      "value": 0.63
+    },
+    {
+      "id": "b3",
+      "shape": "meter",
+      "x": 660,
+      "y": 252,
+      "w": 220,
+      "h": 46,
+      "label": "cable 0.37",
+      "color": "orange",
+      "value": 0.37
+    }
+  ],
+  "edges": [],
+  "caption": "pads was seen 3 times, cable once. Temperature reshapes the weights first, then each weight's share is its chance."
+}

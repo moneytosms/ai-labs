@@ -1,0 +1,101 @@
+{
+  "title": "Where r lands on the line from 0 to 1",
+  "width": 700,
+  "height": 300,
+  "nodes": [
+    {
+      "id": "dice",
+      "shape": "icon",
+      "icon": "dice",
+      "x": 20,
+      "y": 20,
+      "w": 150,
+      "h": 110,
+      "label": "r",
+      "color": "ink"
+    },
+    {
+      "id": "t1",
+      "shape": "text",
+      "x": 230,
+      "y": 40,
+      "w": 120,
+      "h": 40,
+      "label": "r = 0.2",
+      "color": "ink"
+    },
+    {
+      "id": "t2",
+      "shape": "text",
+      "x": 480,
+      "y": 30,
+      "w": 160,
+      "h": 60,
+      "label": "r = 0.75\non the border",
+      "color": "ink"
+    },
+    {
+      "id": "p",
+      "shape": "box",
+      "x": 230,
+      "y": 170,
+      "w": 298,
+      "h": 60,
+      "label": "pads",
+      "color": "green"
+    },
+    {
+      "id": "c",
+      "shape": "box",
+      "x": 530,
+      "y": 170,
+      "w": 110,
+      "h": 60,
+      "label": "cable",
+      "color": "orange"
+    },
+    {
+      "id": "z",
+      "shape": "text",
+      "x": 215,
+      "y": 245,
+      "w": 30,
+      "h": 40,
+      "label": "0",
+      "color": "ink"
+    },
+    {
+      "id": "m",
+      "shape": "text",
+      "x": 495,
+      "y": 245,
+      "w": 70,
+      "h": 40,
+      "label": "0.75",
+      "color": "ink"
+    },
+    {
+      "id": "o",
+      "shape": "text",
+      "x": 625,
+      "y": 245,
+      "w": 30,
+      "h": 40,
+      "label": "1",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "t1",
+      "to": "p"
+    },
+    {
+      "id": "b",
+      "from": "t2",
+      "to": "c"
+    }
+  ],
+  "caption": "pads was seen 3 times and cable once, so pads owns 0 up to 0.75. A number on the border goes to cable."
+}

@@ -1,0 +1,92 @@
+{
+  "title": "The same question without and with your price list",
+  "width": 880,
+  "height": 360,
+  "nodes": [
+    {
+      "id": "q1",
+      "shape": "note",
+      "x": 10,
+      "y": 40,
+      "w": 330,
+      "h": 70,
+      "label": "you send:\nPrice for 2 tires?",
+      "color": "blue"
+    },
+    {
+      "id": "m1",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 400,
+      "y": 20,
+      "w": 150,
+      "h": 110,
+      "label": "Model",
+      "color": "ink"
+    },
+    {
+      "id": "r1",
+      "shape": "note",
+      "x": 595,
+      "y": 40,
+      "w": 280,
+      "h": 70,
+      "label": "\"About 25.\"\nsure, and made up",
+      "color": "red"
+    },
+    {
+      "id": "q2",
+      "shape": "note",
+      "x": 10,
+      "y": 220,
+      "w": 330,
+      "h": 110,
+      "label": "you send:\n20 per tire with tube.\nPrice for 2 tires?",
+      "color": "blue"
+    },
+    {
+      "id": "m2",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 400,
+      "y": 220,
+      "w": 150,
+      "h": 110,
+      "label": "Model",
+      "color": "ink"
+    },
+    {
+      "id": "r2",
+      "shape": "note",
+      "x": 595,
+      "y": 240,
+      "w": 280,
+      "h": 70,
+      "label": "\"40.\"\nfrom what you sent",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "q1",
+      "to": "m1"
+    },
+    {
+      "id": "b",
+      "from": "m1",
+      "to": "r1"
+    },
+    {
+      "id": "c",
+      "from": "q2",
+      "to": "m2"
+    },
+    {
+      "id": "d",
+      "from": "m2",
+      "to": "r2"
+    }
+  ],
+  "caption": "Example replies. Without the price the model can only guess. Put it in the context and it is there to use."
+}

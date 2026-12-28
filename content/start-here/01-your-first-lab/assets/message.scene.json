@@ -1,0 +1,114 @@
+{
+  "title": "The parts of a real failed check",
+  "width": 880,
+  "height": 410,
+  "nodes": [
+    {
+      "id": "l1",
+      "shape": "note",
+      "x": 20,
+      "y": 20,
+      "w": 400,
+      "h": 60,
+      "label": "test_double.py:5: in test_double",
+      "color": "ink"
+    },
+    {
+      "id": "l2",
+      "shape": "note",
+      "x": 20,
+      "y": 120,
+      "w": 400,
+      "h": 60,
+      "label": "E   assert 12 == 8",
+      "color": "red"
+    },
+    {
+      "id": "l3",
+      "shape": "note",
+      "x": 20,
+      "y": 220,
+      "w": 400,
+      "h": 60,
+      "label": "E    +  where 12 = double(4)",
+      "color": "ink"
+    },
+    {
+      "id": "l4",
+      "shape": "note",
+      "x": 20,
+      "y": 320,
+      "w": 400,
+      "h": 60,
+      "label": "1 failed",
+      "color": "ink"
+    },
+    {
+      "id": "w",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 580,
+      "y": 0,
+      "w": 280,
+      "h": 100,
+      "label": "where: file, line, test",
+      "color": "ink"
+    },
+    {
+      "id": "g",
+      "shape": "icon",
+      "icon": "bug",
+      "x": 580,
+      "y": 105,
+      "w": 280,
+      "h": 100,
+      "label": "got 12, wanted 8",
+      "color": "red"
+    },
+    {
+      "id": "c",
+      "shape": "icon",
+      "icon": "gear",
+      "x": 580,
+      "y": 210,
+      "w": 280,
+      "h": 100,
+      "label": "the call that gave 12",
+      "color": "ink"
+    },
+    {
+      "id": "n",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 580,
+      "y": 310,
+      "w": 280,
+      "h": 100,
+      "label": "how many failed",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "w",
+      "to": "l1"
+    },
+    {
+      "id": "b",
+      "from": "g",
+      "to": "l2"
+    },
+    {
+      "id": "d",
+      "from": "c",
+      "to": "l3"
+    },
+    {
+      "id": "e",
+      "from": "n",
+      "to": "l4"
+    }
+  ],
+  "caption": "These are lines from a real run. Find where it failed, what you got and wanted, and which call did it."
+}

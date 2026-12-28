@@ -1,0 +1,123 @@
+title = "Talking to services"
+summary = "Programs ask each other for things over HTTP, and the answer can be no."
+minutes = 45
+needs = ["start-here/01-your-first-lab"]
+objectives = [
+  "Name the parts of an HTTP request and reply",
+  "Call a service with httpx and read its JSON",
+  "Tell a real zero apart from a failed request",
+]
+sources = [
+  "https://www.rfc-editor.org/rfc/rfc9110",
+  "https://www.python-httpx.org/quickstart/",
+  "https://www.python-httpx.org/advanced/timeouts/",
+  "https://www.python-httpx.org/exceptions/",
+  "https://docs.python.org/3/library/json.html",
+  "https://docs.python.org/3/library/os.html#os.environ",
+  "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+]
+
+[[term]]
+name = "request"
+meaning = "A message one program sends to another to ask for something."
+
+[[term]]
+name = "reply"
+meaning = "The message that comes back. Also called a response."
+
+[[term]]
+name = "status code"
+meaning = "A number at the top of a reply that says how it went."
+
+[[term]]
+name = "JSON"
+meaning = "A way of writing data as text that looks much like Python dictionaries and lists."
+
+[[term]]
+name = "header"
+meaning = "A labeled note sent along with a message, such as who is asking."
+
+[[term]]
+name = "API key"
+meaning = "A secret text that proves a program is allowed to ask. It works like a password."
+
+[[term]]
+name = "timeout"
+meaning = "How long you are willing to wait before giving up."
+
+[[quiz]]
+id = "which-side"
+prompt = "A reply has status 503. Who has the problem?"
+options = [
+  "You asked for something that does not exist",
+  "The service failed to handle the request",
+  "Nobody: 503 means zero results",
+]
+answer = 1
+why = "Codes from 500 mean the service failed. Asking for something that is not there is a 4xx, usually 404. No status code means zero of anything."
+
+[[quiz]]
+id = "retry-401"
+prompt = "Your request gets 401 Unauthorized. What helps?"
+options = [
+  "Sending exactly the same request again",
+  "Fixing what you send, here the API key",
+  "Waiting until tomorrow",
+]
+answer = 1
+why = "A 4xx says the request is the problem. A missing or wrong key stays wrong however often you send it."
+
+[[quiz]]
+id = "key"
+prompt = "Where should an API key live?"
+options = [
+  "In the code, so everyone on the team has it",
+  "In an environment variable or a secret store, outside the code",
+  "In a comment next to the request",
+]
+answer = 1
+why = "Code gets copied, shared and kept in history. A key written there travels with it, even after you delete the line."
+
+[[quiz]]
+id = "timeout-meaning"
+prompt = "Your request times out. What do you know about the stock?"
+options = [
+  "It is zero",
+  "Nothing: no answer arrived",
+  "The part does not exist",
+]
+answer = 1
+why = "A timeout means you stopped waiting. It says nothing about the shelf, so the screen must not show a number."
+
+[[exercise]]
+slug = "read-reply"
+kind = "build"
+title = "Read the reply"
+minutes = 6
+hints = [
+  "The reply arrives as text. Python has a module that turns JSON text into a dictionary.",
+  "Use json.loads(text), then look up the key you need.",
+  "Add import json at the top, then: return json.loads(text)[\"in_stock\"]",
+]
+
+[[exercise]]
+slug = "ask-stock"
+kind = "build"
+title = "Ask the stock service"
+minutes = 15
+hints = [
+  "The client already knows the service's address. You call client.get with the path, then deal with what comes back.",
+  "client.get takes params=, headers= and timeout=. Call reply.raise_for_status() before you read the body.",
+  "reply = client.get(\"/stock\", params={\"part\": part}, headers={\"Authorization\": f\"Bearer {api_key}\"}, timeout=2), then raise_for_status(), then return reply.json()[\"in_stock\"].",
+]
+
+[[exercise]]
+slug = "honest-errors"
+kind = "debug"
+title = "Honest errors"
+minutes = 15
+hints = [
+  "For each way of failing, follow the code: what does fetch_count give back, and what does the screen then say?",
+  "Check reply.status_code before reading the body. Catch httpx.TransportError, which covers timeouts and failed connections, instead of turning everything into 0.",
+  "One function is enough: try the get, on httpx.TransportError return the no-answer message. Then if status_code >= 500 ..., elif status_code >= 400 ..., else read in_stock.",
+]
