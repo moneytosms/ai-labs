@@ -56,7 +56,7 @@ content/<track>/track.toml                  id, title, summary, order
 content/<track>/<NN-slug>/
   lesson.toml                               metadata, quiz, exercise list
   theory.md
-  assets/*.svg                              optional diagrams
+  assets/<name>.scene.json                  animated diagrams
   exercises/<slug>/
     brief.md                                what to do and why
     starter/                                copied into the workspace
@@ -106,9 +106,39 @@ hints = ["Nudge", "Stronger nudge", "Nearly the answer"]
 
 The model answer for a design is `solution/design.md`. It is shown only after the learner's design reaches `min_words`.
 
+### Scenes
+
+A scene is a hand-drawn diagram that plays step by step, like someone sketching on a whiteboard while explaining. Place it with a line on its own: `[[scene: agent-loop]]`. Every lesson has at least one, showing the mechanism that words explain badly. Show something happening (a request, a retry, a queue filling), not a list in boxes.
+
+`assets/agent-loop.scene.json`:
+
+```json
+{
+  "title": "What the diagram shows, in one phrase",
+  "width": 800, "height": 400,
+  "nodes": [
+    {"id": "app", "shape": "box", "x": 40, "y": 150, "w": 160, "h": 80, "label": "Your code", "color": "blue"}
+  ],
+  "edges": [
+    {"id": "ask", "from": "app", "to": "model", "label": "messages", "bend": 30, "dashed": false}
+  ],
+  "steps": [
+    {"say": "Caption, one or two short sentences.", "show": ["ask"], "highlight": ["model"], "flow": ["ask"], "label": {"app": "Your code\n3 messages"}}
+  ]
+}
+```
+
+- Shapes: box, ellipse, diamond (decision), cylinder (storage), note (sticky note), text. Colors: ink, blue, green, red, orange, teal. Red means something failed, green means it worked; label it too, never color alone.
+- `show`: elements that first appear at this step, drawn on stroke by stroke, and then stay. Anything never listed in a `show` is there from the start.
+- `highlight`: emphasized for this step only. `flow`: a dot travels along these edges. `label`: replaces a node's text from this step on.
+- `bend`: curves an edge sideways by that many pixels. Give a request and its reply the same positive bend and they curve apart.
+- 3 to 8 steps, at most 900x560. The gate checks that labels fit, nothing overlaps and no edge crosses a node.
+- The captions alone must tell the story: `lab read` prints them, and screen readers get them.
+
 ### The gate
 
-`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
+
+`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block, a valid scene and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
 
 ### Theory rules
 
@@ -133,6 +163,7 @@ Python 3.11+, one package `ailabs` in `src/`, installed with uv. FastAPI, Jinja 
 | Module | Job |
 |---|---|
 | `course.py` | loads content into dataclasses |
+| `scenes.py` | loads and validates scenes |
 | `checks.py` | runs a Check, returns a `CheckResult` |
 | `verify.py` | the gate |
 | `config.py` | settings and model endpoint |
@@ -162,6 +193,12 @@ Exercise and lesson arguments accept a full id or any unique part of one. Exit c
 | `lab save` | commit and push now |
 | `lab config [--base-url U] [--model M] [--api-key]` | show or change settings; the key is prompted for, never an argument, never printed |
 | `lab doctor` | check git, workspace, remote and model endpoint |
+
+### Look
+
+A whiteboard, in the spirit of Excalidraw and draw.io: dotted-grid canvas, wobbly hand-drawn strokes, sketched arrows, sticky notes. The home page is one big board with each track as a sketched flow of connected nodes. The sketch style is for diagrams, the map, exercise cards, headings and small accents. Long text and code stay in clean, readable type.
+
+Motion explains or responds, never decorates: scenes play, strokes draw themselves on, a node gets scribbled in when you pass. Everything respects reduced motion.
 
 ### Web app
 
