@@ -1,0 +1,112 @@
+{
+  "title": "finish_reason tells you why the reply ended",
+  "width": 880,
+  "height": 500,
+  "nodes": [
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 40,
+      "y": 30,
+      "w": 170,
+      "h": 150,
+      "label": "Model",
+      "color": "teal",
+      "icon": "robot"
+    },
+    {
+      "id": "cut",
+      "shape": "document",
+      "x": 290,
+      "y": 60,
+      "w": 330,
+      "h": 90,
+      "label": "Tighten to 5 Nm,\nbut never",
+      "color": "red"
+    },
+    {
+      "id": "reader",
+      "shape": "icon",
+      "x": 690,
+      "y": 30,
+      "w": 170,
+      "h": 150,
+      "label": "Never what?",
+      "color": "ink",
+      "icon": "mechanic"
+    },
+    {
+      "id": "why",
+      "shape": "frame",
+      "x": 20,
+      "y": 220,
+      "w": 840,
+      "h": 260,
+      "label": "finish_reason",
+      "color": "ink"
+    },
+    {
+      "id": "stop",
+      "shape": "icon",
+      "x": 45,
+      "y": 280,
+      "w": 180,
+      "h": 150,
+      "label": "stop\nfinished",
+      "color": "green",
+      "icon": "tick"
+    },
+    {
+      "id": "length",
+      "shape": "icon",
+      "x": 250,
+      "y": 280,
+      "w": 180,
+      "h": 150,
+      "label": "length\ncut off",
+      "color": "red",
+      "icon": "warning"
+    },
+    {
+      "id": "filter",
+      "shape": "icon",
+      "x": 455,
+      "y": 280,
+      "w": 180,
+      "h": 150,
+      "label": "content_filter\nwithheld",
+      "color": "orange",
+      "icon": "shield"
+    },
+    {
+      "id": "tools",
+      "shape": "icon",
+      "x": 660,
+      "y": 280,
+      "w": 180,
+      "h": 150,
+      "label": "tool_calls\nwants a tool",
+      "color": "blue",
+      "icon": "tool-call"
+    }
+  ],
+  "edges": [
+    {
+      "id": "writes",
+      "from": "model",
+      "to": "cut",
+      "label": "200 OK",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "reads",
+      "from": "cut",
+      "to": "reader",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "caption": "A cut-off reply still arrives as 200 OK and looks fine at a glance. Only finish_reason says it is half an instruction."
+}

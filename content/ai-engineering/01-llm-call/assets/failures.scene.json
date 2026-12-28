@@ -1,0 +1,95 @@
+{
+  "title": "Retry timing failures, not mistakes in the request",
+  "width": 880,
+  "height": 540,
+  "nodes": [
+    {
+      "id": "wait",
+      "shape": "frame",
+      "x": 20,
+      "y": 20,
+      "w": 400,
+      "h": 500,
+      "label": "Timing: wait, retry",
+      "color": "ink"
+    },
+    {
+      "id": "limit",
+      "shape": "icon",
+      "x": 120,
+      "y": 80,
+      "w": 200,
+      "h": 140,
+      "label": "429\ntoo many",
+      "color": "orange",
+      "icon": "queue"
+    },
+    {
+      "id": "down",
+      "shape": "icon",
+      "x": 120,
+      "y": 230,
+      "w": 200,
+      "h": 140,
+      "label": "500 502\n503 504",
+      "color": "red",
+      "icon": "fire"
+    },
+    {
+      "id": "later",
+      "shape": "icon",
+      "x": 120,
+      "y": 380,
+      "w": 200,
+      "h": 120,
+      "label": "later: works",
+      "color": "green",
+      "icon": "hourglass"
+    },
+    {
+      "id": "fix",
+      "shape": "frame",
+      "x": 460,
+      "y": 20,
+      "w": 400,
+      "h": 500,
+      "label": "Your request: fix it",
+      "color": "ink"
+    },
+    {
+      "id": "body",
+      "shape": "icon",
+      "x": 560,
+      "y": 80,
+      "w": 200,
+      "h": 140,
+      "label": "400\nbad body",
+      "color": "red",
+      "icon": "bug"
+    },
+    {
+      "id": "key",
+      "shape": "icon",
+      "x": 560,
+      "y": 230,
+      "w": 200,
+      "h": 140,
+      "label": "401\nbad key",
+      "color": "red",
+      "icon": "key"
+    },
+    {
+      "id": "url",
+      "shape": "icon",
+      "x": 560,
+      "y": 380,
+      "w": 200,
+      "h": 120,
+      "label": "404: wrong URL",
+      "color": "red",
+      "icon": "magnifier"
+    }
+  ],
+  "edges": [],
+  "caption": "Waiting can fix a busy or broken server. It cannot fix what you sent."
+}

@@ -1,0 +1,85 @@
+{
+  "title": "Windows of size 4 with overlap 1",
+  "width": 880,
+  "height": 300,
+  "nodes": [
+    {
+      "id": "words",
+      "shape": "document",
+      "x": 200,
+      "y": 20,
+      "w": 480,
+      "h": 60,
+      "label": "a  b  c  d  e  f  g  h  i",
+      "color": "ink"
+    },
+    {
+      "id": "cut",
+      "shape": "icon",
+      "x": 20,
+      "y": 20,
+      "w": 140,
+      "h": 110,
+      "label": "cut",
+      "color": "orange",
+      "icon": "scissors"
+    },
+    {
+      "id": "one",
+      "shape": "document",
+      "x": 40,
+      "y": 180,
+      "w": 230,
+      "h": 70,
+      "label": "a b c d",
+      "color": "blue"
+    },
+    {
+      "id": "two",
+      "shape": "document",
+      "x": 325,
+      "y": 180,
+      "w": 230,
+      "h": 70,
+      "label": "d e f g",
+      "color": "teal"
+    },
+    {
+      "id": "three",
+      "shape": "document",
+      "x": 610,
+      "y": 180,
+      "w": 230,
+      "h": 70,
+      "label": "g h i",
+      "color": "orange"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "words",
+      "to": "one",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "b",
+      "from": "words",
+      "to": "two",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "c",
+      "from": "words",
+      "to": "three",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "caption": "Each window starts with the last word of the one before, nothing is skipped, and the last may be short."
+}

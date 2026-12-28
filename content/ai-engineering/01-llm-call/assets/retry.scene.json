@@ -1,40 +1,62 @@
 {
   "title": "A rate limit, and waiting as long as the server says",
   "width": 880,
-  "height": 420,
+  "height": 500,
   "nodes": [
     {
+      "id": "shops",
+      "shape": "icon",
+      "x": 20,
+      "y": 50,
+      "w": 180,
+      "h": 150,
+      "label": "40 shops",
+      "color": "blue",
+      "icon": "crowd"
+    },
+    {
       "id": "app",
-      "shape": "box",
-      "x": 40,
-      "y": 70,
-      "w": 210,
-      "h": 100,
+      "shape": "icon",
+      "x": 300,
+      "y": 50,
+      "w": 180,
+      "h": 150,
       "label": "Your code",
-      "color": "blue"
+      "color": "ink",
+      "icon": "laptop"
     },
     {
       "id": "server",
-      "shape": "ellipse",
-      "x": 600,
-      "y": 60,
-      "w": 250,
-      "h": 120,
+      "shape": "icon",
+      "x": 660,
+      "y": 40,
+      "w": 200,
+      "h": 170,
       "label": "Model server",
-      "color": "teal"
+      "color": "teal",
+      "icon": "server"
     },
     {
       "id": "clock",
-      "shape": "note",
-      "x": 340,
-      "y": 290,
+      "shape": "icon",
+      "x": 290,
+      "y": 320,
       "w": 200,
-      "h": 90,
+      "h": 150,
       "label": "wait 30 s",
-      "color": "orange"
+      "color": "orange",
+      "icon": "stopwatch"
     }
   ],
   "edges": [
+    {
+      "id": "asks",
+      "from": "shops",
+      "to": "app",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
     {
       "id": "send",
       "from": "app",
@@ -50,15 +72,25 @@
       "label": "response",
       "bend": 60,
       "dashed": true
+    },
+    {
+      "id": "pause",
+      "from": "app",
+      "to": "clock",
+      "label": "",
+      "bend": 0,
+      "dashed": false
     }
   ],
   "steps": [
     {
-      "say": "Your code sends a request.",
+      "say": "Forty shops are asking at once. Your code sends one more request.",
       "show": [
+        "asks",
         "send"
       ],
       "flow": [
+        "asks",
         "send"
       ]
     },
@@ -71,12 +103,11 @@
         "back"
       ],
       "label": {
-        "server": "429\nRetry-After: 30",
-        "app": "Refused"
+        "server": "429, wait 30"
       }
     },
     {
-      "say": "Retrying at once fails again, and uses up more of the limit.",
+      "say": "Retrying at once fails again, and can use up more of the limit.",
       "flow": [
         "send",
         "back"
@@ -85,21 +116,21 @@
         "server"
       ],
       "label": {
-        "server": "429 again",
-        "app": "Refused\nagain"
+        "server": "429 again"
       }
     },
     {
       "say": "Instead, wait the 30 seconds the server asked for.",
       "show": [
-        "clock"
+        "clock",
+        "pause"
       ],
       "highlight": [
         "clock"
       ],
-      "label": {
-        "app": "Waiting"
-      }
+      "flow": [
+        "pause"
+      ]
     },
     {
       "say": "The same request now works.",
@@ -109,7 +140,7 @@
       ],
       "label": {
         "server": "200 OK",
-        "app": "Worked:\ngot reply"
+        "app": "got reply"
       }
     },
     {
@@ -119,7 +150,7 @@
       ],
       "label": {
         "server": "429",
-        "app": "Failed:\nraise error"
+        "app": "raise error"
       }
     }
   ]

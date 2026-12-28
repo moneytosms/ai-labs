@@ -10,4 +10,6 @@ Search misses values that are in the manuals, and some citations point at the wr
 - No chunk consists only of words the previous chunk already had.
 - Empty text gives `[]`.
 
+[[scene: windows]]
+
 `build_prompt(question, chunks, scores, k=3)` gets chunks as `{"id": ..., "text": ...}` and one score per chunk, in the same order. The prompt holds the `k` highest scoring chunks, best first, one per line as `[id] text`, each id with its own text. The instructions and the question around them are already right.

@@ -1,0 +1,75 @@
+{
+  "title": "Which words earn a chunk its score",
+  "width": 880,
+  "height": 400,
+  "nodes": [
+    {
+      "id": "common",
+      "shape": "icon",
+      "x": 20,
+      "y": 20,
+      "w": 250,
+      "h": 110,
+      "label": "\"the\": everywhere",
+      "color": "ink",
+      "icon": "crowd"
+    },
+    {
+      "id": "m1",
+      "shape": "meter",
+      "x": 330,
+      "y": 50,
+      "w": 530,
+      "h": 50,
+      "label": "almost nothing",
+      "color": "ink",
+      "value": 0.05
+    },
+    {
+      "id": "rare",
+      "shape": "icon",
+      "x": 20,
+      "y": 150,
+      "w": 250,
+      "h": 110,
+      "label": "\"faceplate\": rare",
+      "color": "green",
+      "icon": "target"
+    },
+    {
+      "id": "m2",
+      "shape": "meter",
+      "x": 330,
+      "y": 180,
+      "w": 530,
+      "h": 50,
+      "label": "a lot",
+      "color": "green",
+      "value": 0.85
+    },
+    {
+      "id": "long",
+      "shape": "icon",
+      "x": 20,
+      "y": 280,
+      "w": 250,
+      "h": 110,
+      "label": "in a long chunk",
+      "color": "orange",
+      "icon": "pages-stack"
+    },
+    {
+      "id": "m3",
+      "shape": "meter",
+      "x": 330,
+      "y": 310,
+      "w": 530,
+      "h": 50,
+      "label": "discounted",
+      "color": "orange",
+      "value": 0.4
+    }
+  ],
+  "edges": [],
+  "caption": "BM25 pays most for rare words, less for each repeat, and discounts long chunks. Bars are illustrative."
+}

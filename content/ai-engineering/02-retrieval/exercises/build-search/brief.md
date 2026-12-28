@@ -2,6 +2,8 @@
 
 Mechanics get torque values from the wrong bike. Before any model is involved, build a search that finds the right chunk and a number that says how often it does. Work in `search.py`. A chunk is `{"id": ..., "text": ...}`, and `manuals.py` has some to try. Use the given `tokenize`.
 
+[[scene: search]]
+
 `search(chunks, query, k=3)` returns up to `k` chunk ids, best first:
 
 - Score by terms, with BM25 or TF-IDF, written by hand.

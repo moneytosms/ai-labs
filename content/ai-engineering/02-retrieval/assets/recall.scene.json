@@ -1,0 +1,86 @@
+{
+  "title": "recall@3: did the right page make the top three?",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "q1",
+      "shape": "icon",
+      "x": 20,
+      "y": 20,
+      "w": 150,
+      "h": 120,
+      "label": "question 1",
+      "color": "green",
+      "icon": "tick"
+    },
+    {
+      "id": "q2",
+      "shape": "icon",
+      "x": 190,
+      "y": 20,
+      "w": 150,
+      "h": 120,
+      "label": "question 2",
+      "color": "green",
+      "icon": "tick"
+    },
+    {
+      "id": "q3",
+      "shape": "icon",
+      "x": 360,
+      "y": 20,
+      "w": 150,
+      "h": 120,
+      "label": "question 3",
+      "color": "green",
+      "icon": "tick"
+    },
+    {
+      "id": "q4",
+      "shape": "icon",
+      "x": 530,
+      "y": 20,
+      "w": 150,
+      "h": 120,
+      "label": "4: missed",
+      "color": "red",
+      "icon": "cross"
+    },
+    {
+      "id": "q5",
+      "shape": "icon",
+      "x": 700,
+      "y": 20,
+      "w": 150,
+      "h": 120,
+      "label": "5: missed",
+      "color": "red",
+      "icon": "cross"
+    },
+    {
+      "id": "score",
+      "shape": "meter",
+      "x": 110,
+      "y": 190,
+      "w": 660,
+      "h": 60,
+      "label": "recall@3 = 0.6",
+      "color": "orange",
+      "value": 0.6
+    },
+    {
+      "id": "robot",
+      "shape": "icon",
+      "x": 340,
+      "y": 290,
+      "w": 200,
+      "h": 130,
+      "label": "no model needed",
+      "color": "ink",
+      "icon": "robot"
+    }
+  ],
+  "edges": [],
+  "caption": "Five questions, one right page each. Two never reach the top three, so no prompt can rescue those answers."
+}

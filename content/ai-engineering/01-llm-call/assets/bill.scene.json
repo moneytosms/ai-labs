@@ -1,0 +1,105 @@
+{
+  "title": "Resending history fills the window and grows the bill",
+  "width": 880,
+  "height": 390,
+  "nodes": [
+    {
+      "id": "h1",
+      "shape": "text",
+      "x": 20,
+      "y": 45,
+      "w": 150,
+      "h": 50,
+      "label": "turn 1",
+      "color": "ink"
+    },
+    {
+      "id": "m1",
+      "shape": "meter",
+      "x": 190,
+      "y": 45,
+      "w": 420,
+      "h": 50,
+      "label": "5% full",
+      "color": "green",
+      "value": 0.05
+    },
+    {
+      "id": "c1",
+      "shape": "icon",
+      "x": 650,
+      "y": 20,
+      "w": 210,
+      "h": 100,
+      "label": "small bill",
+      "color": "green",
+      "icon": "coins"
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 20,
+      "y": 175,
+      "w": 150,
+      "h": 50,
+      "label": "turn 20",
+      "color": "ink"
+    },
+    {
+      "id": "m2",
+      "shape": "meter",
+      "x": 190,
+      "y": 175,
+      "w": 420,
+      "h": 50,
+      "label": "60% full",
+      "color": "orange",
+      "value": 0.6
+    },
+    {
+      "id": "c2",
+      "shape": "icon",
+      "x": 650,
+      "y": 150,
+      "w": 210,
+      "h": 100,
+      "label": "bigger bill",
+      "color": "orange",
+      "icon": "wallet"
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 20,
+      "y": 305,
+      "w": 150,
+      "h": 50,
+      "label": "turn 40",
+      "color": "ink"
+    },
+    {
+      "id": "m3",
+      "shape": "meter",
+      "x": 190,
+      "y": 305,
+      "w": 420,
+      "h": 50,
+      "label": "does not fit",
+      "color": "red",
+      "value": 1.0
+    },
+    {
+      "id": "c3",
+      "shape": "icon",
+      "x": 650,
+      "y": 280,
+      "w": 210,
+      "h": 100,
+      "label": "400 error",
+      "color": "red",
+      "icon": "warning"
+    }
+  ],
+  "edges": [],
+  "caption": "Each turn resends all earlier ones, so every request is bigger than the last until it no longer fits. The numbers are only an example."
+}

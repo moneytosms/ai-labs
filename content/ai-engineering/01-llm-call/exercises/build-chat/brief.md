@@ -2,6 +2,8 @@
 
 Spoke's assistant forgets the bike between messages. Write the class that stops that, in `chat.py`.
 
+[[scene: turn]]
+
 `Conversation(client, model, system=None, max_tokens=300, temperature=0.2)` gets an `httpx.Client` whose base URL and key are already set. Implement `send(text)`:
 
 - POST to `chat/completions` with `model`, `messages`, `max_tokens` and `temperature`.

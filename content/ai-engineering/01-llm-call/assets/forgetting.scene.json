@@ -1,40 +1,62 @@
 {
   "title": "A model forgets unless you resend the history",
   "width": 880,
-  "height": 480,
+  "height": 500,
   "nodes": [
     {
-      "id": "app",
-      "shape": "box",
-      "x": 40,
+      "id": "rider",
+      "shape": "icon",
+      "x": 20,
       "y": 40,
-      "w": 220,
-      "h": 130,
-      "label": "Your code",
-      "color": "blue"
+      "w": 160,
+      "h": 150,
+      "label": "Customer",
+      "color": "blue",
+      "icon": "customer"
+    },
+    {
+      "id": "app",
+      "shape": "icon",
+      "x": 340,
+      "y": 40,
+      "w": 200,
+      "h": 150,
+      "label": "Spoke's app",
+      "color": "ink",
+      "icon": "laptop"
     },
     {
       "id": "model",
-      "shape": "ellipse",
-      "x": 610,
-      "y": 45,
-      "w": 240,
-      "h": 120,
+      "shape": "icon",
+      "x": 690,
+      "y": 40,
+      "w": 170,
+      "h": 150,
       "label": "Model",
-      "color": "teal"
+      "color": "orange",
+      "icon": "goldfish"
     },
     {
       "id": "history",
-      "shape": "note",
-      "x": 40,
-      "y": 310,
-      "w": 220,
-      "h": 130,
-      "label": "history:\nI ride an E3\nreply 1",
-      "color": "orange"
+      "shape": "icon",
+      "x": 310,
+      "y": 320,
+      "w": 260,
+      "h": 170,
+      "label": "history: empty",
+      "color": "teal",
+      "icon": "pages-stack"
     }
   ],
   "edges": [
+    {
+      "id": "says",
+      "from": "rider",
+      "to": "app",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
     {
       "id": "ask",
       "from": "app",
@@ -55,26 +77,28 @@
       "id": "load",
       "from": "history",
       "to": "app",
-      "label": "resend",
+      "label": "resend all",
       "bend": 0,
       "dashed": false
     }
   ],
   "steps": [
     {
-      "say": "The customer names their bike. Your code sends that one message.",
+      "say": "A customer names their bike. The app sends that one message.",
       "show": [
+        "says",
         "ask"
       ],
       "flow": [
+        "says",
         "ask"
       ],
       "label": {
-        "app": "Sends:\nI ride an E3"
+        "rider": "I ride an E3"
       }
     },
     {
-      "say": "The model replies, and keeps nothing about this request.",
+      "say": "The model answers, and keeps nothing about it.",
       "show": [
         "reply"
       ],
@@ -82,12 +106,13 @@
         "reply"
       ],
       "label": {
-        "model": "Model\nkeeps nothing"
+        "model": "keeps nothing"
       }
     },
     {
-      "say": "Next turn, send only the new question. It fails: the model never heard of the bike.",
+      "say": "Next message goes alone. The model has never heard of the bike.",
       "flow": [
+        "says",
         "ask",
         "reply"
       ],
@@ -95,39 +120,36 @@
         "model"
       ],
       "label": {
-        "app": "Sends:\nWhich pads?",
-        "model": "Failed:\nwhich bike?"
+        "rider": "Which pads?",
+        "model": "Which bike?"
       }
     },
     {
-      "say": "So your code keeps the conversation as a list.",
-      "show": [
-        "history"
-      ],
+      "say": "So the app keeps the conversation itself.",
       "highlight": [
         "history"
-      ]
+      ],
+      "label": {
+        "history": "I ride an E3\n+ reply 1"
+      }
     },
     {
-      "say": "Each request carries the whole list plus the new question.",
+      "say": "Every request now carries the whole history plus the new question.",
       "show": [
         "load"
       ],
       "flow": [
         "load",
         "ask"
-      ],
-      "label": {
-        "app": "Sends:\nI ride an E3\nreply 1\nWhich pads?"
-      }
+      ]
     },
     {
-      "say": "Now it works. Every resent word is also billed again.",
+      "say": "The model sees the bike and answers. You pay for every resent word again.",
       "flow": [
         "reply"
       ],
       "label": {
-        "model": "Worked:\nE3 pads"
+        "model": "E3: resin pads"
       }
     }
   ]

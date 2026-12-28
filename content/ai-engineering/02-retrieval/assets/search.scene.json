@@ -1,0 +1,78 @@
+{
+  "title": "What you are building",
+  "width": 880,
+  "height": 300,
+  "nodes": [
+    {
+      "id": "query",
+      "shape": "icon",
+      "x": 20,
+      "y": 50,
+      "w": 160,
+      "h": 140,
+      "label": "query",
+      "color": "blue",
+      "icon": "speech"
+    },
+    {
+      "id": "chunks",
+      "shape": "icon",
+      "x": 230,
+      "y": 50,
+      "w": 160,
+      "h": 140,
+      "label": "chunks",
+      "color": "teal",
+      "icon": "pages-stack"
+    },
+    {
+      "id": "search",
+      "shape": "icon",
+      "x": 460,
+      "y": 50,
+      "w": 160,
+      "h": 140,
+      "label": "search",
+      "color": "orange",
+      "icon": "magnifier"
+    },
+    {
+      "id": "ids",
+      "shape": "icon",
+      "x": 700,
+      "y": 50,
+      "w": 160,
+      "h": 140,
+      "label": "top k ids",
+      "color": "green",
+      "icon": "checklist"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "query",
+      "to": "search",
+      "label": "",
+      "bend": -200,
+      "dashed": false
+    },
+    {
+      "id": "b",
+      "from": "chunks",
+      "to": "search",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "c",
+      "from": "search",
+      "to": "ids",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "caption": "search takes chunks and a query and returns ids. recall_at_k runs it over many questions and reports how often the right ids came back."
+}
