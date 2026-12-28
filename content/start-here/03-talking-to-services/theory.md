@@ -10,8 +10,6 @@ Most programs talk over **HTTP**, the same way your browser fetches a page. One 
 
 ## What is in a request
 
-[[scene: parts]]
-
 - **Method**: what kind of asking. `GET` means "give me". `POST` means "here is something, handle it".
 - **Address**: which service, and what on it: `https://stock.spoke.example/stock?part=inner-tube`.
 - **Headers**: labeled notes, such as who is asking.
@@ -51,6 +49,10 @@ headers={"Authorization": f"Bearer {api_key}"}
 ```
 
 Treat the key like a password. Never type it into your code: code gets shared and copied, and old versions are kept. Read it from outside instead, for example `os.environ["STOCK_API_KEY"]`, a value set on the computer that runs the program.
+
+Putting the pieces together:
+
+[[scene: parts]]
 
 ## The answer can be no
 

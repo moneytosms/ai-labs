@@ -1,155 +1,266 @@
 {
-  "title": "A model writes by guessing one word at a time",
-  "width": 800,
-  "height": 390,
+  "title": "A toy model writes a sentence, one word at a time",
+  "width": 900,
+  "height": 520,
   "nodes": [
+    {
+      "id": "notes",
+      "shape": "icon",
+      "icon": "pages-stack",
+      "x": 10,
+      "y": 10,
+      "w": 180,
+      "h": 110,
+      "label": "9 repair notes",
+      "color": "ink"
+    },
     {
       "id": "text",
       "shape": "document",
-      "x": 30,
-      "y": 40,
-      "w": 250,
+      "x": 230,
+      "y": 20,
+      "w": 440,
       "h": 100,
-      "label": "Check the",
+      "label": "text so far:\ncheck the",
       "color": "blue"
-    },
-    {
-      "id": "model",
-      "shape": "icon",
-      "icon": "robot",
-      "x": 340,
-      "y": 35,
-      "w": 150,
-      "h": 110,
-      "label": "Model",
-      "color": "ink"
     },
     {
       "id": "dice",
       "shape": "icon",
       "icon": "dice",
-      "x": 620,
-      "y": 35,
-      "w": 150,
+      "x": 710,
+      "y": 10,
+      "w": 180,
       "h": 110,
-      "label": "Pick one",
+      "label": "pick by chance",
       "color": "ink"
     },
     {
-      "id": "g1",
+      "id": "h1",
+      "shape": "text",
+      "x": 10,
+      "y": 150,
+      "w": 270,
+      "h": 40,
+      "label": "after \"the\"",
+      "color": "ink"
+    },
+    {
+      "id": "a1",
       "shape": "meter",
-      "x": 340,
+      "x": 10,
       "y": 200,
-      "w": 420,
-      "h": 46,
-      "label": "brake  0.6",
+      "w": 270,
+      "h": 42,
+      "label": "brake  6 of 11",
       "color": "teal",
-      "value": 0.6
+      "value": 0.55
     },
     {
-      "id": "g2",
+      "id": "a2",
       "shape": "meter",
-      "x": 340,
-      "y": 260,
-      "w": 420,
-      "h": 46,
-      "label": "chain  0.3",
+      "x": 10,
+      "y": 255,
+      "w": 270,
+      "h": 42,
+      "label": "chain  3 of 11",
       "color": "teal",
-      "value": 0.3
+      "value": 0.27
     },
     {
-      "id": "g3",
+      "id": "a3",
       "shape": "meter",
-      "x": 340,
-      "y": 320,
-      "w": 420,
-      "h": 46,
-      "label": "bell  0.1",
+      "x": 10,
+      "y": 310,
+      "w": 270,
+      "h": 42,
+      "label": "bell  1 of 11",
       "color": "teal",
-      "value": 0.1
+      "value": 0.09
+    },
+    {
+      "id": "a4",
+      "shape": "meter",
+      "x": 10,
+      "y": 365,
+      "w": 270,
+      "h": 42,
+      "label": "customer  1 of 11",
+      "color": "teal",
+      "value": 0.09
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 315,
+      "y": 150,
+      "w": 270,
+      "h": 40,
+      "label": "after \"brake\"",
+      "color": "ink"
+    },
+    {
+      "id": "b1",
+      "shape": "meter",
+      "x": 315,
+      "y": 200,
+      "w": 270,
+      "h": 42,
+      "label": "pads  4 of 6",
+      "color": "teal",
+      "value": 0.67
+    },
+    {
+      "id": "b2",
+      "shape": "meter",
+      "x": 315,
+      "y": 255,
+      "w": 270,
+      "h": 42,
+      "label": "cable  1 of 6",
+      "color": "teal",
+      "value": 0.17
+    },
+    {
+      "id": "b3",
+      "shape": "meter",
+      "x": 315,
+      "y": 310,
+      "w": 270,
+      "h": 42,
+      "label": "before  1 of 6",
+      "color": "teal",
+      "value": 0.17
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 620,
+      "y": 150,
+      "w": 270,
+      "h": 40,
+      "label": "after \"pads\"",
+      "color": "ink"
+    },
+    {
+      "id": "c1",
+      "shape": "meter",
+      "x": 620,
+      "y": 200,
+      "w": 270,
+      "h": 42,
+      "label": "today  1 of 1",
+      "color": "teal",
+      "value": 1.0
+    },
+    {
+      "id": "p1",
+      "shape": "note",
+      "x": 10,
+      "y": 430,
+      "w": 270,
+      "h": 70,
+      "label": "r = 0.31\npicks brake",
+      "color": "orange"
+    },
+    {
+      "id": "p2",
+      "shape": "note",
+      "x": 315,
+      "y": 430,
+      "w": 270,
+      "h": 70,
+      "label": "r = 0.52\npicks pads",
+      "color": "orange"
+    },
+    {
+      "id": "p3",
+      "shape": "note",
+      "x": 620,
+      "y": 430,
+      "w": 270,
+      "h": 70,
+      "label": "r = 0.70\npicks today",
+      "color": "orange"
     }
   ],
-  "edges": [
-    {
-      "id": "read",
-      "from": "text",
-      "to": "model"
-    },
-    {
-      "id": "pick",
-      "from": "model",
-      "to": "dice"
-    },
-    {
-      "id": "add",
-      "from": "dice",
-      "to": "text",
-      "label": "add it",
-      "bend": -130
-    }
-  ],
+  "edges": [],
   "steps": [
     {
-      "say": "Here is the text so far.",
+      "say": "Start with two words. The toy only looks at the last one: \"the\".",
       "highlight": [
         "text"
       ]
     },
     {
-      "say": "The model reads it.",
+      "say": "In the notes, 11 words followed \"the\". Each gets a chance.",
       "show": [
-        "read"
+        "h1",
+        "a1",
+        "a2",
+        "a3",
+        "a4"
+      ]
+    },
+    {
+      "say": "A random number, r = 0.31, lands on \"brake\". The text grows.",
+      "show": [
+        "p1"
       ],
       "highlight": [
-        "model"
-      ],
-      "flow": [
-        "read"
-      ]
-    },
-    {
-      "say": "It gives every possible next word a chance.",
-      "show": [
-        "g1",
-        "g2",
-        "g3"
-      ]
-    },
-    {
-      "say": "One is picked. Likely words are picked more often.",
-      "show": [
-        "pick"
-      ],
-      "highlight": [
-        "dice",
-        "g1"
-      ],
-      "flow": [
-        "pick"
-      ]
-    },
-    {
-      "say": "The word joins the text.",
-      "show": [
-        "add"
-      ],
-      "flow": [
-        "add"
+        "a1"
       ],
       "label": {
-        "text": "Check the\nbrake"
+        "text": "text so far:\ncheck the brake"
       }
     },
     {
-      "say": "Again, with the longer text: new chances, then another pick.",
-      "flow": [
-        "read",
-        "pick"
+      "say": "Now the last word is \"brake\", so the chances are different.",
+      "show": [
+        "h2",
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    {
+      "say": "r = 0.52 lands on \"pads\". One more word.",
+      "show": [
+        "p2"
+      ],
+      "highlight": [
+        "b1"
       ],
       "label": {
-        "g1": "pads  0.6",
-        "g2": "cable  0.3",
-        "g3": "light  0.1"
+        "text": "text so far:\ncheck the brake pads"
+      }
+    },
+    {
+      "say": "Only \"today\" ever followed \"pads\". No real choice here.",
+      "show": [
+        "h3",
+        "c1"
+      ]
+    },
+    {
+      "say": "Any r picks it.",
+      "show": [
+        "p3"
+      ],
+      "highlight": [
+        "c1"
+      ],
+      "label": {
+        "text": "text so far:\ncheck the brake pads today"
+      }
+    },
+    {
+      "say": "Nothing followed \"today\", so the sentence ends. Another r could write another one.",
+      "highlight": [
+        "text"
+      ],
+      "label": {
+        "dice": "no next word"
       }
     }
   ]

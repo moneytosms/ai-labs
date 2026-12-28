@@ -1,80 +1,92 @@
 {
-  "title": "A model only knows your shop if your program tells it",
-  "width": 800,
-  "height": 320,
+  "title": "The same question without and with your price list",
+  "width": 900,
+  "height": 360,
   "nodes": [
     {
-      "id": "shop",
-      "shape": "icon",
-      "icon": "shop",
-      "x": 20,
-      "y": 30,
-      "w": 200,
-      "h": 110,
-      "label": "Spoke price list",
+      "id": "q1",
+      "shape": "note",
+      "x": 10,
+      "y": 40,
+      "w": 330,
+      "h": 70,
+      "label": "you send:\nPrice for 2 tires?",
       "color": "blue"
     },
     {
-      "id": "app",
-      "shape": "icon",
-      "icon": "laptop",
-      "x": 325,
-      "y": 30,
-      "w": 150,
-      "h": 110,
-      "label": "Your program",
-      "color": "ink"
-    },
-    {
-      "id": "model",
+      "id": "m1",
       "shape": "icon",
       "icon": "robot",
-      "x": 600,
-      "y": 30,
+      "x": 400,
+      "y": 20,
       "w": 150,
       "h": 110,
       "label": "Model",
       "color": "ink"
     },
     {
-      "id": "alone",
-      "shape": "icon",
-      "icon": "brain",
-      "x": 600,
-      "y": 190,
-      "w": 170,
+      "id": "r1",
+      "shape": "note",
+      "x": 610,
+      "y": 40,
+      "w": 280,
+      "h": 70,
+      "label": "\"About 25.\"\nsure, and made up",
+      "color": "red"
+    },
+    {
+      "id": "q2",
+      "shape": "note",
+      "x": 10,
+      "y": 220,
+      "w": 330,
       "h": 110,
-      "label": "Learned text",
+      "label": "you send:\n20 per tire with tube.\nPrice for 2 tires?",
+      "color": "blue"
+    },
+    {
+      "id": "m2",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 400,
+      "y": 220,
+      "w": 150,
+      "h": 110,
+      "label": "Model",
       "color": "ink"
     },
     {
-      "id": "no",
+      "id": "r2",
       "shape": "note",
-      "x": 60,
-      "y": 200,
-      "w": 380,
+      "x": 610,
+      "y": 240,
+      "w": 280,
       "h": 70,
-      "label": "Learned text has none\nof today's prices",
-      "color": "red"
+      "label": "\"40.\"\nfrom what you sent",
+      "color": "green"
     }
   ],
   "edges": [
     {
       "id": "a",
-      "from": "shop",
-      "to": "app"
+      "from": "q1",
+      "to": "m1"
     },
     {
       "id": "b",
-      "from": "app",
-      "to": "model",
-      "label": "paste in"
+      "from": "m1",
+      "to": "r1"
     },
     {
       "id": "c",
-      "from": "alone",
-      "to": "model"
+      "from": "q2",
+      "to": "m2"
+    },
+    {
+      "id": "d",
+      "from": "m2",
+      "to": "r2"
     }
   ],
-  "caption": "The model has what it learned long ago, plus what you send now. Shop facts must be sent."
+  "caption": "Example replies. Without the price the model can only guess. Put it in the context and it is there to use."
 }

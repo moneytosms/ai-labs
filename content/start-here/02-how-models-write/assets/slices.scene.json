@@ -1,5 +1,5 @@
 {
-  "title": "Each word owns a stretch of the line from 0 to 1",
+  "title": "Where r lands on the line from 0 to 1",
   "width": 700,
   "height": 300,
   "nodes": [
@@ -7,11 +7,31 @@
       "id": "dice",
       "shape": "icon",
       "icon": "dice",
-      "x": 515,
-      "y": 10,
+      "x": 20,
+      "y": 20,
       "w": 150,
       "h": 110,
-      "label": "r = 0.8",
+      "label": "r",
+      "color": "ink"
+    },
+    {
+      "id": "t1",
+      "shape": "text",
+      "x": 230,
+      "y": 40,
+      "w": 120,
+      "h": 40,
+      "label": "r = 0.2",
+      "color": "ink"
+    },
+    {
+      "id": "t2",
+      "shape": "text",
+      "x": 480,
+      "y": 30,
+      "w": 160,
+      "h": 60,
+      "label": "r = 0.75\non the border",
       "color": "ink"
     },
     {
@@ -19,7 +39,7 @@
       "shape": "box",
       "x": 230,
       "y": 170,
-      "w": 300,
+      "w": 298,
       "h": 60,
       "label": "pads",
       "color": "green"
@@ -27,9 +47,9 @@
     {
       "id": "c",
       "shape": "box",
-      "x": 540,
+      "x": 530,
       "y": 170,
-      "w": 100,
+      "w": 110,
       "h": 60,
       "label": "cable",
       "color": "orange"
@@ -47,7 +67,7 @@
     {
       "id": "m",
       "shape": "text",
-      "x": 500,
+      "x": 495,
       "y": 245,
       "w": 70,
       "h": 40,
@@ -68,9 +88,14 @@
   "edges": [
     {
       "id": "a",
-      "from": "dice",
+      "from": "t1",
+      "to": "p"
+    },
+    {
+      "id": "b",
+      "from": "t2",
       "to": "c"
     }
   ],
-  "caption": "pads was seen 3 times and cable once, so pads owns three quarters of the line."
+  "caption": "pads was seen 3 times and cable once, so pads owns 0 up to 0.75. A number on the border goes to cable."
 }

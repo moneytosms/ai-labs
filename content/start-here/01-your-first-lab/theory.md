@@ -6,8 +6,6 @@ You already know enough. Functions, lists and dictionaries are all you need.
 
 Every **lab** here is a small practice job with the same four moves.
 
-[[scene: loop]]
-
 1. **Read** the brief. It says what the code should do.
 2. **Change** the file in your own editor.
 3. **Check** it: press Check in the browser, or run `lab check` with the exercise name.
@@ -30,9 +28,9 @@ def test_double():
 
 `assert` means "this must be true". If `double(4)` gives 8, nothing happens and the test passes. If it gives anything else, the test stops and reports it.
 
-[[scene: test-checks]]
+A check runs several tests like this, each with a different input. One input is not enough:
 
-A check runs several tests like this, each with a different input.
+[[scene: lucky]]
 
 <details class="predict"><summary>Predict: double(x) is written as `return x + x + x`. What will the test above report?</summary>
 
@@ -49,6 +47,10 @@ An **error message** can look like a wall of text. You need three things from it
 - **Where**: the name of the test and the line that failed.
 - **Expected**: what the right answer is.
 - **Got**: what your code gave back.
+
+Here is that `double` example from the first failure to the saved pass.
+
+[[scene: one-round]]
 
 The test names in these labs say what was being tried, and many add a sentence in plain words. Start with the first failure only. Fixing it often fixes the others too.
 

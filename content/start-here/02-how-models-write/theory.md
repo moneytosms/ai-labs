@@ -4,8 +4,6 @@ To judge that, you need to know how the sentences got there. A **model** is a pr
 
 ## One piece at a time
 
-[[scene: write-loop]]
-
 It picks a piece, adds it to the text, and reads the longer text to pick the next. A whole reply is this loop, hundreds of times over.
 
 The pieces are called **tokens**. A token is often a whole short word, and longer or rarer words are split into parts. In this lesson we pretend one word is one token.
@@ -37,6 +35,10 @@ No. After `brake` it takes `pads` every time, so `cable` never appears after it.
 </details>
 
 So the program draws a random number from 0 up to 1, and each word owns a share of that line. In your code the random number is handed in from outside. A test can then hand in 0.9 and know exactly which word must come out.
+
+Here is that loop on the nine repair notes that come with your generator:
+
+[[scene: write-loop]]
 
 [[exercise: next-word]]
 

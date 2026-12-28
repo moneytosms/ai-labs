@@ -1,72 +1,135 @@
 {
-  "title": "Text is cut into tokens before a model sees it",
-  "width": 800,
-  "height": 230,
+  "title": "Words are not the same as tokens",
+  "width": 860,
+  "height": 270,
   "nodes": [
     {
-      "id": "word",
-      "shape": "icon",
-      "icon": "speech",
-      "x": 20,
-      "y": 50,
+      "id": "wl",
+      "shape": "text",
+      "x": 10,
+      "y": 40,
       "w": 150,
-      "h": 110,
-      "label": "derailleurs",
+      "h": 50,
+      "label": "3 words",
+      "color": "ink"
+    },
+    {
+      "id": "w1",
+      "shape": "box",
+      "x": 180,
+      "y": 35,
+      "w": 180,
+      "h": 60,
+      "label": "Replace",
       "color": "blue"
     },
     {
-      "id": "cut",
-      "shape": "icon",
-      "icon": "tokens",
-      "x": 250,
-      "y": 50,
+      "id": "w2",
+      "shape": "box",
+      "x": 370,
+      "y": 35,
+      "w": 100,
+      "h": 60,
+      "label": "the",
+      "color": "blue"
+    },
+    {
+      "id": "w3",
+      "shape": "box",
+      "x": 480,
+      "y": 35,
+      "w": 360,
+      "h": 60,
+      "label": "derailleur",
+      "color": "blue"
+    },
+    {
+      "id": "tl",
+      "shape": "text",
+      "x": 10,
+      "y": 170,
       "w": 150,
-      "h": 110,
-      "label": "Cut up",
+      "h": 50,
+      "label": "5 tokens",
       "color": "ink"
     },
     {
       "id": "t1",
       "shape": "note",
-      "x": 470,
-      "y": 75,
-      "w": 80,
+      "x": 180,
+      "y": 165,
+      "w": 180,
       "h": 60,
-      "label": "der",
+      "label": "Replace",
       "color": "teal"
     },
     {
       "id": "t2",
       "shape": "note",
-      "x": 570,
-      "y": 75,
-      "w": 90,
+      "x": 370,
+      "y": 165,
+      "w": 100,
       "h": 60,
-      "label": "aill",
+      "label": "the",
       "color": "teal"
     },
     {
       "id": "t3",
       "shape": "note",
-      "x": 680,
-      "y": 75,
-      "w": 90,
+      "x": 480,
+      "y": 165,
+      "w": 110,
       "h": 60,
-      "label": "eurs",
+      "label": "der",
+      "color": "teal"
+    },
+    {
+      "id": "t4",
+      "shape": "note",
+      "x": 605,
+      "y": 165,
+      "w": 110,
+      "h": 60,
+      "label": "ail",
+      "color": "teal"
+    },
+    {
+      "id": "t5",
+      "shape": "note",
+      "x": 730,
+      "y": 165,
+      "w": 110,
+      "h": 60,
+      "label": "leur",
       "color": "teal"
     }
   ],
   "edges": [
     {
       "id": "a",
-      "from": "word",
-      "to": "cut"
+      "from": "w1",
+      "to": "t1"
     },
     {
       "id": "b",
-      "from": "cut",
-      "to": "t1"
+      "from": "w2",
+      "to": "t2"
+    },
+    {
+      "id": "c",
+      "from": "w3",
+      "to": "t3"
+    },
+    {
+      "id": "d",
+      "from": "w3",
+      "to": "t4"
+    },
+    {
+      "id": "e",
+      "from": "w3",
+      "to": "t5"
     }
   ],
-  "caption": "A rare word may become several tokens. This split is only an example: each model has its own."
+  "caption": "An example split: common words stay whole, the rare one breaks into pieces. Each model cuts its own way."
 }

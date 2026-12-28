@@ -1,72 +1,114 @@
 {
-  "title": "The three things to find in a failed check",
-  "width": 780,
-  "height": 270,
+  "title": "The parts of a real failed check",
+  "width": 880,
+  "height": 410,
   "nodes": [
     {
-      "id": "where",
-      "shape": "icon",
-      "icon": "magnifier",
+      "id": "l1",
+      "shape": "note",
       "x": 20,
       "y": 20,
-      "w": 150,
-      "h": 110,
-      "label": "Where",
+      "w": 400,
+      "h": 60,
+      "label": "test_double.py:5: in test_double",
       "color": "ink"
     },
     {
-      "id": "wt",
+      "id": "l2",
       "shape": "note",
-      "x": 200,
-      "y": 35,
-      "w": 540,
-      "h": 70,
-      "label": "test_two_tires, line 9",
-      "color": "ink"
-    },
-    {
-      "id": "want",
-      "shape": "icon",
-      "icon": "target",
       "x": 20,
-      "y": 140,
-      "w": 150,
-      "h": 110,
-      "label": "Expected",
-      "color": "green"
+      "y": 120,
+      "w": 400,
+      "h": 60,
+      "label": "E   assert 12 == 8",
+      "color": "red"
     },
     {
-      "id": "wv",
+      "id": "l3",
       "shape": "note",
-      "x": 200,
-      "y": 155,
-      "w": 200,
-      "h": 70,
-      "label": "40",
-      "color": "green"
+      "x": 20,
+      "y": 220,
+      "w": 400,
+      "h": 60,
+      "label": "E    +  where 12 = double(4)",
+      "color": "ink"
     },
     {
-      "id": "got",
+      "id": "l4",
+      "shape": "note",
+      "x": 20,
+      "y": 320,
+      "w": 400,
+      "h": 60,
+      "label": "1 failed",
+      "color": "ink"
+    },
+    {
+      "id": "w",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 580,
+      "y": 0,
+      "w": 280,
+      "h": 100,
+      "label": "where: file, line, test",
+      "color": "ink"
+    },
+    {
+      "id": "g",
       "shape": "icon",
       "icon": "bug",
-      "x": 420,
-      "y": 140,
-      "w": 150,
-      "h": 110,
-      "label": "Got",
+      "x": 580,
+      "y": 105,
+      "w": 280,
+      "h": 100,
+      "label": "got 12, wanted 8",
       "color": "red"
     },
     {
-      "id": "gv",
-      "shape": "note",
-      "x": 600,
-      "y": 155,
-      "w": 140,
-      "h": 70,
-      "label": "32",
-      "color": "red"
+      "id": "c",
+      "shape": "icon",
+      "icon": "gear",
+      "x": 580,
+      "y": 210,
+      "w": 280,
+      "h": 100,
+      "label": "the call that gave 12",
+      "color": "ink"
+    },
+    {
+      "id": "n",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 580,
+      "y": 310,
+      "w": 280,
+      "h": 100,
+      "label": "how many failed",
+      "color": "ink"
     }
   ],
-  "edges": [],
-  "caption": "Look for three things: where it failed, what was expected, and what your code gave back."
+  "edges": [
+    {
+      "id": "a",
+      "from": "w",
+      "to": "l1"
+    },
+    {
+      "id": "b",
+      "from": "g",
+      "to": "l2"
+    },
+    {
+      "id": "d",
+      "from": "c",
+      "to": "l3"
+    },
+    {
+      "id": "e",
+      "from": "n",
+      "to": "l4"
+    }
+  ],
+  "caption": "These are lines from a real run. Find where it failed, what you got and wanted, and which call did it."
 }
