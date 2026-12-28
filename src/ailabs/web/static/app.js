@@ -132,7 +132,7 @@ async function check(container) {
   try {
     const result = await api("/api/check", { id });
     const parts = [el("p", { className: "verdict " + (result.passed ? "pass" : "fail") },
-      (result.passed ? "✓ Passed. " : "✗ Not yet. ") + result.summary)];
+      (result.passed ? "Passed. " : "Not yet. ") + result.summary)];
     if (result.details.length) {
       parts.push(el("ul", {}, ...result.details.map((line) => el("li", {}, line))));
     }
@@ -264,7 +264,7 @@ function exercisePage(work) {
   $("[data-copy]").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     try {
-      await navigator.clipboard.writeText($("#path").textContent);
+      await navigator.clipboard.writeText($("#path").dataset.full);
       button.textContent = "Copied";
     } catch {
       getSelection().selectAllChildren($("#path"));
