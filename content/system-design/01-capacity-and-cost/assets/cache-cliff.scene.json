@@ -1,0 +1,53 @@
+{
+  "title": "What a silent cache miss does to the input limit",
+  "caption": "One timestamp at the top of the prompt: five times the counted input, and about double the cost.",
+  "width": 820,
+  "height": 360,
+  "nodes": [
+    {
+      "id": "hit",
+      "shape": "icon",
+      "x": 30,
+      "y": 50,
+      "w": 150,
+      "h": 110,
+      "label": "Cache hits",
+      "color": "green",
+      "icon": "tick"
+    },
+    {
+      "id": "a",
+      "shape": "meter",
+      "x": 260,
+      "y": 80,
+      "w": 520,
+      "h": 50,
+      "label": "input 60k of 100k",
+      "color": "green",
+      "value": 0.6
+    },
+    {
+      "id": "miss",
+      "shape": "icon",
+      "x": 30,
+      "y": 220,
+      "w": 150,
+      "h": 110,
+      "label": "Cache misses",
+      "color": "red",
+      "icon": "cross"
+    },
+    {
+      "id": "b",
+      "shape": "meter",
+      "x": 260,
+      "y": 250,
+      "w": 520,
+      "h": 50,
+      "label": "input 300k of 100k",
+      "color": "red",
+      "value": 1.0
+    }
+  ],
+  "edges": []
+}

@@ -1,0 +1,7 @@
+[grades]
+deadlines = "met"
+retries = "met"
+no-double-booking = "met"
+degraded = "met"
+wrong = "met"
+operate = "met"
