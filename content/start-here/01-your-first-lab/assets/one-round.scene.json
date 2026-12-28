@@ -1,0 +1,157 @@
+{
+  "title": "One round of a lab: a failing check, one edit, a pass, a saved copy",
+  "width": 880,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "code",
+      "shape": "document",
+      "x": 20,
+      "y": 30,
+      "w": 250,
+      "h": 100,
+      "label": "double.py\nreturn x + x + x",
+      "color": "blue"
+    },
+    {
+      "id": "test",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 610,
+      "y": 20,
+      "w": 220,
+      "h": 130,
+      "label": "wants:\ndouble(4) is 8",
+      "color": "ink"
+    },
+    {
+      "id": "msg",
+      "shape": "note",
+      "x": 560,
+      "y": 230,
+      "w": 300,
+      "h": 110,
+      "label": "assert 12 == 8\nwhere 12 = double(4)\n1 failed",
+      "color": "red"
+    },
+    {
+      "id": "ok",
+      "shape": "note",
+      "x": 330,
+      "y": 250,
+      "w": 160,
+      "h": 70,
+      "label": "1 passed",
+      "color": "green"
+    },
+    {
+      "id": "saved",
+      "shape": "icon",
+      "icon": "package",
+      "x": 20,
+      "y": 240,
+      "w": 200,
+      "h": 130,
+      "label": "saved for you:\na commit",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "call",
+      "from": "test",
+      "to": "code",
+      "label": "double(4)",
+      "bend": 60
+    },
+    {
+      "id": "back",
+      "from": "code",
+      "to": "test",
+      "label": "answer",
+      "bend": 60
+    },
+    {
+      "id": "say",
+      "from": "test",
+      "to": "msg"
+    },
+    {
+      "id": "save",
+      "from": "ok",
+      "to": "saved"
+    }
+  ],
+  "steps": [
+    {
+      "say": "double(x) should double a number. This one has a bug.",
+      "highlight": [
+        "code"
+      ]
+    },
+    {
+      "say": "You check it. The test calls your code with 4.",
+      "show": [
+        "call"
+      ],
+      "flow": [
+        "call"
+      ]
+    },
+    {
+      "say": "The code answers 4 + 4 + 4 = 12. The test wanted 8.",
+      "show": [
+        "back"
+      ],
+      "flow": [
+        "back"
+      ],
+      "label": {
+        "test": "wants 8\ngot 12"
+      }
+    },
+    {
+      "say": "The check prints it: got 12, wanted 8, from double(4).",
+      "show": [
+        "say",
+        "msg"
+      ],
+      "highlight": [
+        "msg"
+      ]
+    },
+    {
+      "say": "The cause: one x too many. You edit that line.",
+      "highlight": [
+        "code"
+      ],
+      "label": {
+        "code": "double.py\nreturn x + x"
+      }
+    },
+    {
+      "say": "Check again. Now 4 + 4 = 8, so the test passes.",
+      "show": [
+        "ok"
+      ],
+      "flow": [
+        "call",
+        "back"
+      ],
+      "label": {
+        "test": "wants 8\ngot 8",
+        "msg": "before the edit:\nassert 12 == 8"
+      }
+    },
+    {
+      "say": "A pass is saved as a commit: a copy you can go back to.",
+      "show": [
+        "save",
+        "saved"
+      ],
+      "flow": [
+        "save"
+      ]
+    }
+  ]
+}

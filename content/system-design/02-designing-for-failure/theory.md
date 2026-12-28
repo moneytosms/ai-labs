@@ -85,7 +85,11 @@ Now combine them: a deadline, one key, the right errors and the breaker.
 
 Decide before the outage what your product still does. That is its **degraded mode**.
 
-[[scene: degraded]]
+| Feature | With the model gone |
+|---|---|
+| Booking | A plain form. It never needed the model |
+| Manual questions | Search results, with no written answer |
+| Booking summaries | Written later, from a queue |
 
 Where a page must use the model, let only some workers wait on it, so the rest stay free. And try the degraded mode on purpose now and then. Code that only runs during an outage has never run.
 

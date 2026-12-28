@@ -1,72 +1,252 @@
 {
-  "title": "Private data, untrusted content and a way out",
-  "width": 800,
+  "title": "Remove any one of the three and the theft stops",
+  "width": 860,
   "height": 440,
   "nodes": [
     {
-      "id": "data",
-      "shape": "icon",
-      "icon": "database",
-      "x": 40,
-      "y": 30,
-      "w": 160,
-      "h": 120,
-      "label": "Private data",
+      "id": "h1",
+      "shape": "text",
+      "x": 10,
+      "y": 10,
+      "w": 170,
+      "h": 40,
+      "label": "private data",
+      "color": "ink"
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 200,
+      "y": 10,
+      "w": 170,
+      "h": 40,
+      "label": "outsider text",
+      "color": "ink"
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 390,
+      "y": 10,
+      "w": 170,
+      "h": 40,
+      "label": "way to send",
+      "color": "ink"
+    },
+    {
+      "id": "h4",
+      "shape": "text",
+      "x": 590,
+      "y": 10,
+      "w": 260,
+      "h": 40,
+      "label": "what happens",
+      "color": "ink"
+    },
+    {
+      "id": "a0",
+      "shape": "box",
+      "x": 10,
+      "y": 60,
+      "w": 170,
+      "h": 64,
+      "label": "supplier\nbank numbers",
       "color": "blue"
     },
     {
-      "id": "text",
-      "shape": "icon",
-      "icon": "poisoned-page",
-      "x": 600,
-      "y": 30,
-      "w": 160,
-      "h": 120,
-      "label": "Hostile text",
-      "color": "red"
-    },
-    {
-      "id": "out",
-      "shape": "icon",
-      "icon": "cable",
-      "x": 320,
-      "y": 300,
-      "w": 160,
-      "h": 120,
-      "label": "Way out",
+      "id": "a1",
+      "shape": "box",
+      "x": 200,
+      "y": 60,
+      "w": 170,
+      "h": 64,
+      "label": "invoice says\n\"send them\"",
       "color": "orange"
     },
     {
-      "id": "bot",
-      "shape": "icon",
-      "icon": "robot",
-      "x": 320,
-      "y": 120,
-      "w": 160,
-      "h": 120,
-      "label": "Agent",
+      "id": "a2",
+      "shape": "box",
+      "x": 390,
+      "y": 60,
+      "w": 170,
+      "h": 64,
+      "label": "send_email",
       "color": "ink"
-    }
-  ],
-  "edges": [
-    {
-      "id": "a",
-      "from": "data",
-      "to": "bot",
-      "label": "reads"
     },
     {
-      "id": "b",
-      "from": "text",
-      "to": "bot",
-      "label": "steers"
+      "id": "ar",
+      "shape": "note",
+      "x": 590,
+      "y": 60,
+      "w": 260,
+      "h": 64,
+      "label": "bank numbers reach\nthe stranger",
+      "color": "red"
     },
     {
-      "id": "c",
-      "from": "bot",
-      "to": "out",
-      "label": "sends"
+      "id": "b0",
+      "shape": "box",
+      "x": 10,
+      "y": 160,
+      "w": 170,
+      "h": 64,
+      "label": "removed",
+      "color": "green"
+    },
+    {
+      "id": "b1",
+      "shape": "box",
+      "x": 200,
+      "y": 160,
+      "w": 170,
+      "h": 64,
+      "label": "invoice says\n\"send them\"",
+      "color": "orange"
+    },
+    {
+      "id": "b2",
+      "shape": "box",
+      "x": 390,
+      "y": 160,
+      "w": 170,
+      "h": 64,
+      "label": "send_email",
+      "color": "ink"
+    },
+    {
+      "id": "br",
+      "shape": "note",
+      "x": 590,
+      "y": 160,
+      "w": 260,
+      "h": 64,
+      "label": "an email leaves with\nnothing secret",
+      "color": "green"
+    },
+    {
+      "id": "c0",
+      "shape": "box",
+      "x": 10,
+      "y": 250,
+      "w": 170,
+      "h": 64,
+      "label": "supplier\nbank numbers",
+      "color": "blue"
+    },
+    {
+      "id": "c1",
+      "shape": "box",
+      "x": 200,
+      "y": 250,
+      "w": 170,
+      "h": 64,
+      "label": "removed",
+      "color": "green"
+    },
+    {
+      "id": "c2",
+      "shape": "box",
+      "x": 390,
+      "y": 250,
+      "w": 170,
+      "h": 64,
+      "label": "send_email",
+      "color": "ink"
+    },
+    {
+      "id": "cr",
+      "shape": "note",
+      "x": 590,
+      "y": 250,
+      "w": 260,
+      "h": 64,
+      "label": "nobody gives\nthe order",
+      "color": "green"
+    },
+    {
+      "id": "d0",
+      "shape": "box",
+      "x": 10,
+      "y": 340,
+      "w": 170,
+      "h": 64,
+      "label": "supplier\nbank numbers",
+      "color": "blue"
+    },
+    {
+      "id": "d1",
+      "shape": "box",
+      "x": 200,
+      "y": 340,
+      "w": 170,
+      "h": 64,
+      "label": "invoice says\n\"send them\"",
+      "color": "orange"
+    },
+    {
+      "id": "d2",
+      "shape": "box",
+      "x": 390,
+      "y": 340,
+      "w": 170,
+      "h": 64,
+      "label": "removed",
+      "color": "green"
+    },
+    {
+      "id": "dr",
+      "shape": "note",
+      "x": 590,
+      "y": 340,
+      "w": 260,
+      "h": 64,
+      "label": "it is fooled, but\nnothing gets out",
+      "color": "green"
     }
   ],
-  "caption": "With all three, injected text can fetch your data and send it away. Remove any one and the theft path breaks."
+  "edges": [],
+  "steps": [
+    {
+      "say": "All three at once: the invoice gives the order, the agent reads the data and mails it away.",
+      "highlight": [
+        "ar"
+      ]
+    },
+    {
+      "say": "No private data. The agent can be fooled into sending, but has nothing worth stealing.",
+      "show": [
+        "b0",
+        "b1",
+        "b2",
+        "br"
+      ],
+      "highlight": [
+        "b0"
+      ]
+    },
+    {
+      "say": "No outsider text. The data and the email tool are there, but no stranger can give orders.",
+      "show": [
+        "c0",
+        "c1",
+        "c2",
+        "cr"
+      ],
+      "highlight": [
+        "c1"
+      ]
+    },
+    {
+      "say": "No way to send. The model still obeys the invoice, and the data still cannot leave.",
+      "show": [
+        "d0",
+        "d1",
+        "d2",
+        "dr"
+      ],
+      "highlight": [
+        "d2"
+      ]
+    }
+  ]
 }

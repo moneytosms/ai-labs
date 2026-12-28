@@ -1,0 +1,197 @@
+{
+  "title": "One conversation: what you send, what comes back, what your code does",
+  "width": 880,
+  "height": 560,
+  "nodes": [
+    {
+      "id": "app",
+      "shape": "icon",
+      "x": 30,
+      "y": 10,
+      "w": 150,
+      "h": 110,
+      "label": "your code",
+      "color": "blue",
+      "icon": "laptop"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 700,
+      "y": 10,
+      "w": 150,
+      "h": 110,
+      "label": "model",
+      "color": "orange",
+      "icon": "goldfish"
+    },
+    {
+      "id": "request",
+      "shape": "document",
+      "x": 20,
+      "y": 140,
+      "w": 410,
+      "h": 210,
+      "label": "messages:\n system: Help bike mechanics.\n user: I ride a Metro E3.\nmax_tokens: 300\ntemperature: 0.2",
+      "color": "blue"
+    },
+    {
+      "id": "reply",
+      "shape": "document",
+      "x": 450,
+      "y": 140,
+      "w": 410,
+      "h": 210,
+      "label": "content: \"Noted, an E3.\"\nfinish_reason: stop\nusage:\n prompt_tokens: 19\n completion_tokens: 7",
+      "color": "teal"
+    },
+    {
+      "id": "history",
+      "shape": "note",
+      "x": 20,
+      "y": 390,
+      "w": 410,
+      "h": 150,
+      "label": "history\n system: Help bike mechanics.\n user: I ride a Metro E3.\n assistant: Noted, an E3.",
+      "color": "green"
+    },
+    {
+      "id": "tally",
+      "shape": "icon",
+      "x": 460,
+      "y": 390,
+      "w": 190,
+      "h": 150,
+      "label": "in: 19\nout: 7",
+      "color": "orange",
+      "icon": "coins"
+    },
+    {
+      "id": "verdict",
+      "shape": "icon",
+      "x": 670,
+      "y": 390,
+      "w": 190,
+      "h": 150,
+      "label": "stop:\nkeep turn",
+      "color": "green",
+      "icon": "gate"
+    }
+  ],
+  "edges": [
+    {
+      "id": "send",
+      "from": "app",
+      "to": "model",
+      "label": "request",
+      "bend": 40,
+      "dashed": false
+    },
+    {
+      "id": "back",
+      "from": "model",
+      "to": "app",
+      "label": "reply",
+      "bend": 40,
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "Your code builds a request: a list of messages and two settings.",
+      "show": [
+        "request",
+        "send"
+      ],
+      "flow": [
+        "send"
+      ]
+    },
+    {
+      "say": "The reply has the text, why the model stopped, and what it cost in tokens.",
+      "show": [
+        "reply",
+        "back"
+      ],
+      "flow": [
+        "back"
+      ]
+    },
+    {
+      "say": "finish_reason is stop: keep the question and the answer, and add up the tokens.",
+      "show": [
+        "history",
+        "tally",
+        "verdict"
+      ],
+      "highlight": [
+        "history"
+      ]
+    },
+    {
+      "say": "Turn 2. The request carries the whole history, then the new question.",
+      "flow": [
+        "send"
+      ],
+      "highlight": [
+        "request"
+      ],
+      "label": {
+        "request": "messages:\n system: Help bike mechanics.\n user: I ride a Metro E3.\n assistant: Noted, an E3.\n user: Which pads?\nmax_tokens: 300",
+        "reply": "waiting",
+        "verdict": "checking"
+      }
+    },
+    {
+      "say": "The model can see the bike, so it answers. The running total grows.",
+      "flow": [
+        "back"
+      ],
+      "label": {
+        "reply": "content: \"Resin pads.\"\nfinish_reason: stop\nusage:\n prompt_tokens: 34\n completion_tokens: 5",
+        "history": "history\n system + turn 1\n user: Which pads?\n assistant: Resin pads.",
+        "tally": "in: 53\nout: 12",
+        "verdict": "stop:\nkeep turn"
+      }
+    },
+    {
+      "say": "Turn 3 asks for a how-to, with max_tokens set low, at 12.",
+      "flow": [
+        "send"
+      ],
+      "highlight": [
+        "request"
+      ],
+      "label": {
+        "request": "messages:\n system + turns 1 and 2\n user: How do I fit them?\nmax_tokens: 12",
+        "reply": "waiting",
+        "verdict": "checking"
+      }
+    },
+    {
+      "say": "The reply is cut off. finish_reason is length, and all 12 tokens are billed.",
+      "flow": [
+        "back"
+      ],
+      "highlight": [
+        "reply"
+      ],
+      "label": {
+        "reply": "content: \"Pull the pin, push the\n pistons back, and never\"\nfinish_reason: length\nusage:\n prompt_tokens: 48\n completion_tokens: 12",
+        "tally": "in: 101\nout: 24",
+        "verdict": "length:\ncut off"
+      }
+    },
+    {
+      "say": "So your code counts the cost, raises TruncatedReply, and leaves the history as it was.",
+      "highlight": [
+        "verdict",
+        "history"
+      ],
+      "label": {
+        "verdict": "raise,\ndrop turn",
+        "history": "history: unchanged\n system + turn 1\n user: Which pads?\n assistant: Resin pads."
+      }
+    }
+  ]
+}

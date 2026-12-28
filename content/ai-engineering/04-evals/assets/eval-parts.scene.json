@@ -1,19 +1,26 @@
 {
-  "title": "Cases, grader, score",
-  "width": 830,
-  "height": 270,
+  "title": "Three cases, three marks, one score",
+  "width": 810,
+  "height": 390,
   "nodes": [
-    {"id": "fail", "shape": "icon", "icon": "envelope", "x": 0, "y": 40, "w": 140, "h": 120, "label": "complaints"},
-    {"id": "cases", "shape": "icon", "icon": "pages-stack", "x": 180, "y": 40, "w": 130, "h": 120, "label": "cases", "color": "blue"},
-    {"id": "model", "shape": "icon", "icon": "robot", "x": 350, "y": 40, "w": 110, "h": 120, "label": "model", "color": "teal"},
-    {"id": "grader", "shape": "icon", "icon": "checklist", "x": 500, "y": 40, "w": 130, "h": 120, "label": "grader"},
-    {"id": "score", "shape": "icon", "icon": "chart-up", "x": 680, "y": 40, "w": 140, "h": 130, "label": "score per\ncategory", "color": "green"}
+    {"id": "h1", "shape": "text", "x": 10, "y": 10, "w": 240, "h": 38, "label": "question"},
+    {"id": "h2", "shape": "text", "x": 260, "y": 10, "w": 90, "h": 38, "label": "expect"},
+    {"id": "h3", "shape": "text", "x": 360, "y": 10, "w": 330, "h": 38, "label": "answer"},
+    {"id": "h4", "shape": "text", "x": 700, "y": 10, "w": 100, "h": 38, "label": "mark"},
+    {"id": "q0", "shape": "note", "x": 10, "y": 70, "w": 240, "h": 52, "label": "Tube repair price?", "color": "blue"},
+    {"id": "w0", "shape": "note", "x": 260, "y": 70, "w": 90, "h": 52, "label": "\"250\""},
+    {"id": "g0", "shape": "note", "x": 360, "y": 70, "w": 330, "h": 52, "label": "\"It is 250 rupees.\"", "color": "teal"},
+    {"id": "k0", "shape": "icon", "icon": "tick", "x": 700, "y": 52, "w": 100, "h": 86, "label": "pass", "color": "green"},
+    {"id": "q1", "shape": "note", "x": 10, "y": 160, "w": 240, "h": 52, "label": "Open on Sunday?", "color": "blue"},
+    {"id": "w1", "shape": "note", "x": 260, "y": 160, "w": 90, "h": 52, "label": "\"yes\""},
+    {"id": "g1", "shape": "note", "x": 360, "y": 160, "w": 330, "h": 52, "label": "\"Yes, 10 to 4.\"", "color": "teal"},
+    {"id": "k1", "shape": "icon", "icon": "tick", "x": 700, "y": 142, "w": 100, "h": 86, "label": "pass", "color": "green"},
+    {"id": "q2", "shape": "note", "x": 10, "y": 250, "w": 240, "h": 52, "label": "Return opened pads?", "color": "blue"},
+    {"id": "w2", "shape": "note", "x": 260, "y": 250, "w": 90, "h": 52, "label": "\"no\""},
+    {"id": "g2", "shape": "note", "x": 360, "y": 250, "w": 330, "h": 52, "label": "\"Of course, bring them in!\"", "color": "teal"},
+    {"id": "k2", "shape": "icon", "icon": "cross", "x": 700, "y": 232, "w": 100, "h": 86, "label": "fail", "color": "red"},
+    {"id": "sum", "shape": "text", "x": 360, "y": 335, "w": 330, "h": 38, "label": "score: 2 of 3 passed"}
   ],
-  "edges": [
-    {"id": "a", "from": "fail", "to": "cases"},
-    {"id": "b", "from": "cases", "to": "model"},
-    {"id": "c", "from": "model", "to": "grader"},
-    {"id": "d", "from": "grader", "to": "score"}
-  ],
-  "caption": "Real failures become labeled cases. Every change runs all of them and gets a score."
+  "edges": [],
+  "caption": "A case is a question plus what the answer must contain. The grader turns each answer into pass or fail, and you count."
 }

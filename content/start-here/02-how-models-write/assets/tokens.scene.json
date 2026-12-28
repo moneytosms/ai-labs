@@ -1,0 +1,135 @@
+{
+  "title": "Words are not the same as tokens",
+  "width": 860,
+  "height": 270,
+  "nodes": [
+    {
+      "id": "wl",
+      "shape": "text",
+      "x": 10,
+      "y": 40,
+      "w": 150,
+      "h": 50,
+      "label": "3 words",
+      "color": "ink"
+    },
+    {
+      "id": "w1",
+      "shape": "box",
+      "x": 180,
+      "y": 35,
+      "w": 180,
+      "h": 60,
+      "label": "Replace",
+      "color": "blue"
+    },
+    {
+      "id": "w2",
+      "shape": "box",
+      "x": 370,
+      "y": 35,
+      "w": 100,
+      "h": 60,
+      "label": "the",
+      "color": "blue"
+    },
+    {
+      "id": "w3",
+      "shape": "box",
+      "x": 480,
+      "y": 35,
+      "w": 360,
+      "h": 60,
+      "label": "derailleur",
+      "color": "blue"
+    },
+    {
+      "id": "tl",
+      "shape": "text",
+      "x": 10,
+      "y": 170,
+      "w": 150,
+      "h": 50,
+      "label": "5 tokens",
+      "color": "ink"
+    },
+    {
+      "id": "t1",
+      "shape": "note",
+      "x": 180,
+      "y": 165,
+      "w": 180,
+      "h": 60,
+      "label": "Replace",
+      "color": "teal"
+    },
+    {
+      "id": "t2",
+      "shape": "note",
+      "x": 370,
+      "y": 165,
+      "w": 100,
+      "h": 60,
+      "label": "the",
+      "color": "teal"
+    },
+    {
+      "id": "t3",
+      "shape": "note",
+      "x": 480,
+      "y": 165,
+      "w": 110,
+      "h": 60,
+      "label": "der",
+      "color": "teal"
+    },
+    {
+      "id": "t4",
+      "shape": "note",
+      "x": 605,
+      "y": 165,
+      "w": 110,
+      "h": 60,
+      "label": "ail",
+      "color": "teal"
+    },
+    {
+      "id": "t5",
+      "shape": "note",
+      "x": 730,
+      "y": 165,
+      "w": 110,
+      "h": 60,
+      "label": "leur",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "w1",
+      "to": "t1"
+    },
+    {
+      "id": "b",
+      "from": "w2",
+      "to": "t2"
+    },
+    {
+      "id": "c",
+      "from": "w3",
+      "to": "t3"
+    },
+    {
+      "id": "d",
+      "from": "w3",
+      "to": "t4"
+    },
+    {
+      "id": "e",
+      "from": "w3",
+      "to": "t5"
+    }
+  ],
+  "caption": "An example split: common words stay whole, the rare one breaks into pieces. Each model cuts its own way."
+}

@@ -1,0 +1,133 @@
+title = "Retrieval: find the right page first"
+summary = "Answer from the manual you fetched, cite it, and measure the fetching on its own."
+minutes = 60
+objectives = [
+  "Rank manual chunks by term scoring and say what embeddings add",
+  "Measure retrieval with recall@k before changing any prompt",
+  "Chunk without losing text and keep every source id attached to its own text",
+]
+needs = ["ai-engineering/01-llm-call"]
+sources = [
+  "https://lucene.apache.org/core/10_0_0/core/org/apache/lucene/search/similarities/BM25Similarity.html",
+  "https://developers.openai.com/api/docs/guides/embeddings",
+  "https://www.anthropic.com/engineering/contextual-retrieval",
+]
+
+[[term]]
+name = "retrieval"
+meaning = "Finding the right pages first, then giving them to the model, like looking it up before answering."
+
+[[term]]
+name = "chunk"
+meaning = "A small piece of a document, about the size of a paragraph, that can be found on its own."
+
+[[term]]
+name = "recall@k"
+meaning = "Out of the pages you should have found, the share that are in your first k results."
+
+[[term]]
+name = "overlap"
+meaning = "Words repeated between neighbouring chunks, so a sentence cut in two is whole in one of them."
+
+[[term]]
+name = "embedding"
+meaning = "A list of numbers standing for a text's meaning, so similar meanings sit close, like towns on a map."
+
+[[term]]
+name = "citation"
+meaning = "A note saying which page an answer came from, so a person can check it."
+
+[[quiz]]
+id = "measure"
+prompt = "The assistant quotes the wrong bike's torque value. What do you check first?"
+options = [
+  "Whether the right chunk was among those retrieved",
+  "Whether the system message says 'be accurate' firmly enough",
+  "Whether a lower temperature helps",
+]
+answer = 0
+why = "If the right text never reached the model, no prompt or setting can put it there. Check retrieval before the answer."
+
+[[quiz]]
+id = "recall"
+prompt = "A question has two relevant chunks. One of them appears in the top 3. What is recall@3 for that question?"
+options = ["1.0, because something relevant was found", "0.5", "0.33, one of three slots"]
+answer = 1
+why = "Recall is the share of the relevant chunks you found: 1 of 2. Finding at least one is not enough, and empty slots in the top 3 do not count against it."
+
+[[quiz]]
+id = "lexical"
+prompt = "Where does term scoring such as BM25 usually beat embeddings?"
+options = [
+  "When the question uses different words from the manual",
+  "When the question is in another language",
+  "When an exact part number or model name matters",
+]
+answer = 2
+why = "Term scoring matches the exact token. Embeddings are good at paraphrase, but can treat 'E3' and 'E5' as nearly the same thing."
+
+[[quiz]]
+id = "absent"
+prompt = "No chunk answers the question. What should happen?"
+options = [
+  "Send the closest chunks and let the model work it out",
+  "Say it is not in the manuals",
+  "Answer from the model's general knowledge without saying so",
+]
+answer = 1
+why = "A close but wrong chunk invites a confident wrong answer with a citation on it. 'Not in the manuals' is a correct result."
+
+[[exercise]]
+slug = "shared-words"
+kind = "build"
+title = "Warm-up: count the shared words"
+minutes = 5
+hints = [
+  "Look at the set example in the brief. It already does most of this.",
+  "Turn both texts into words with tokenize, then into sets.",
+  "return len(set(tokenize(question)) & set(tokenize(text)))",
+]
+
+[[exercise]]
+slug = "build-recall"
+kind = "build"
+title = "Score a search"
+minutes = 8
+hints = [
+  "Do one case first, on paper, using the example in the brief. Then write that as code.",
+  "For one case: top = set(case[\"found\"][:k]), and count top & set(case[\"relevant\"]). Divide by how many are relevant.",
+  "Make a list with one share per case, then return sum(shares) / len(shares).",
+]
+
+[[exercise]]
+slug = "build-search"
+kind = "build"
+title = "Better search: rare words and short chunks"
+minutes = 20
+hints = [
+  "Only score needs to change. Start with the worked example in the lesson and get the rare-word test passing.",
+  "Loop over query_words. tf is chunk_words.count(word). df is how many lists in all_chunks contain the word. Skip words with tf 0.",
+  "average = sum(len(w) for w in all_chunks) / len(all_chunks); total += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * len(chunk_words) / average)).",
+]
+
+[[exercise]]
+slug = "debug-chunker"
+kind = "debug"
+title = "The chunker that loses the torque value"
+minutes = 10
+hints = [
+  "Run the nine-letter example from the brief and write what you get under what you should get.",
+  "Look at two things: how far apart the windows start, and where the range stops.",
+  "Start each window size - overlap words after the last; loop to len(words); stop after the first window that reaches the end.",
+]
+
+[[exercise]]
+slug = "debug-prompt"
+kind = "debug"
+title = "The citation that points at the wrong page"
+minutes = 8
+hints = [
+  "Look at which list each id comes from, and which list each text comes from. Has one of them been reordered?",
+  "An id and its text must be sorted together. Keep the whole chunk next to its score.",
+  "sorted(zip(scores, chunks), key=lambda pair: pair[0], reverse=True), then build each line from that one chunk.",
+]

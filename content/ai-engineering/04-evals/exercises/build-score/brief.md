@@ -2,6 +2,8 @@
 
 One grader marks one answer. Now mark the whole exam, subject by subject, in `evals.py`.
 
+[[scene: score-steps]]
+
 `score(cases, answer, grade)` gets:
 
 - `cases`: a list of dicts, each with `category`, `question` and `expect`

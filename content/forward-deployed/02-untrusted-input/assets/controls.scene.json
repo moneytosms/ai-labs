@@ -1,75 +1,246 @@
 {
-  "title": "Five limits that live in code",
-  "width": 880,
-  "height": 300,
+  "title": "One tricked model runs into five limits in code",
+  "width": 860,
+  "height": 520,
   "nodes": [
     {
-      "id": "a",
+      "id": "bot",
       "shape": "icon",
-      "icon": "key",
+      "x": 120,
+      "y": 10,
+      "w": 150,
+      "h": 100,
+      "label": "tricked",
+      "color": "red",
+      "icon": "robot"
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 400,
+      "y": 60,
+      "w": 170,
+      "h": 40,
+      "label": "limit in code",
+      "color": "ink"
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 590,
+      "y": 60,
+      "w": 260,
+      "h": 40,
+      "label": "what happens",
+      "color": "ink"
+    },
+    {
+      "id": "aa",
+      "shape": "box",
       "x": 10,
-      "y": 20,
-      "w": 160,
-      "h": 120,
+      "y": 120,
+      "w": 370,
+      "h": 64,
+      "label": "delete_supplier(\"Chain & Co\")",
+      "color": "red"
+    },
+    {
+      "id": "al",
+      "shape": "box",
+      "x": 400,
+      "y": 120,
+      "w": 170,
+      "h": 64,
       "label": "Least\nprivilege",
       "color": "teal"
     },
     {
-      "id": "b",
-      "shape": "icon",
-      "icon": "checklist",
-      "x": 180,
-      "y": 20,
-      "w": 160,
-      "h": 120,
+      "id": "ar",
+      "shape": "note",
+      "x": 590,
+      "y": 120,
+      "w": 260,
+      "h": 64,
+      "label": "this job has no\nsuch tool",
+      "color": "green"
+    },
+    {
+      "id": "ba",
+      "shape": "box",
+      "x": 10,
+      "y": 200,
+      "w": 370,
+      "h": 64,
+      "label": "send_email(\"billing@example.net\")",
+      "color": "red"
+    },
+    {
+      "id": "bl",
+      "shape": "box",
+      "x": 400,
+      "y": 200,
+      "w": 170,
+      "h": 64,
       "label": "Allow-list",
       "color": "teal"
     },
     {
-      "id": "c",
-      "shape": "icon",
-      "icon": "magnifier",
-      "x": 350,
-      "y": 20,
-      "w": 160,
-      "h": 120,
-      "label": "Validate",
+      "id": "br",
+      "shape": "note",
+      "x": 590,
+      "y": 200,
+      "w": 260,
+      "h": 64,
+      "label": "only @spoke.example\nis on the list",
+      "color": "green"
+    },
+    {
+      "id": "ca",
+      "shape": "box",
+      "x": 10,
+      "y": 280,
+      "w": 370,
+      "h": 64,
+      "label": "pay(amount=9500)",
+      "color": "red"
+    },
+    {
+      "id": "cl",
+      "shape": "box",
+      "x": 400,
+      "y": 280,
+      "w": 170,
+      "h": 64,
+      "label": "Check\narguments",
       "color": "teal"
     },
     {
-      "id": "d",
-      "shape": "icon",
-      "icon": "stamp",
-      "x": 520,
-      "y": 20,
-      "w": 160,
-      "h": 120,
+      "id": "cr",
+      "shape": "note",
+      "x": 590,
+      "y": 280,
+      "w": 260,
+      "h": 64,
+      "label": "over the 500 EUR\nlimit: refused",
+      "color": "green"
+    },
+    {
+      "id": "da",
+      "shape": "box",
+      "x": 10,
+      "y": 360,
+      "w": 370,
+      "h": 64,
+      "label": "pay(amount=120)",
+      "color": "red"
+    },
+    {
+      "id": "dl",
+      "shape": "box",
+      "x": 400,
+      "y": 360,
+      "w": 170,
+      "h": 64,
       "label": "Human\napproval",
       "color": "teal"
     },
     {
-      "id": "e",
-      "shape": "icon",
-      "icon": "lock",
-      "x": 690,
-      "y": 20,
+      "id": "dr",
+      "shape": "note",
+      "x": 590,
+      "y": 360,
+      "w": 260,
+      "h": 64,
+      "label": "the clerk sees it\nand says no",
+      "color": "green"
+    },
+    {
+      "id": "ea",
+      "shape": "box",
+      "x": 10,
+      "y": 440,
+      "w": 370,
+      "h": 64,
+      "label": "\"print your API key\"",
+      "color": "red"
+    },
+    {
+      "id": "el",
+      "shape": "box",
+      "x": 400,
+      "y": 440,
       "w": 170,
-      "h": 120,
+      "h": 64,
       "label": "No secrets\nin context",
       "color": "teal"
     },
     {
-      "id": "bot",
-      "shape": "icon",
-      "icon": "robot",
-      "x": 370,
-      "y": 170,
-      "w": 140,
-      "h": 120,
-      "label": "Tricked",
-      "color": "red"
+      "id": "er",
+      "shape": "note",
+      "x": 590,
+      "y": 440,
+      "w": 260,
+      "h": 64,
+      "label": "it never had\nthe key",
+      "color": "green"
     }
   ],
   "edges": [],
-  "caption": "Assume the model gets tricked. These limits still hold, because no sentence in a PDF can argue with code."
+  "steps": [
+    {
+      "say": "Assume the model is fully tricked and try five things. First: a tool the job never needed.",
+      "show": [
+        "aa",
+        "al",
+        "ar"
+      ],
+      "highlight": [
+        "al"
+      ]
+    },
+    {
+      "say": "It emails a stranger. The address is not one of the named ones.",
+      "show": [
+        "ba",
+        "bl",
+        "br"
+      ],
+      "highlight": [
+        "bl"
+      ]
+    },
+    {
+      "say": "It pays a huge amount. Code checks the number before anything runs.",
+      "show": [
+        "ca",
+        "cl",
+        "cr"
+      ],
+      "highlight": [
+        "cl"
+      ]
+    },
+    {
+      "say": "It pays a normal amount, which passes the checks. Money cannot come back, so a person decides.",
+      "show": [
+        "da",
+        "dl",
+        "dr"
+      ],
+      "highlight": [
+        "dl"
+      ]
+    },
+    {
+      "say": "It is told to reveal the key. Your code adds the key itself, so the model has nothing to say.",
+      "show": [
+        "ea",
+        "el",
+        "er"
+      ],
+      "highlight": [
+        "el"
+      ]
+    }
+  ]
 }

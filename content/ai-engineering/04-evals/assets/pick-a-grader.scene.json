@@ -1,19 +1,19 @@
 {
-  "title": "Code grades facts, a model judges tone",
-  "width": 820,
-  "height": 390,
+  "title": "Two answers, checked by code and by a judge",
+  "width": 890,
+  "height": 380,
   "nodes": [
-    {"id": "out", "shape": "icon", "icon": "chat", "x": 10, "y": 130, "w": 150, "h": 120, "label": "output"},
-    {"id": "code", "shape": "icon", "icon": "gear", "x": 330, "y": 20, "w": 150, "h": 120, "label": "code grader", "color": "blue"},
-    {"id": "judge", "shape": "icon", "icon": "robot", "x": 330, "y": 250, "w": 150, "h": 120, "label": "model judge", "color": "teal"},
-    {"id": "fact", "shape": "icon", "icon": "price-tag", "x": 630, "y": 20, "w": 180, "h": 120, "label": "price, yes or no"},
-    {"id": "tone", "shape": "icon", "icon": "speech", "x": 630, "y": 250, "w": 180, "h": 120, "label": "polite? clear?"}
+    {"id": "code", "shape": "icon", "icon": "gear", "x": 300, "y": 10, "w": 260, "h": 100, "label": "code", "color": "blue"},
+    {"id": "judge", "shape": "icon", "icon": "robot", "x": 610, "y": 10, "w": 260, "h": 100, "label": "judge", "color": "teal"},
+    {"id": "cr", "shape": "note", "x": 300, "y": 120, "w": 260, "h": 44, "label": "is \"250\" in it?"},
+    {"id": "jr", "shape": "note", "x": 610, "y": 120, "w": 260, "h": 44, "label": "\"pass if polite\""},
+    {"id": "a1", "shape": "note", "x": 10, "y": 190, "w": 270, "h": 68, "label": "\"Sorry for the wait,\nit is 250.\"", "color": "ink"},
+    {"id": "a2", "shape": "note", "x": 10, "y": 280, "w": 270, "h": 68, "label": "\"250. Read the sign.\"", "color": "ink"},
+    {"id": "c1", "shape": "note", "x": 300, "y": 190, "w": 260, "h": 68, "label": "pass", "color": "green"},
+    {"id": "j1", "shape": "note", "x": 610, "y": 190, "w": 260, "h": 68, "label": "pass", "color": "green"},
+    {"id": "c2", "shape": "note", "x": 300, "y": 280, "w": 260, "h": 68, "label": "pass", "color": "green"},
+    {"id": "j2", "shape": "note", "x": 610, "y": 280, "w": 260, "h": 68, "label": "fail: rude", "color": "red"}
   ],
-  "edges": [
-    {"id": "a", "from": "out", "to": "code", "label": "first choice"},
-    {"id": "b", "from": "out", "to": "judge", "label": "only if needed", "dashed": true},
-    {"id": "c", "from": "code", "to": "fact"},
-    {"id": "d", "from": "judge", "to": "tone"}
-  ],
-  "caption": "If code can decide it, use code. It is free, fast and gives the same verdict every time."
+  "edges": [],
+  "caption": "Code can find the price in both. It cannot see that the second answer is rude, so only that check needs a judge."
 }

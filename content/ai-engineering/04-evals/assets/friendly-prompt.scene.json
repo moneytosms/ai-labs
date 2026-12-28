@@ -1,18 +1,23 @@
 {
-  "title": "A friendlier prompt gives a wrong refund answer",
+  "title": "The same question before and after the friendlier prompt",
   "width": 890,
-  "height": 300,
+  "height": 480,
   "nodes": [
-    {"id": "mgr", "shape": "icon", "icon": "manager", "x": 10, "y": 20, "w": 160, "h": 120, "label": "Prompt editor", "color": "blue"},
-    {"id": "prompt", "shape": "icon", "icon": "prompt", "x": 10, "y": 170, "w": 160, "h": 110, "label": "be friendly"},
-    {"id": "model", "shape": "icon", "icon": "robot", "x": 300, "y": 80, "w": 150, "h": 130, "label": "Assistant", "color": "teal"},
-    {"id": "cust", "shape": "icon", "icon": "customer", "x": 590, "y": 80, "w": 130, "h": 130, "label": "Customer", "color": "orange"},
-    {"id": "pads", "shape": "icon", "icon": "package", "x": 740, "y": 80, "w": 150, "h": 130, "label": "opened pads", "color": "red"}
+    {"id": "cust", "shape": "icon", "icon": "customer", "x": 360, "y": 5, "w": 150, "h": 110, "label": "Customer", "color": "orange"},
+    {"id": "q", "shape": "note", "x": 260, "y": 125, "w": 350, "h": 48, "label": "\"Can I return opened pads?\"", "color": "orange"},
+    {"id": "h1", "shape": "text", "x": 40, "y": 195, "w": 360, "h": 38, "label": "old prompt"},
+    {"id": "h2", "shape": "text", "x": 490, "y": 195, "w": 360, "h": 38, "label": "new prompt"},
+    {"id": "p1", "shape": "note", "x": 40, "y": 240, "w": 360, "h": 48, "label": "\"Follow the returns policy.\"", "color": "ink"},
+    {"id": "p2", "shape": "note", "x": 490, "y": 240, "w": 360, "h": 48, "label": "\"Be warm. Say yes if you can.\"", "color": "ink"},
+    {"id": "m1", "shape": "icon", "icon": "robot", "x": 40, "y": 295, "w": 90, "h": 86, "label": "", "color": "teal"},
+    {"id": "m2", "shape": "icon", "icon": "robot", "x": 760, "y": 295, "w": 90, "h": 86, "label": "", "color": "teal"},
+    {"id": "a1", "shape": "note", "x": 40, "y": 385, "w": 360, "h": 48, "label": "\"No, opened pads stay sold.\"", "color": "green"},
+    {"id": "a2", "shape": "note", "x": 490, "y": 385, "w": 360, "h": 48, "label": "\"Of course! Bring them in.\"", "color": "red"},
+    {"id": "tried", "shape": "text", "x": 150, "y": 438, "w": 590, "h": 40, "label": "tried before shipping: 5 questions, not this one"}
   ],
   "edges": [
-    {"id": "a", "from": "mgr", "to": "prompt"},
-    {"id": "b", "from": "prompt", "to": "model"},
-    {"id": "c", "from": "model", "to": "cust", "label": "\"return them\""}
+    {"id": "e1", "from": "p1", "to": "a1"},
+    {"id": "e2", "from": "p2", "to": "a2"}
   ],
-  "caption": "Five questions looked fine. The sixth kind, returns of opened brake pads, was never asked."
+  "caption": "One line of the prompt changed, and so did an answer nobody re-checked. The new answer breaks the shop's policy."
 }

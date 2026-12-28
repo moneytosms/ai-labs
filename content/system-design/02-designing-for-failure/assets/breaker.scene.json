@@ -1,122 +1,179 @@
 {
-  "title": "A circuit breaker opens, waits, then tries once",
-  "width": 860,
-  "height": 460,
+  "title": "A circuit breaker through one outage",
+  "width": 436,
+  "height": 540,
   "nodes": [
     {
-      "id": "closed",
+      "id": "app",
       "shape": "icon",
-      "x": 20,
-      "y": 40,
-      "w": 180,
-      "h": 130,
-      "label": "Closed\ncalls pass",
-      "color": "green",
-      "icon": "breaker-closed"
+      "x": 0,
+      "y": 30,
+      "w": 133,
+      "h": 120,
+      "label": "call 1",
+      "color": "blue",
+      "icon": "laptop"
     },
     {
-      "id": "open",
+      "id": "model",
       "shape": "icon",
-      "x": 650,
-      "y": 40,
-      "w": 180,
-      "h": 130,
-      "label": "Open\nfail at once",
-      "color": "red",
-      "icon": "breaker-open"
+      "x": 303,
+      "y": 30,
+      "w": 133,
+      "h": 120,
+      "label": "model: ok",
+      "color": "ink",
+      "icon": "robot"
     },
     {
-      "id": "half",
-      "shape": "icon",
-      "x": 340,
-      "y": 310,
-      "w": 180,
-      "h": 130,
-      "label": "Half-open\none trial",
-      "color": "orange",
-      "icon": "magnifier"
+      "id": "brk",
+      "shape": "box",
+      "x": 123,
+      "y": 200,
+      "w": 190,
+      "h": 100,
+      "label": "CLOSED\nfailures: 0 of 3",
+      "color": "teal"
+    },
+    {
+      "id": "time",
+      "shape": "box",
+      "x": 156,
+      "y": 0,
+      "w": 123,
+      "h": 50,
+      "label": "12:00:00",
+      "color": "ink"
+    },
+    {
+      "id": "got",
+      "shape": "box",
+      "x": 0,
+      "y": 340,
+      "w": 436,
+      "h": 60,
+      "label": "caller gets: 200 ok",
+      "color": "ink"
+    },
+    {
+      "id": "good",
+      "shape": "box",
+      "x": 0,
+      "y": 430,
+      "w": 209,
+      "h": 110,
+      "label": "trial gets 200:\nCLOSED\nfailures: 0",
+      "color": "green"
+    },
+    {
+      "id": "bad",
+      "shape": "box",
+      "x": 227,
+      "y": 430,
+      "w": 209,
+      "h": 110,
+      "label": "trial gets 529:\nOPEN again\nuntil 12:01:07",
+      "color": "red"
     }
   ],
   "edges": [
     {
-      "id": "trip",
-      "from": "closed",
-      "to": "open",
-      "label": "failures"
+      "id": "in",
+      "from": "app",
+      "to": "brk"
     },
     {
-      "id": "cool",
-      "from": "open",
-      "to": "half",
-      "label": "cooldown"
-    },
-    {
-      "id": "bad",
-      "from": "half",
-      "to": "open",
-      "label": "trial fails",
-      "bend": 130
-    },
-    {
-      "id": "ok",
-      "from": "half",
-      "to": "closed",
-      "label": "it works"
+      "id": "out",
+      "from": "brk",
+      "to": "model"
     }
   ],
   "steps": [
     {
-      "say": "Closed: every call goes to the model, and failures are counted.",
-      "highlight": [
-        "closed"
+      "say": "Closed: calls go through to the model, and failures in a row are counted.",
+      "flow": [
+        "in",
+        "out"
       ]
     },
     {
-      "say": "Too many failures in a row. It opens: calls fail at once and the model gets nothing.",
-      "show": [
-        "trip"
-      ],
+      "say": "The model is overloaded. Calls 2 and 3 fail with status 529.",
       "highlight": [
-        "open"
+        "brk"
       ],
       "flow": [
-        "trip"
-      ]
+        "in",
+        "out"
+      ],
+      "label": {
+        "time": "12:00:05",
+        "app": "calls 2, 3",
+        "model": "overloaded",
+        "brk": "CLOSED\nfailures: 2 of 3",
+        "got": "caller gets: 529 error"
+      }
     },
     {
-      "say": "After a cooldown it is half-open: one trial goes through. Until it reports back, other calls still fail at once.",
-      "show": [
-        "cool"
-      ],
+      "say": "Call 4 is the third failure in a row. The breaker opens.",
       "highlight": [
-        "half"
+        "brk"
       ],
       "flow": [
-        "cool"
+        "in",
+        "out"
+      ],
+      "label": {
+        "time": "12:00:07",
+        "app": "call 4",
+        "brk": "OPEN\nfailures: 3 of 3"
+      }
+    },
+    {
+      "say": "Call 5 is refused inside your code, at once. The model receives nothing.",
+      "highlight": [
+        "got"
+      ],
+      "flow": [
+        "in"
+      ],
+      "label": {
+        "time": "12:00:20",
+        "app": "call 5",
+        "got": "caller gets: CircuitOpen, in 0 s"
+      }
+    },
+    {
+      "say": "30 s after opening, call 6 goes through as the trial. Call 7, meanwhile, is still refused.",
+      "highlight": [
+        "brk"
+      ],
+      "flow": [
+        "in",
+        "out"
+      ],
+      "label": {
+        "time": "12:00:37",
+        "app": "calls 6, 7",
+        "brk": "HALF-OPEN\ntrial: call 6",
+        "got": "call 7 gets: CircuitOpen"
+      }
+    },
+    {
+      "say": "If the model answers the trial, the breaker closes and traffic returns.",
+      "show": [
+        "good"
+      ],
+      "highlight": [
+        "good"
       ]
     },
     {
-      "say": "If the trial fails, it opens again for another full cooldown.",
+      "say": "If the trial fails instead, it opens for another full 30 seconds.",
       "show": [
         "bad"
       ],
       "highlight": [
-        "open"
-      ],
-      "flow": [
         "bad"
-      ]
-    },
-    {
-      "say": "If the trial works, it closes and normal traffic returns.",
-      "show": [
-        "ok"
-      ],
-      "highlight": [
-        "closed"
-      ],
-      "flow": [
-        "ok"
       ]
     }
   ]

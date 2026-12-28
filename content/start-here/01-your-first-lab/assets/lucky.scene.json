@@ -1,0 +1,98 @@
+{
+  "title": "Wrong code can pass some tests",
+  "width": 860,
+  "height": 400,
+  "nodes": [
+    {
+      "id": "code",
+      "shape": "document",
+      "x": 20,
+      "y": 140,
+      "w": 250,
+      "h": 110,
+      "label": "def double(x):\n  return x * x",
+      "color": "red"
+    },
+    {
+      "id": "a",
+      "shape": "note",
+      "x": 350,
+      "y": 20,
+      "w": 330,
+      "h": 80,
+      "label": "double(0) gives 0\nwants 0: pass",
+      "color": "green"
+    },
+    {
+      "id": "b",
+      "shape": "note",
+      "x": 350,
+      "y": 155,
+      "w": 330,
+      "h": 80,
+      "label": "double(2) gives 4\nwants 4: pass",
+      "color": "green"
+    },
+    {
+      "id": "c",
+      "shape": "note",
+      "x": 350,
+      "y": 290,
+      "w": 330,
+      "h": 80,
+      "label": "double(4) gives 16\nwants 8: fail",
+      "color": "red"
+    },
+    {
+      "id": "t1",
+      "shape": "icon",
+      "icon": "tick",
+      "x": 720,
+      "y": 15,
+      "w": 120,
+      "h": 90,
+      "label": "lucky",
+      "color": "green"
+    },
+    {
+      "id": "t2",
+      "shape": "icon",
+      "icon": "tick",
+      "x": 720,
+      "y": 150,
+      "w": 120,
+      "h": 90,
+      "label": "lucky",
+      "color": "green"
+    },
+    {
+      "id": "t3",
+      "shape": "icon",
+      "icon": "cross",
+      "x": 720,
+      "y": 285,
+      "w": 120,
+      "h": 90,
+      "label": "caught",
+      "color": "red"
+    }
+  ],
+  "edges": [
+    {
+      "id": "x",
+      "from": "code",
+      "to": "a"
+    },
+    {
+      "id": "y",
+      "from": "code",
+      "to": "b"
+    },
+    {
+      "id": "z",
+      "from": "code",
+      "to": "c"
+    }
+  ],
+  "caption": "This code multiplies x by itself. It is wrong, yet right for 0 and 2. Only the third input catches it."
+}

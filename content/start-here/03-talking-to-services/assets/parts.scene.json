@@ -1,0 +1,160 @@
+{
+  "title": "Which piece of the Python makes which part of the request",
+  "width": 880,
+  "height": 460,
+  "nodes": [
+    {
+      "id": "c1",
+      "shape": "box",
+      "x": 10,
+      "y": 10,
+      "w": 400,
+      "h": 60,
+      "label": "client.get(",
+      "color": "blue"
+    },
+    {
+      "id": "s1",
+      "shape": "note",
+      "x": 520,
+      "y": 10,
+      "w": 330,
+      "h": 60,
+      "label": "method: GET",
+      "color": "teal"
+    },
+    {
+      "id": "c2",
+      "shape": "box",
+      "x": 10,
+      "y": 80,
+      "w": 400,
+      "h": 60,
+      "label": "base_url=\"https://stock.spoke...\"",
+      "color": "blue"
+    },
+    {
+      "id": "s2",
+      "shape": "note",
+      "x": 520,
+      "y": 80,
+      "w": 330,
+      "h": 60,
+      "label": "to: stock.spoke.example",
+      "color": "teal"
+    },
+    {
+      "id": "c3",
+      "shape": "box",
+      "x": 10,
+      "y": 150,
+      "w": 400,
+      "h": 70,
+      "label": "\"/hours\",\nparams={\"shop\": \"north\"}",
+      "color": "blue"
+    },
+    {
+      "id": "s3",
+      "shape": "note",
+      "x": 520,
+      "y": 150,
+      "w": 330,
+      "h": 70,
+      "label": "address:\n/hours?shop=north",
+      "color": "teal"
+    },
+    {
+      "id": "c4",
+      "shape": "box",
+      "x": 10,
+      "y": 230,
+      "w": 400,
+      "h": 70,
+      "label": "headers={\"Authorization\": ...}",
+      "color": "blue"
+    },
+    {
+      "id": "s4",
+      "shape": "note",
+      "x": 520,
+      "y": 230,
+      "w": 330,
+      "h": 70,
+      "label": "header:\nAuthorization: Bearer ...",
+      "color": "teal"
+    },
+    {
+      "id": "c5",
+      "shape": "box",
+      "x": 10,
+      "y": 310,
+      "w": 400,
+      "h": 60,
+      "label": "(no data given)",
+      "color": "blue"
+    },
+    {
+      "id": "s5",
+      "shape": "note",
+      "x": 520,
+      "y": 310,
+      "w": 330,
+      "h": 60,
+      "label": "body: empty",
+      "color": "teal"
+    },
+    {
+      "id": "c6",
+      "shape": "box",
+      "x": 10,
+      "y": 390,
+      "w": 400,
+      "h": 60,
+      "label": "timeout=2",
+      "color": "blue"
+    },
+    {
+      "id": "s6",
+      "shape": "note",
+      "x": 520,
+      "y": 390,
+      "w": 330,
+      "h": 60,
+      "label": "not sent: how long\nyou will wait",
+      "color": "orange"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "c1",
+      "to": "s1"
+    },
+    {
+      "id": "e2",
+      "from": "c2",
+      "to": "s2"
+    },
+    {
+      "id": "e3",
+      "from": "c3",
+      "to": "s3"
+    },
+    {
+      "id": "e4",
+      "from": "c4",
+      "to": "s4"
+    },
+    {
+      "id": "e5",
+      "from": "c5",
+      "to": "s5"
+    },
+    {
+      "id": "e6",
+      "from": "c6",
+      "to": "s6"
+    }
+  ],
+  "caption": "Left: what you write. Right: what goes over the network. The timeout stays on your side."
+}

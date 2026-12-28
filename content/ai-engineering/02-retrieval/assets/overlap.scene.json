@@ -1,0 +1,130 @@
+{
+  "title": "A cut can separate a value from its subject",
+  "width": 880,
+  "height": 540,
+  "nodes": [
+    {
+      "id": "page",
+      "shape": "document",
+      "x": 150,
+      "y": 20,
+      "w": 420,
+      "h": 90,
+      "label": "Grease the threads. Stem faceplate\nbolts torque 5 Nm",
+      "color": "teal"
+    },
+    {
+      "id": "cut",
+      "shape": "icon",
+      "x": 620,
+      "y": 10,
+      "w": 220,
+      "h": 120,
+      "label": "6 words each",
+      "color": "orange",
+      "icon": "scissors"
+    },
+    {
+      "id": "one",
+      "shape": "document",
+      "x": 20,
+      "y": 200,
+      "w": 410,
+      "h": 120,
+      "label": "chunk 1:\nGrease the threads. Stem\nfaceplate bolts",
+      "color": "blue"
+    },
+    {
+      "id": "two",
+      "shape": "document",
+      "x": 450,
+      "y": 200,
+      "w": 410,
+      "h": 120,
+      "label": "chunk 2:\ntorque 5 Nm",
+      "color": "blue"
+    },
+    {
+      "id": "mech",
+      "shape": "icon",
+      "x": 320,
+      "y": 370,
+      "w": 240,
+      "h": 160,
+      "label": "faceplate torque?",
+      "color": "ink",
+      "icon": "mechanic"
+    }
+  ],
+  "edges": [
+    {
+      "id": "cut1",
+      "from": "page",
+      "to": "one",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "cut2",
+      "from": "page",
+      "to": "two",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "steps": [
+    {
+      "say": "A manual line of 9 words has to be cut into chunks of 6.",
+      "highlight": [
+        "page"
+      ]
+    },
+    {
+      "say": "No overlap: chunk 2 starts where chunk 1 ends.",
+      "show": [
+        "one",
+        "two",
+        "cut1",
+        "cut2"
+      ],
+      "flow": [
+        "cut1",
+        "cut2"
+      ]
+    },
+    {
+      "say": "A mechanic searches. One chunk says faceplate, the other torque. Neither answers.",
+      "show": [
+        "mech"
+      ],
+      "highlight": [
+        "one",
+        "two"
+      ],
+      "label": {
+        "mech": "which value?"
+      }
+    },
+    {
+      "say": "Overlap of 3: chunk 2 now starts 3 words earlier.",
+      "flow": [
+        "cut2"
+      ],
+      "label": {
+        "two": "chunk 2:\nStem faceplate bolts\ntorque 5 Nm",
+        "mech": "faceplate torque?"
+      }
+    },
+    {
+      "say": "Chunk 2 has both the part and the value, for the price of 3 repeated words.",
+      "highlight": [
+        "two"
+      ],
+      "label": {
+        "mech": "5 Nm, got it"
+      }
+    }
+  ]
+}

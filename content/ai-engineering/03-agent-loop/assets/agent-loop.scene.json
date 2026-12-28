@@ -1,30 +1,33 @@
 {
-  "title": "A booking fails, the model recovers, and the loop ends",
-  "width": 840,
-  "height": 470,
+  "title": "The history grows, and every call sends all of it",
+  "width": 890,
+  "height": 560,
   "nodes": [
-    {"id": "mech", "shape": "icon", "icon": "mechanic", "x": 10, "y": 20, "w": 150, "h": 120, "label": "Mechanic", "color": "blue"},
-    {"id": "code", "shape": "icon", "icon": "laptop", "x": 340, "y": 140, "w": 150, "h": 130, "label": "Your code", "color": "blue"},
-    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 200, "w": 150, "h": 130, "label": "Model", "color": "teal"},
-    {"id": "service", "shape": "icon", "icon": "calendar", "x": 670, "y": 140, "w": 150, "h": 130, "label": "Bookings"},
-    {"id": "count", "shape": "icon", "icon": "stopwatch", "x": 10, "y": 350, "w": 150, "h": 110, "label": "calls: 0", "color": "orange"},
-    {"id": "error", "shape": "icon", "icon": "warning", "x": 340, "y": 340, "w": 150, "h": 120, "label": "9:00 taken\nfree: 11:00", "color": "red"},
-    {"id": "ok", "shape": "icon", "icon": "tick", "x": 670, "y": 340, "w": 150, "h": 120, "label": "11:00 booked", "color": "green"}
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 30, "y": 10, "w": 150, "h": 120, "label": "Model", "color": "teal"},
+    {"id": "code", "shape": "icon", "icon": "laptop", "x": 30, "y": 220, "w": 150, "h": 120, "label": "Your code", "color": "blue"},
+    {"id": "cal", "shape": "icon", "icon": "calendar", "x": 30, "y": 420, "w": 150, "h": 120, "label": "Bookings"},
+    {"id": "hist", "shape": "frame", "x": 260, "y": 10, "w": 620, "h": 410, "label": "history (your list of messages)"},
+    {"id": "m1", "shape": "note", "x": 275, "y": 50, "w": 590, "h": 44, "label": "user: \"Book the Kona in for 9:00\"", "color": "blue"},
+    {"id": "m2", "shape": "note", "x": 275, "y": 102, "w": 590, "h": 62, "label": "assistant: tool call call_1\nbook_repair {\"bike\": \"Kona\", \"slot\": \"9:00\"}", "color": "teal"},
+    {"id": "m3", "shape": "note", "x": 275, "y": 172, "w": 590, "h": 44, "label": "tool call_1: \"error: 9:00 is taken, 11:00 is free\"", "color": "red"},
+    {"id": "m4", "shape": "note", "x": 275, "y": 224, "w": 590, "h": 62, "label": "assistant: tool call call_2\nbook_repair {\"bike\": \"Kona\", \"slot\": \"11:00\"}", "color": "teal"},
+    {"id": "m5", "shape": "note", "x": 275, "y": 294, "w": 590, "h": 44, "label": "tool call_2: \"booked Kona at 11:00\"", "color": "green"},
+    {"id": "m6", "shape": "note", "x": 275, "y": 346, "w": 590, "h": 44, "label": "assistant: \"9:00 was taken. The Kona is in at 11:00.\"", "color": "teal"},
+    {"id": "count", "shape": "note", "x": 330, "y": 440, "w": 460, "h": 96, "label": "model calls: 0", "color": "orange"}
   ],
   "edges": [
-    {"id": "ask", "from": "mech", "to": "code", "label": "book 9:00"},
-    {"id": "send", "from": "code", "to": "model", "label": "history", "bend": 50},
-    {"id": "reply", "from": "model", "to": "code", "label": "reply", "bend": 50, "dashed": true},
-    {"id": "run", "from": "code", "to": "service", "label": "run tool", "bend": 50},
-    {"id": "result", "from": "service", "to": "code", "label": "result", "bend": 50, "dashed": true}
+    {"id": "send", "from": "code", "to": "model", "label": "whole list", "bend": 45},
+    {"id": "reply", "from": "model", "to": "code", "label": "reply", "bend": 45, "dashed": true},
+    {"id": "run", "from": "code", "to": "cal", "label": "run"}
   ],
   "steps": [
-    {"say": "A mechanic asks for a 9:00 slot. Your code sends the history and the tool list to the model.", "show": ["ask", "send"], "flow": ["ask", "send"], "label": {"count": "calls: 1"}},
-    {"say": "The model books nothing. It replies with a request: call book_repair for 9:00.", "show": ["reply"], "flow": ["reply"], "highlight": ["model"]},
-    {"say": "Your code checks the arguments and calls the booking service.", "show": ["run"], "flow": ["run"], "highlight": ["code"]},
-    {"say": "9:00 is taken. Your code writes that down as the result. No crash, no fake success.", "show": ["result", "error"], "flow": ["result"]},
-    {"say": "The error goes back to the model, tied to the id of the call.", "flow": ["send"], "highlight": ["error"], "label": {"count": "calls: 2"}},
-    {"say": "The model reads it and asks again for 11:00. This time the booking works.", "show": ["ok"], "flow": ["reply", "run", "result"], "label": {"error": "9:00 was\ntaken"}},
-    {"say": "That result goes back too. The model answers in plain text, so the loop ends.", "flow": ["send", "reply"], "label": {"count": "calls: 3"}}
+    {"say": "The history is a list in your code. It starts with one message: what the mechanic typed.", "show": ["m1"], "highlight": ["m1"]},
+    {"say": "Model call 1 sends the whole list, 1 message, along with the list of tools.", "show": ["send"], "flow": ["send"], "label": {"count": "call 1 sent 1 message"}},
+    {"say": "The model books nothing. It replies with a tool call: an id, a name and arguments. You append it.", "show": ["m2", "reply"], "flow": ["reply"]},
+    {"say": "Your code runs the tool. 9:00 is taken, so that error is the result, tagged with the same id.", "show": ["m3", "run"], "flow": ["run"], "highlight": ["m3"]},
+    {"say": "Call 2 sends everything again: 3 messages. The model remembers nothing between calls.", "flow": ["send"], "highlight": ["m1", "m2", "m3"], "label": {"count": "call 1 sent 1 message\ncall 2 sent 3 messages"}},
+    {"say": "The model has read the error. It asks again, with a new id and the free slot.", "show": ["m4"], "flow": ["reply"], "highlight": ["m4"]},
+    {"say": "This time the tool works. The result goes on the list too.", "show": ["m5"], "flow": ["run"], "highlight": ["m5"]},
+    {"say": "Call 3 sends 5 messages. The model answers in text, with no tool call, so the loop ends.", "show": ["m6"], "flow": ["send", "reply"], "highlight": ["m6"], "label": {"count": "call 1 sent 1 message\ncall 2 sent 3 messages\ncall 3 sent 5 messages"}}
   ]
 }

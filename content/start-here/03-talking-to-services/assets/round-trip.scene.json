@@ -1,0 +1,198 @@
+{
+  "title": "One question to the stock service, and three ways it can end",
+  "width": 880,
+  "height": 480,
+  "nodes": [
+    {
+      "id": "desk",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 10,
+      "y": 190,
+      "w": 170,
+      "h": 130,
+      "label": "screen:\nwaiting",
+      "color": "blue"
+    },
+    {
+      "id": "stock",
+      "shape": "icon",
+      "icon": "server",
+      "x": 705,
+      "y": 190,
+      "w": 170,
+      "h": 130,
+      "label": "stock service\nshelf: 14",
+      "color": "ink"
+    },
+    {
+      "id": "req",
+      "shape": "note",
+      "x": 285,
+      "y": 10,
+      "w": 330,
+      "h": 110,
+      "label": "GET /stock\n?part=inner-tube\nAuthorization: Bearer ...",
+      "color": "blue"
+    },
+    {
+      "id": "ok",
+      "shape": "note",
+      "x": 285,
+      "y": 140,
+      "w": 330,
+      "h": 80,
+      "label": "200 OK\n{\"in_stock\": 14}",
+      "color": "green"
+    },
+    {
+      "id": "bad",
+      "shape": "note",
+      "x": 285,
+      "y": 260,
+      "w": 330,
+      "h": 80,
+      "label": "503 Service Unavailable\n{\"error\": \"try later\"}",
+      "color": "red"
+    },
+    {
+      "id": "none",
+      "shape": "note",
+      "x": 285,
+      "y": 380,
+      "w": 330,
+      "h": 80,
+      "label": "nothing for 2 seconds\ntimeout",
+      "color": "red"
+    }
+  ],
+  "edges": [
+    {
+      "id": "q1",
+      "from": "desk",
+      "to": "req",
+      "bend": 30
+    },
+    {
+      "id": "q2",
+      "from": "req",
+      "to": "stock",
+      "bend": 30
+    },
+    {
+      "id": "a1",
+      "from": "stock",
+      "to": "ok"
+    },
+    {
+      "id": "a2",
+      "from": "ok",
+      "to": "desk"
+    },
+    {
+      "id": "b1",
+      "from": "stock",
+      "to": "bad"
+    },
+    {
+      "id": "b2",
+      "from": "bad",
+      "to": "desk"
+    },
+    {
+      "id": "t",
+      "from": "none",
+      "to": "desk",
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "The desk needs the number of inner tubes. The stock service has it.",
+      "highlight": [
+        "desk",
+        "stock"
+      ]
+    },
+    {
+      "say": "It sends a request: method, address, and a header with its key.",
+      "show": [
+        "req",
+        "q1",
+        "q2"
+      ],
+      "flow": [
+        "q1",
+        "q2"
+      ]
+    },
+    {
+      "say": "The service replies with status 200 and a JSON body.",
+      "show": [
+        "ok",
+        "a1",
+        "a2"
+      ],
+      "flow": [
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "say": "The desk reads in_stock out of the JSON and shows it.",
+      "highlight": [
+        "ok"
+      ],
+      "label": {
+        "desk": "screen:\n14 in stock"
+      }
+    },
+    {
+      "say": "Day 2, same request: the service fails and says 503.",
+      "show": [
+        "bad",
+        "b1",
+        "b2"
+      ],
+      "flow": [
+        "b1",
+        "b2"
+      ],
+      "label": {
+        "ok": "day 1: 200 OK\n{\"in_stock\": 14}",
+        "bad": "day 2: 503 Unavailable\n{\"error\": \"try later\"}",
+        "stock": "stock service\nbroken",
+        "desk": "screen:\nwaiting"
+      }
+    },
+    {
+      "say": "That body has no count. The desk must not invent one.",
+      "highlight": [
+        "bad"
+      ],
+      "label": {
+        "desk": "screen:\nno count"
+      }
+    },
+    {
+      "say": "Day 3, nothing comes back. After 2 seconds the desk stops waiting.",
+      "show": [
+        "none",
+        "t"
+      ],
+      "flow": [
+        "t"
+      ],
+      "label": {
+        "none": "day 3: nothing for 2 s\ntimeout",
+        "stock": "stock service\nsilent"
+      }
+    },
+    {
+      "say": "Only the 200 said anything about the shelf.",
+      "highlight": [
+        "ok"
+      ]
+    }
+  ]
+}

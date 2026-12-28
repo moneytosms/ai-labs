@@ -2,7 +2,7 @@ min_words = 250
 
 [[criterion]]
 id = "deadlines"
-text = "Slow replies are bounded by a deadline and a concurrency limit"
+text = "Slow replies are bounded by a deadline and a limit on how many may wait at once"
 look_for = "Numbers for both, and why the rest of the site keeps working when the model takes 40 seconds."
 
 [[criterion]]

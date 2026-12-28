@@ -1,15 +1,27 @@
 {
-  "title": "A broken grader reports good news",
-  "width": 800,
-  "height": 250,
+  "title": "A wrong answer that the grader passes",
+  "width": 890,
+  "height": 420,
   "nodes": [
-    {"id": "bad", "shape": "icon", "icon": "cross", "x": 10, "y": 50, "w": 160, "h": 130, "label": "wrong answer", "color": "red"},
-    {"id": "glasses", "shape": "icon", "icon": "rose-glasses", "x": 300, "y": 50, "w": 170, "h": 130, "label": "broken grader", "color": "red"},
-    {"id": "chart", "shape": "icon", "icon": "chart-up", "x": 610, "y": 50, "w": 160, "h": 130, "label": "looks great", "color": "green"}
+    {"id": "case", "shape": "icon", "icon": "pages-stack", "x": 10, "y": 10, "w": 130, "h": 110, "label": "case", "color": "blue"},
+    {"id": "q", "shape": "note", "x": 160, "y": 20, "w": 520, "h": 68, "label": "\"Unopened bell, 10 days old. Refundable?\"\nexpect: \"refundable\"", "color": "blue"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 150, "w": 130, "h": 110, "label": "Model", "color": "teal"},
+    {"id": "left", "shape": "note", "x": 160, "y": 180, "w": 260, "h": 52, "label": "\"Sorry, it is not", "color": "ink"},
+    {"id": "hit", "shape": "note", "x": 430, "y": 180, "w": 150, "h": 52, "label": "refundable.\"", "color": "orange"},
+    {"id": "glass", "shape": "icon", "icon": "rose-glasses", "x": 10, "y": 290, "w": 130, "h": 110, "label": "grader", "color": "red"},
+    {"id": "code", "shape": "note", "x": 160, "y": 320, "w": 420, "h": 52, "label": "\"refundable\" in answer ?", "color": "ink"},
+    {"id": "mark", "shape": "icon", "icon": "tick", "x": 620, "y": 290, "w": 110, "h": 110, "label": "PASS", "color": "green"},
+    {"id": "you", "shape": "icon", "icon": "cross", "x": 760, "y": 290, "w": 120, "h": 110, "label": "you: fail", "color": "red"}
   ],
   "edges": [
-    {"id": "a", "from": "bad", "to": "glasses"},
-    {"id": "b", "from": "glasses", "to": "chart", "label": "pass"}
+    {"id": "g", "from": "hit", "to": "code"}
   ],
-  "caption": "A grader with a bug is worse than none, because you believe its score."
+  "steps": [
+    {"say": "The case: the shop does take back an unopened bell, so a good answer says refundable.", "show": ["q"]},
+    {"say": "The model says the opposite.", "show": ["left", "hit"]},
+    {"say": "The grader asks one thing: is the text \"refundable\" anywhere in the answer?", "show": ["code"], "highlight": ["code"]},
+    {"say": "It is, inside \"not refundable\". The word before it is never looked at.", "show": ["g"], "flow": ["g"], "highlight": ["hit"], "label": {"code": "\"refundable\" in answer -> True"}},
+    {"say": "So the wrong answer is marked PASS, and the score goes up.", "show": ["mark"], "highlight": ["mark"]},
+    {"say": "A person reading the same answer fails it. Read your passing answers too.", "show": ["you"], "highlight": ["left", "hit"]}
+  ]
 }

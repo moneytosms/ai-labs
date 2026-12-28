@@ -1,0 +1,124 @@
+{
+  "title": "The same question, sent without and with the history",
+  "width": 880,
+  "height": 540,
+  "nodes": [
+    {
+      "id": "alone",
+      "shape": "frame",
+      "x": 20,
+      "y": 20,
+      "w": 410,
+      "h": 500,
+      "label": "Question alone",
+      "color": "ink"
+    },
+    {
+      "id": "whole",
+      "shape": "frame",
+      "x": 450,
+      "y": 20,
+      "w": 410,
+      "h": 500,
+      "label": "With the history",
+      "color": "green"
+    },
+    {
+      "id": "q1",
+      "shape": "document",
+      "x": 35,
+      "y": 70,
+      "w": 380,
+      "h": 160,
+      "label": "messages:\n user: Which pads do I need?",
+      "color": "blue"
+    },
+    {
+      "id": "q2",
+      "shape": "document",
+      "x": 465,
+      "y": 70,
+      "w": 380,
+      "h": 160,
+      "label": "messages:\n user: My Metro E3 brake squeals.\n assistant: Check the pads.\n user: Which pads do I need?",
+      "color": "blue"
+    },
+    {
+      "id": "m1",
+      "shape": "icon",
+      "x": 140,
+      "y": 270,
+      "w": 170,
+      "h": 130,
+      "label": "sees 1 message",
+      "color": "orange",
+      "icon": "goldfish"
+    },
+    {
+      "id": "m2",
+      "shape": "icon",
+      "x": 570,
+      "y": 270,
+      "w": 170,
+      "h": 130,
+      "label": "sees 3 messages",
+      "color": "orange",
+      "icon": "goldfish"
+    },
+    {
+      "id": "a1",
+      "shape": "document",
+      "x": 35,
+      "y": 440,
+      "w": 380,
+      "h": 60,
+      "label": "\"Which bike do you have?\"",
+      "color": "red"
+    },
+    {
+      "id": "a2",
+      "shape": "document",
+      "x": 465,
+      "y": 440,
+      "w": 380,
+      "h": 60,
+      "label": "\"The E3 takes resin pads.\"",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "s1",
+      "from": "q1",
+      "to": "m1",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "r1",
+      "from": "m1",
+      "to": "a1",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "s2",
+      "from": "q2",
+      "to": "m2",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    },
+    {
+      "id": "r2",
+      "from": "m2",
+      "to": "a2",
+      "label": "",
+      "bend": 0,
+      "dashed": false
+    }
+  ],
+  "caption": "The model reads only what is in this one request. It answers from the history because your program sent it again, not because it remembers."
+}

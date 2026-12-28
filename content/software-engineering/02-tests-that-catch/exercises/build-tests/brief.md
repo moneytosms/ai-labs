@@ -24,4 +24,7 @@ against six versions that each contain one plausible bug. Every bug must make at
 your checks fail. The examples already catch one of the six. When one survives, you are told
 what a customer would notice, not where the bug is.
 
-You are done when the check shows **7 passed**. At the start it shows 2 passed, 5 failed.
+Each failed line is a bug that got past your checks. At the start, 5 of the 6 bugs get through,
+so the check shows 2 passed, 5 failed. Add as many checks as you need.
+
+You are done when the check shows **7 passed**: the correct code and all six bugs caught.

@@ -2,8 +2,6 @@
 
 `score` is written for you in `evals.py`. Add `find_regressions(baseline, current)`. Both arguments are what `score` returns.
 
-[[scene: eval-flow]]
-
 ```python
 baseline = {"refunds": {"passed": 9, "total": 10}, "stock": {"passed": 14, "total": 20}}
 current  = {"refunds": {"passed": 6, "total": 10}, "stock": {"passed": 20, "total": 20}}

@@ -1,72 +1,283 @@
 {
-  "title": "Three questions about the tidy tickets",
-  "width": 800,
-  "height": 420,
+  "title": "How score counts four tickets",
+  "width": 830,
+  "height": 410,
   "nodes": [
     {
-      "id": "list",
-      "shape": "icon",
-      "icon": "checklist",
-      "x": 40,
-      "y": 150,
-      "w": 170,
-      "h": 120,
-      "label": "tidy tickets",
+      "id": "h1",
+      "shape": "text",
+      "x": 10,
+      "y": 10,
+      "w": 350,
+      "h": 40,
+      "label": "message",
+      "color": "ink"
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 370,
+      "y": 10,
+      "w": 140,
+      "h": 40,
+      "label": "rule says",
+      "color": "ink"
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 520,
+      "y": 10,
+      "w": 140,
+      "h": 40,
+      "label": "label",
+      "color": "ink"
+    },
+    {
+      "id": "m1",
+      "shape": "box",
+      "x": 10,
+      "y": 60,
+      "w": 350,
+      "h": 50,
+      "label": "Is my bike ready?",
+      "color": "ink"
+    },
+    {
+      "id": "r1",
+      "shape": "box",
+      "x": 370,
+      "y": 60,
+      "w": 140,
+      "h": 50,
+      "label": "status",
+      "color": "blue"
+    },
+    {
+      "id": "g1",
+      "shape": "box",
+      "x": 520,
+      "y": 60,
+      "w": 140,
+      "h": 50,
+      "label": "status",
+      "color": "ink"
+    },
+    {
+      "id": "v1",
+      "shape": "box",
+      "x": 670,
+      "y": 60,
+      "w": 150,
+      "h": 50,
+      "label": "right",
       "color": "green"
     },
     {
-      "id": "tot",
-      "shape": "icon",
-      "icon": "stopwatch",
-      "x": 480,
-      "y": 10,
-      "w": 170,
-      "h": 120,
-      "label": "totals",
+      "id": "m2",
+      "shape": "box",
+      "x": 10,
+      "y": 130,
+      "w": 350,
+      "h": 50,
+      "label": "What will it cost to leave it?",
+      "color": "ink"
+    },
+    {
+      "id": "r2",
+      "shape": "box",
+      "x": 370,
+      "y": 130,
+      "w": 140,
+      "h": 50,
+      "label": "price",
+      "color": "blue"
+    },
+    {
+      "id": "g2",
+      "shape": "box",
+      "x": 520,
+      "y": 130,
+      "w": 140,
+      "h": 50,
+      "label": "booking",
+      "color": "ink"
+    },
+    {
+      "id": "v2",
+      "shape": "box",
+      "x": 670,
+      "y": 130,
+      "w": 150,
+      "h": 50,
+      "label": "wrong",
+      "color": "red"
+    },
+    {
+      "id": "m3",
+      "shape": "box",
+      "x": 10,
+      "y": 200,
+      "w": 350,
+      "h": 50,
+      "label": "How much is a puncture fix?",
+      "color": "ink"
+    },
+    {
+      "id": "r3",
+      "shape": "box",
+      "x": 370,
+      "y": 200,
+      "w": 140,
+      "h": 50,
+      "label": "price",
+      "color": "blue"
+    },
+    {
+      "id": "g3",
+      "shape": "box",
+      "x": 520,
+      "y": 200,
+      "w": 140,
+      "h": 50,
+      "label": "unlabelled",
+      "color": "ink"
+    },
+    {
+      "id": "v3",
+      "shape": "box",
+      "x": 670,
+      "y": 200,
+      "w": 150,
+      "h": 50,
+      "label": "can't mark",
+      "color": "ink"
+    },
+    {
+      "id": "m4",
+      "shape": "box",
+      "x": 10,
+      "y": 270,
+      "w": 350,
+      "h": 50,
+      "label": "Any news on my wheel?",
+      "color": "ink"
+    },
+    {
+      "id": "r4",
+      "shape": "box",
+      "x": 370,
+      "y": 270,
+      "w": 140,
+      "h": 50,
+      "label": "None",
+      "color": "blue"
+    },
+    {
+      "id": "g4",
+      "shape": "box",
+      "x": 520,
+      "y": 270,
+      "w": 140,
+      "h": 50,
+      "label": "status",
+      "color": "ink"
+    },
+    {
+      "id": "v4",
+      "shape": "box",
+      "x": 670,
+      "y": 270,
+      "w": 150,
+      "h": 50,
+      "label": "no answer",
+      "color": "ink"
+    },
+    {
+      "id": "cov",
+      "shape": "note",
+      "x": 60,
+      "y": 340,
+      "w": 330,
+      "h": 60,
+      "label": "coverage: 1 of 1",
       "color": "teal"
     },
     {
-      "id": "score",
-      "shape": "icon",
-      "icon": "target",
-      "x": 480,
-      "y": 150,
-      "w": 170,
-      "h": 120,
-      "label": "score",
-      "color": "teal"
-    },
-    {
-      "id": "best",
-      "shape": "icon",
-      "icon": "flag",
-      "x": 480,
-      "y": 290,
-      "w": 170,
-      "h": 120,
-      "label": "best_target",
+      "id": "acc",
+      "shape": "note",
+      "x": 440,
+      "y": 340,
+      "w": 330,
+      "h": 60,
+      "label": "accuracy: 1 of 1",
       "color": "teal"
     }
   ],
-  "edges": [
+  "edges": [],
+  "steps": [
     {
-      "id": "a",
-      "from": "list",
-      "to": "tot",
-      "label": ""
+      "say": "The rule answers and the answer is right. It counts in both numbers.",
+      "highlight": [
+        "v1"
+      ]
     },
     {
-      "id": "b",
-      "from": "list",
-      "to": "score",
-      "label": ""
+      "say": "An answer that disagrees with the label: covered, but wrong.",
+      "show": [
+        "m2",
+        "r2",
+        "g2",
+        "v2"
+      ],
+      "highlight": [
+        "v2"
+      ],
+      "label": {
+        "cov": "coverage: 2 of 2",
+        "acc": "accuracy: 1 of 2"
+      }
     },
     {
-      "id": "c",
-      "from": "list",
-      "to": "best",
-      "label": ""
+      "say": "Answered, but the ticket has no label to mark it against. Only coverage moves.",
+      "show": [
+        "m3",
+        "r3",
+        "g3",
+        "v3"
+      ],
+      "highlight": [
+        "cov"
+      ],
+      "label": {
+        "cov": "coverage: 3 of 3"
+      }
+    },
+    {
+      "say": "No keyword matches, so no answer. It counts against coverage, not against accuracy.",
+      "show": [
+        "m4",
+        "r4",
+        "g4",
+        "v4"
+      ],
+      "highlight": [
+        "cov"
+      ],
+      "label": {
+        "cov": "coverage: 3 of 4"
+      }
+    },
+    {
+      "say": "Coverage is 3 of 4, or 0.75. Accuracy is 1 of 2, or 0.5.",
+      "highlight": [
+        "cov",
+        "acc"
+      ],
+      "label": {
+        "cov": "coverage: 0.75",
+        "acc": "accuracy: 0.5"
+      }
     }
-  ],
-  "caption": "Where do the minutes go, how good is a plain word rule, and which category should come first?"
+  ]
 }

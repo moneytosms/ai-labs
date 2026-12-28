@@ -2,8 +2,6 @@
 
 A colleague asked a model for "an agent that checks stock and books repairs". It demoed well. It goes live on Monday, takes payment through the booking service, and one server process handles every customer.
 
-[[scene: the-setup]]
-
 A review is reading code and writing down what would go wrong. Read `booking_agent.py`. Do not run it. `TOOLS` (the schemas sent to the model) and `SYSTEM` live elsewhere and are not under review. `customer_id` comes from the logged-in session. The booking service accepts an `Idempotency-Key` header, an extra labelled line sent with each request, like a ticket number written on the envelope.
 
 The file is `booking_agent.py`. It has five parts, in order: calling the model, three tools, a function that picks the tool, and `handle`, the loop you just wrote, which is last.

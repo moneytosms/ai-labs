@@ -1,85 +1,128 @@
 {
-  "title": "What your three functions take and give",
-  "caption": "Calls per second and the size of a call give tokens a minute. The call also sets the cost and which limit fills first.",
-  "width": 880,
-  "height": 440,
+  "title": "Where each part of a call counts",
+  "caption": "The worked example's call, taken apart. Each part has its own price. The call itself also counts once against rpm.",
+  "width": 436,
+  "height": 430,
   "nodes": [
     {
-      "id": "rate",
-      "shape": "icon",
-      "x": 40,
-      "y": 40,
-      "w": 170,
-      "h": 110,
-      "label": "calls/second",
-      "color": "teal",
-      "icon": "stopwatch"
-    },
-    {
       "id": "call",
+      "shape": "document",
+      "x": 123,
+      "y": 0,
+      "w": 190,
+      "h": 90,
+      "label": "one call\n300 in, 200 out",
+      "color": "blue"
+    },
+    {
+      "id": "fresh",
+      "shape": "box",
+      "x": 0,
+      "y": 140,
+      "w": 133,
+      "h": 70,
+      "label": "fresh input\n200",
+      "color": "blue"
+    },
+    {
+      "id": "cached",
+      "shape": "box",
+      "x": 152,
+      "y": 140,
+      "w": 133,
+      "h": 70,
+      "label": "cached input\n100",
+      "color": "teal"
+    },
+    {
+      "id": "outp",
+      "shape": "box",
+      "x": 303,
+      "y": 140,
+      "w": 133,
+      "h": 70,
+      "label": "output\n200",
+      "color": "orange"
+    },
+    {
+      "id": "l1",
+      "shape": "box",
+      "x": 0,
+      "y": 240,
+      "w": 133,
+      "h": 70,
+      "label": "limit:\nitpm",
+      "color": "ink"
+    },
+    {
+      "id": "l2",
+      "shape": "box",
+      "x": 152,
+      "y": 240,
+      "w": 133,
+      "h": 70,
+      "label": "limit:\nnone",
+      "color": "ink"
+    },
+    {
+      "id": "l3",
+      "shape": "box",
+      "x": 303,
+      "y": 240,
+      "w": 133,
+      "h": 70,
+      "label": "limit:\notpm",
+      "color": "ink"
+    },
+    {
+      "id": "p1",
       "shape": "icon",
-      "x": 40,
-      "y": 260,
-      "w": 150,
-      "h": 110,
-      "label": "Call",
+      "x": 0,
+      "y": 335,
+      "w": 133,
+      "h": 90,
+      "label": "$ input",
       "color": "blue",
-      "icon": "prompt"
+      "icon": "price-tag"
     },
     {
-      "id": "tpm",
+      "id": "p2",
       "shape": "icon",
-      "x": 370,
-      "y": 40,
-      "w": 170,
-      "h": 110,
-      "label": "tokens/min",
+      "x": 152,
+      "y": 335,
+      "w": 133,
+      "h": 90,
+      "label": "$ cached",
       "color": "teal",
-      "icon": "tokens"
+      "icon": "price-tag"
     },
     {
-      "id": "cost",
+      "id": "p3",
       "shape": "icon",
-      "x": 670,
-      "y": 150,
-      "w": 170,
-      "h": 110,
-      "label": "dollars",
+      "x": 303,
+      "y": 335,
+      "w": 133,
+      "h": 90,
+      "label": "$ output",
       "color": "orange",
-      "icon": "coins"
-    },
-    {
-      "id": "lim",
-      "shape": "icon",
-      "x": 370,
-      "y": 300,
-      "w": 170,
-      "h": 110,
-      "label": "first limit",
-      "color": "red",
-      "icon": "gate"
+      "icon": "price-tag"
     }
   ],
   "edges": [
     {
+      "id": "a",
+      "from": "call",
+      "to": "fresh"
+    },
+    {
+      "id": "b",
+      "from": "call",
+      "to": "cached"
+    },
+    {
       "id": "c",
-      "from": "rate",
-      "to": "tpm"
-    },
-    {
-      "id": "d",
       "from": "call",
-      "to": "tpm"
-    },
-    {
-      "id": "f",
-      "from": "call",
-      "to": "cost"
-    },
-    {
-      "id": "g",
-      "from": "call",
-      "to": "lim"
+      "to": "outp"
     }
   ]
 }

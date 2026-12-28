@@ -6,15 +6,25 @@ Write `redact(value, secrets)` in `redact.py`. `value` may be a string, or a dic
 
 ## The shape to copy
 
-A function that calls itself on each item walks through any depth. This one doubles every number:
+A **recursive** function calls itself on each piece inside its input, so one piece of code works at any depth. It stops at pieces that are not lists or dicts. This one uppercases every string:
 
 ```python
-def double(value):
+def shout(value):
+    if isinstance(value, str):
+        return value.upper()
     if isinstance(value, list):
-        return [double(item) for item in value]
+        return [shout(item) for item in value]
     if isinstance(value, dict):
-        return {key: double(item) for key, item in value.items()}
-    return value * 2
+        return {key: shout(item) for key, item in value.items()}
+    return value
+```
+
+Three calls, on different data:
+
+```python
+shout(["hi", ["yo"]])  # a list: call shout on "hi", then on ["yo"]
+shout("hi")            # a string: returns "HI"
+shout(["yo"])          # a list again: call shout on "yo", returns ["YO"]
 ```
 
 For strings, `"a-key-b".replace("key", "***")` gives `"a-***-b"`.

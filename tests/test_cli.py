@@ -416,3 +416,79 @@ def test_read_prints_terms_before_the_theory(course_fixture, capsys):
     assert out.startswith("Terms\n")
     assert out.index("Terms") < out.index("# Adding")
     assert f"  {terms[0].name}: {terms[0].meaning}" in out
+
+
+def test_read_moves_predict_answers_to_end_and_keeps_code_blocks(course_fixture):
+    lesson = course_fixture.lesson(LESSON)
+    text = (
+        "# Demo\n\n"
+        '<details class="predict"><summary>Predict: is 2 &gt; 1?</summary>\n\n'
+        "Yes, 2 &gt; 1.\n\n"
+        "</details>\n\n"
+        "```python\n"
+        "if a < b and c & d:\n"
+        '    s = "<details class=\\"predict\\">&gt;</details>"\n'
+        "```\n\n"
+        '<details class="predict"><summary>What next?</summary>\n\n'
+        "Check below.\n\n"
+        "[[scene: budget]]\n\n"
+        "</details>\n"
+    )
+    out = cli._expand(lesson, text)
+    assert out.count("<details") == 1  # only the literal inside the code block
+    assert "<summary>" not in out
+    assert "Predict: is 2 > 1?" in out
+    assert "Predict: What next?" in out
+    assert "Decide before going on." in out
+    assert "if a < b and c & d:" in out
+    assert 's = "<details class=\\"predict\\">&gt;</details>"' in out
+    answers_pos = out.index("\n\nPredict answers\n\n")
+    body, answers = out[:answers_pos], out[answers_pos:]
+    assert "Yes, 2 > 1." not in body
+    assert "1. Yes, 2 > 1." in answers
+    expected_scene = (
+        "2. Check below.\n\n   Scene: How full the number is\n     Two of ten digits are used."
+    )
+    assert expected_scene in answers
+
+
+def test_open_brief_expands_scenes_and_keeps_code_blocks(
+    workspace, course_fixture, monkeypatch, capsys
+):
+    from ailabs.course import Exercise
+
+    brief = '# Demo\n\n[[scene: budget]]\n\n```json\n{"a": <val>, "b": "x & y"}\n```\n'
+    monkeypatch.setattr(Exercise, "brief", property(lambda self: brief))
+    assert run("open", BUILD) == 0
+    out = capsys.readouterr().out
+    assert "Scene: How full the number is\n  Two of ten digits are used." in out
+    assert '{"a": <val>, "b": "x & y"}' in out
+    assert f"Run: lab check {BUILD}" in out
+
+
+def test_check_design_pass_prints_model_answer(workspace, course_fixture, capsys):
+    design_id = f"{LESSON}/design-add"
+    run("open", design_id)
+    work = workspace / design_id
+    (work / "design.md").write_text("one two three four five six seven\n")
+    (work / "grades.toml").write_text('[grades]\noverflow = "met"\nerrors = "partial"\n')
+    capsys.readouterr()
+    assert run("check", design_id) == 0
+    out = capsys.readouterr().out
+    model = (course_fixture.exercise(design_id).solution / "design.md").read_text().strip()
+    assert f"PASS {design_id}" in out
+    assert "Model answer" in out
+    assert model in out
+
+
+def test_init_warns_about_automatic_commits_and_uncommitted_files(course_fixture, tmp_path, capsys):
+    repo = tmp_path / "existing"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "notes.txt").write_text("private notes\n")
+    (repo / "todo.txt").write_text("draft\n")
+    assert run("init", str(repo)) == 0
+    out = capsys.readouterr().out
+    assert f"Workspace ready at {repo.absolute()}" in out
+    assert "Everything in this repo is committed automatically." in out
+    assert "2 uncommitted files will be committed on the next save" in out

@@ -1,70 +1,165 @@
 {
-  "title": "A wish compared with a project",
-  "width": 800,
-  "height": 300,
+  "title": "A wish turning into a job you can check",
+  "width": 760,
+  "height": 500,
   "nodes": [
     {
       "id": "dana",
       "shape": "icon",
-      "icon": "manager",
-      "x": 30,
-      "y": 90,
-      "w": 140,
-      "h": 120,
+      "x": 20,
+      "y": 10,
+      "w": 130,
+      "h": 110,
       "label": "Dana",
-      "color": "ink"
+      "color": "ink",
+      "icon": "manager"
     },
     {
       "id": "say",
       "shape": "note",
       "x": 210,
-      "y": 30,
-      "w": 200,
+      "y": 20,
+      "w": 380,
       "h": 80,
-      "label": "\"We want AI\nfor the desk\"",
+      "label": "\"We want AI\nfor the front desk\"",
       "color": "orange"
     },
     {
-      "id": "who",
-      "shape": "icon",
-      "icon": "crowd",
-      "x": 480,
-      "y": 30,
-      "w": 140,
-      "h": 120,
+      "id": "q1",
+      "shape": "box",
+      "x": 20,
+      "y": 150,
+      "w": 170,
+      "h": 50,
       "label": "Who?",
-      "color": "red"
+      "color": "ink"
     },
     {
-      "id": "task",
-      "shape": "icon",
-      "icon": "checklist",
-      "x": 630,
-      "y": 30,
-      "w": 140,
-      "h": 120,
-      "label": "What task?",
-      "color": "red"
+      "id": "q2",
+      "shape": "box",
+      "x": 20,
+      "y": 230,
+      "w": 170,
+      "h": 50,
+      "label": "Which task?",
+      "color": "ink"
     },
     {
-      "id": "num",
-      "shape": "icon",
-      "icon": "ruler",
-      "x": 555,
-      "y": 170,
-      "w": 140,
-      "h": 120,
-      "label": "What number?",
-      "color": "red"
+      "id": "q3",
+      "shape": "box",
+      "x": 20,
+      "y": 310,
+      "w": 170,
+      "h": 50,
+      "label": "How much?",
+      "color": "ink"
+    },
+    {
+      "id": "a1",
+      "shape": "box",
+      "x": 300,
+      "y": 150,
+      "w": 440,
+      "h": 50,
+      "label": "Kim, at one shop's desk",
+      "color": "green"
+    },
+    {
+      "id": "a2",
+      "shape": "box",
+      "x": 300,
+      "y": 230,
+      "w": 440,
+      "h": 50,
+      "label": "\"Is my bike ready?\" calls",
+      "color": "green"
+    },
+    {
+      "id": "a3",
+      "shape": "box",
+      "x": 300,
+      "y": 310,
+      "w": 440,
+      "h": 50,
+      "label": "30 a day x 5 min = 150 min",
+      "color": "green"
+    },
+    {
+      "id": "job",
+      "shape": "note",
+      "x": 130,
+      "y": 395,
+      "w": 500,
+      "h": 90,
+      "label": "Cut the 150 minutes a day Kim spends\non \"is my bike ready?\" calls",
+      "color": "green"
     }
   ],
   "edges": [
     {
-      "id": "says",
-      "from": "dana",
-      "to": "say",
+      "id": "e1",
+      "from": "q1",
+      "to": "a1",
+      "label": ""
+    },
+    {
+      "id": "e2",
+      "from": "q2",
+      "to": "a2",
+      "label": ""
+    },
+    {
+      "id": "e3",
+      "from": "q3",
+      "to": "a3",
       "label": ""
     }
   ],
-  "caption": "A wish names no user, no task and no number. You cannot build it, or tell whether you succeeded."
+  "steps": [
+    {
+      "say": "The wish. It names no person, no task and no number, so nobody can say if it worked.",
+      "highlight": [
+        "say"
+      ]
+    },
+    {
+      "say": "Who has the problem? One desk you can sit at.",
+      "show": [
+        "e1",
+        "a1"
+      ],
+      "highlight": [
+        "a1"
+      ]
+    },
+    {
+      "say": "Which task? One kind of call, not the whole desk.",
+      "show": [
+        "e2",
+        "a2"
+      ],
+      "highlight": [
+        "a2"
+      ]
+    },
+    {
+      "say": "How much today? Counting the desk gives the number: 30 calls of 5 minutes.",
+      "show": [
+        "e3",
+        "a3"
+      ],
+      "highlight": [
+        "a3"
+      ]
+    },
+    {
+      "say": "Now it is a job. Next month you can count again and see whether it worked.",
+      "show": [
+        "job"
+      ],
+      "highlight": [
+        "job"
+      ]
+    }
+  ]
 }

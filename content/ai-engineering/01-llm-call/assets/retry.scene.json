@@ -1,0 +1,208 @@
+{
+  "title": "Four ways a failed request can go",
+  "width": 880,
+  "height": 510,
+  "nodes": [
+    {
+      "id": "w1",
+      "shape": "icon",
+      "x": 20,
+      "y": 10,
+      "w": 180,
+      "h": 110,
+      "label": "at once",
+      "color": "red",
+      "icon": "fire"
+    },
+    {
+      "id": "a10",
+      "shape": "box",
+      "x": 220,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "0 s\n429",
+      "color": "orange"
+    },
+    {
+      "id": "a11",
+      "shape": "box",
+      "x": 382,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "0 s\n429",
+      "color": "orange"
+    },
+    {
+      "id": "a12",
+      "shape": "box",
+      "x": 544,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "0 s\n429",
+      "color": "orange"
+    },
+    {
+      "id": "a13",
+      "shape": "box",
+      "x": 706,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "gives up",
+      "color": "red"
+    },
+    {
+      "id": "w2",
+      "shape": "icon",
+      "x": 20,
+      "y": 135,
+      "w": 180,
+      "h": 110,
+      "label": "as told",
+      "color": "green",
+      "icon": "stopwatch"
+    },
+    {
+      "id": "a20",
+      "shape": "box",
+      "x": 220,
+      "y": 145,
+      "w": 150,
+      "h": 90,
+      "label": "0 s: 429\nwait 30",
+      "color": "orange"
+    },
+    {
+      "id": "a21",
+      "shape": "box",
+      "x": 382,
+      "y": 145,
+      "w": 150,
+      "h": 90,
+      "label": "30 s: 200\nreply",
+      "color": "green"
+    },
+    {
+      "id": "w3",
+      "shape": "icon",
+      "x": 20,
+      "y": 260,
+      "w": 180,
+      "h": 110,
+      "label": "no header",
+      "color": "teal",
+      "icon": "hourglass"
+    },
+    {
+      "id": "a30",
+      "shape": "box",
+      "x": 220,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "0 s: 503\nwait 1",
+      "color": "orange"
+    },
+    {
+      "id": "a31",
+      "shape": "box",
+      "x": 382,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "1 s: 503\nwait 2",
+      "color": "orange"
+    },
+    {
+      "id": "a32",
+      "shape": "box",
+      "x": 544,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "3 s: 503\nwait 4",
+      "color": "orange"
+    },
+    {
+      "id": "a33",
+      "shape": "box",
+      "x": 706,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "7 s: 503\nraise",
+      "color": "red"
+    },
+    {
+      "id": "w4",
+      "shape": "icon",
+      "x": 20,
+      "y": 385,
+      "w": 180,
+      "h": 110,
+      "label": "bad body",
+      "color": "red",
+      "icon": "bug"
+    },
+    {
+      "id": "a40",
+      "shape": "box",
+      "x": 220,
+      "y": 395,
+      "w": 150,
+      "h": 90,
+      "label": "0 s: 400\nraise now",
+      "color": "red"
+    }
+  ],
+  "edges": [],
+  "steps": [
+    {
+      "say": "Retry at once after a 429 and every try fails within the same second. Nothing changed.",
+      "show": [
+        "w1",
+        "a10",
+        "a11",
+        "a12",
+        "a13"
+      ]
+    },
+    {
+      "say": "The server said Retry-After: 30. Wait that long and the second try succeeds.",
+      "show": [
+        "w2",
+        "a20",
+        "a21"
+      ],
+      "highlight": [
+        "a21"
+      ]
+    },
+    {
+      "say": "No Retry-After: wait 1, 2, then 4 seconds. After the fourth try, raise an error.",
+      "show": [
+        "w3",
+        "a30",
+        "a31",
+        "a32",
+        "a33"
+      ],
+      "highlight": [
+        "a33"
+      ]
+    },
+    {
+      "say": "A 400 means the request itself is wrong. Waiting cannot help, so raise at once.",
+      "show": [
+        "w4",
+        "a40"
+      ],
+      "highlight": [
+        "a40"
+      ]
+    }
+  ]
+}

@@ -1,53 +1,145 @@
 {
-  "title": "What a silent cache miss does to the input limit",
-  "caption": "One timestamp at the top of the prompt: five times the counted input, and about double the cost.",
-  "width": 820,
-  "height": 360,
+  "title": "Why one timestamp costs full price",
+  "width": 436,
+  "height": 540,
   "nodes": [
     {
-      "id": "hit",
+      "id": "llm",
       "shape": "icon",
-      "x": 30,
-      "y": 50,
-      "w": 150,
-      "h": 110,
-      "label": "Cache hits",
-      "color": "green",
-      "icon": "tick"
+      "x": 275,
+      "y": 0,
+      "w": 161,
+      "h": 140,
+      "label": "remembers:\nrules + tools",
+      "color": "teal",
+      "icon": "server"
     },
     {
-      "id": "a",
+      "id": "call",
+      "shape": "document",
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 140,
+      "label": "call A\nrules + tools\nquestion A",
+      "color": "blue"
+    },
+    {
+      "id": "count",
+      "shape": "box",
+      "x": 0,
+      "y": 200,
+      "w": 209,
+      "h": 110,
+      "label": "sends 5,000\n4,000 to remember",
+      "color": "ink"
+    },
+    {
+      "id": "ok",
       "shape": "meter",
-      "x": 260,
-      "y": 80,
-      "w": 520,
-      "h": 50,
-      "label": "input 60k of 100k",
+      "x": 0,
+      "y": 340,
+      "w": 436,
+      "h": 40,
+      "label": "cached: 60,000 of 100,000",
       "color": "green",
       "value": 0.6
     },
     {
-      "id": "miss",
-      "shape": "icon",
-      "x": 30,
-      "y": 220,
-      "w": 150,
-      "h": 110,
-      "label": "Cache misses",
-      "color": "red",
-      "icon": "cross"
-    },
-    {
-      "id": "b",
+      "id": "bad",
       "shape": "meter",
-      "x": 260,
-      "y": 250,
-      "w": 520,
-      "h": 50,
-      "label": "input 300k of 100k",
+      "x": 0,
+      "y": 390,
+      "w": 436,
+      "h": 40,
+      "label": "time first: 300,000 of 100,000",
       "color": "red",
       "value": 1.0
+    },
+    {
+      "id": "month",
+      "shape": "box",
+      "x": 0,
+      "y": 455,
+      "w": 436,
+      "h": 80,
+      "label": "a month: $3,650 cached\n$7,020 with the time first",
+      "color": "orange"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "id": "send",
+      "from": "call",
+      "to": "llm"
+    }
+  ],
+  "steps": [
+    {
+      "say": "Every call starts with the same 4,000 tokens of rules and tools. The provider remembers that start.",
+      "highlight": [
+        "llm"
+      ],
+      "flow": [
+        "send"
+      ]
+    },
+    {
+      "say": "Call B starts the same way, so only 1,000 tokens are fresh. At 60 calls a minute that counts 60,000.",
+      "show": [
+        "ok"
+      ],
+      "flow": [
+        "send"
+      ],
+      "label": {
+        "call": "call B\nrules + tools\nquestion B",
+        "count": "fresh 1,000\ncached 4,000\n$0.0117"
+      }
+    },
+    {
+      "say": "Someone adds the time as line 1. Call C differs from the first word, so nothing matches.",
+      "highlight": [
+        "call"
+      ],
+      "flow": [
+        "send"
+      ],
+      "label": {
+        "call": "call C\ntime 09:00:07\nrules + tools\nquestion C",
+        "count": "fresh 5,000\ncached 0\n$0.0225"
+      }
+    },
+    {
+      "say": "At 60 calls a minute, all 5,000 now count: 300,000 against a limit of 100,000.",
+      "show": [
+        "bad"
+      ],
+      "highlight": [
+        "bad"
+      ]
+    },
+    {
+      "say": "The bill nearly doubles too.",
+      "show": [
+        "month"
+      ],
+      "highlight": [
+        "month"
+      ]
+    },
+    {
+      "say": "Move the time to the end. The start matches again.",
+      "highlight": [
+        "call"
+      ],
+      "flow": [
+        "send"
+      ],
+      "label": {
+        "call": "call D\nrules + tools\nquestion D\ntime 09:00:12",
+        "count": "fresh 1,000\ncached 4,000\n$0.0117"
+      }
+    }
+  ]
 }

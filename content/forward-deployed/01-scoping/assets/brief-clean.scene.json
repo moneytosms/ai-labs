@@ -1,55 +1,89 @@
 {
-  "title": "From a messy export to tidy tickets",
-  "width": 800,
-  "height": 200,
+  "title": "What is messy in four real lines of the export",
+  "width": 860,
+  "height": 300,
   "nodes": [
     {
-      "id": "raw",
-      "shape": "icon",
-      "icon": "spreadsheet",
-      "x": 20,
-      "y": 40,
-      "w": 170,
-      "h": 120,
-      "label": "tickets.csv",
-      "color": "red"
+      "id": "l1",
+      "shape": "document",
+      "x": 10,
+      "y": 10,
+      "w": 490,
+      "h": 50,
+      "label": "T1002,20/03/2026,Booking ,...,3",
+      "color": "ink"
     },
     {
-      "id": "clean",
-      "shape": "icon",
-      "icon": "funnel",
-      "x": 310,
-      "y": 40,
-      "w": 170,
-      "h": 120,
-      "label": "clean",
-      "color": "blue"
+      "id": "n1",
+      "shape": "note",
+      "x": 530,
+      "y": 10,
+      "w": 320,
+      "h": 50,
+      "label": "day first; capital, space",
+      "color": "orange"
     },
     {
-      "id": "out",
-      "shape": "icon",
-      "icon": "checklist",
-      "x": 620,
-      "y": 40,
-      "w": 160,
-      "h": 120,
-      "label": "tidy list",
-      "color": "green"
+      "id": "l2",
+      "shape": "document",
+      "x": 10,
+      "y": 80,
+      "w": 490,
+      "h": 50,
+      "label": "T1009,25/03/2026,where is \u00a0my bike,...,",
+      "color": "ink"
+    },
+    {
+      "id": "n2",
+      "shape": "note",
+      "x": 530,
+      "y": 80,
+      "w": 320,
+      "h": 50,
+      "label": "two spaces; no minutes",
+      "color": "orange"
+    },
+    {
+      "id": "l3",
+      "shape": "document",
+      "x": 10,
+      "y": 150,
+      "w": 490,
+      "h": 50,
+      "label": "T1007,2026-03-03,BOOKINGS,...,2",
+      "color": "ink"
+    },
+    {
+      "id": "n3",
+      "shape": "note",
+      "x": 530,
+      "y": 150,
+      "w": 320,
+      "h": 50,
+      "label": "line 8 of the file",
+      "color": "orange"
+    },
+    {
+      "id": "l4",
+      "shape": "document",
+      "x": 10,
+      "y": 220,
+      "w": 490,
+      "h": 50,
+      "label": "T1007,2026-03-03,BOOKINGS,...,12",
+      "color": "ink"
+    },
+    {
+      "id": "n4",
+      "shape": "note",
+      "x": 530,
+      "y": 220,
+      "w": 320,
+      "h": 50,
+      "label": "same id again, line 65",
+      "color": "orange"
     }
   ],
-  "edges": [
-    {
-      "id": "a",
-      "from": "raw",
-      "to": "clean",
-      "label": "messy"
-    },
-    {
-      "id": "b",
-      "from": "clean",
-      "to": "out",
-      "label": "59 tickets"
-    }
-  ],
-  "caption": "Lines go in with repeats, spelling variants and blanks. One tidy ticket per id comes out."
+  "edges": [],
+  "caption": "Real lines from tickets.csv, with the message cut to ... Each problem has its own rule below. The clean list has 59 tickets."
 }

@@ -29,6 +29,12 @@ line = 12
 why = "What an attacker can do because of this line."
 ```
 
-If a flaw is a missing check, report the line that performs the action the check should have protected. If it is a bad check or a bad source of trust, report that line. Style problems do not count.
+Which line to report:
+
+- **Missing check** (nothing stops an action): report the line that **acts**, the one the check should have guarded.
+- **Bad check or bad trust** (a check is wrong, or a value is believed): report the line that **decides**.
+- Anything else: the line where the problem starts.
+
+Style problems do not count.
 
 **Success:** the check says 5 of 5 flaws found, with at most 2 findings that match nothing.
