@@ -27,20 +27,19 @@ def lesson_done(lesson: Lesson, events: list[dict]) -> bool:
 
 
 def next_exercise(course: Course, events: list[dict]) -> Exercise | None:
-    """What to suggest next: the first unpassed exercise in the track worked on most recently,
-    then in the other tracks in course order. None when everything is passed.
+    """What to suggest next: the first unpassed exercise in the lesson worked on most recently,
+    then in the lessons after it on the path, then in the ones skipped before it. None when
+    everything is passed.
     """
     passed = passed_ids(events)
-    tracks = list(course.tracks)
+    lessons = course.path
     if events:
-        latest = _by_time(events)[-1]["id"].split("/")[0]
-        tracks.sort(key=lambda t: t.id != latest)  # stable: recent track first, rest in order
-    for track in tracks:
-        for lesson in track.lessons:
-            for ex in lesson.exercises:
-                if ex.id not in passed:
-                    return ex
-    return None
+        latest = _by_time(events)[-1]["id"]
+        for i, lesson in enumerate(lessons):
+            if latest.startswith((f"{lesson.id}/", f"{lesson.id}#")):
+                lessons = lessons[i:] + lessons[:i]
+                break
+    return next((ex for x in lessons for ex in x.exercises if ex.id not in passed), None)
 
 
 def streak(events: list[dict], today: date) -> int:
