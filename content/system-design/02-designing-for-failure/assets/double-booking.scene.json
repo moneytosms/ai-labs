@@ -1,78 +1,98 @@
 {
-  "title": "A lost reply and a retry with and without an idempotency key",
-  "width": 900,
+  "title": "A lost reply and a retry, with and without an idempotency key",
+  "width": 880,
   "height": 440,
   "nodes": [
     {
       "id": "client",
-      "shape": "box",
-      "x": 40,
-      "y": 170,
-      "w": 180,
-      "h": 90,
+      "shape": "icon",
+      "x": 20,
+      "y": 160,
+      "w": 170,
+      "h": 120,
       "label": "Your client",
-      "color": "blue"
+      "color": "blue",
+      "icon": "laptop"
     },
     {
       "id": "api",
-      "shape": "box",
-      "x": 390,
-      "y": 170,
-      "w": 180,
-      "h": 90,
+      "shape": "icon",
+      "x": 370,
+      "y": 160,
+      "w": 170,
+      "h": 120,
       "label": "Booking API",
-      "color": "ink"
+      "color": "ink",
+      "icon": "api"
     },
     {
       "id": "db",
-      "shape": "cylinder",
+      "shape": "icon",
       "x": 700,
-      "y": 150,
+      "y": 160,
       "w": 170,
-      "h": 130,
-      "label": "Bookings\nnone",
-      "color": "ink"
+      "h": 120,
+      "label": "9:00 free",
+      "color": "ink",
+      "icon": "calendar"
+    },
+    {
+      "id": "lost",
+      "shape": "icon",
+      "x": 190,
+      "y": 300,
+      "w": 170,
+      "h": 120,
+      "label": "reply lost",
+      "color": "red",
+      "icon": "lost-letter"
+    },
+    {
+      "id": "twice",
+      "shape": "icon",
+      "x": 700,
+      "y": 10,
+      "w": 170,
+      "h": 120,
+      "label": "two bikes!",
+      "color": "red",
+      "icon": "twice-booked"
+    },
+    {
+      "id": "key",
+      "shape": "icon",
+      "x": 20,
+      "y": 10,
+      "w": 170,
+      "h": 110,
+      "label": "key K7",
+      "color": "green",
+      "icon": "key"
     }
   ],
   "edges": [
     {
-      "id": "first",
+      "id": "ask",
       "from": "client",
       "to": "api",
-      "bend": 90,
-      "dashed": false,
-      "label": "book 9:00"
+      "label": "book"
     },
     {
       "id": "save",
       "from": "api",
       "to": "db",
-      "bend": 0,
-      "dashed": false,
       "label": "save"
-    },
-    {
-      "id": "lost",
-      "from": "api",
-      "to": "client",
-      "bend": 90,
-      "dashed": true,
-      "label": "reply lost"
     }
   ],
   "steps": [
     {
-      "say": "The client asks for Monday 9:00. The API saves the booking.",
-      "show": [
-        "first",
-        "save"
-      ],
+      "say": "The client asks for Monday 9:00. The API saves it.",
       "flow": [
-        "first",
+        "ask",
         "save"
       ],
       "label": {
-        "db": "Bookings\n9:00"
+        "db": "9:00 booked"
       }
     },
     {
@@ -81,47 +101,48 @@
         "lost"
       ],
       "highlight": [
+        "lost",
         "client"
-      ],
-      "label": {
-        "client": "Timed out\nsaved?"
-      }
+      ]
     },
     {
-      "say": "It retries. Without a key, the API cannot tell a retry from a new booking.",
-      "flow": [
-        "first",
-        "save"
+      "say": "It retries. The API cannot tell a retry from a new booking.",
+      "show": [
+        "twice"
       ],
       "highlight": [
-        "db"
+        "twice"
       ],
-      "label": {
-        "db": "Booked twice\n9:00, 9:00"
-      }
+      "flow": [
+        "ask",
+        "save"
+      ]
     },
     {
-      "say": "With a key, made once before the first try, the API stores it with the booking.",
+      "say": "Fix: make a key once, before the first try. The API stores it with the booking.",
+      "show": [
+        "key"
+      ],
       "flow": [
-        "first",
+        "ask",
         "save"
       ],
       "label": {
-        "client": "Your client\nkey K7",
-        "db": "Bookings\n9:00 (K7)"
+        "db": "9:00 (K7)"
       }
     },
     {
       "say": "The retry sends K7 again. The API finds it and returns the saved result.",
-      "flow": [
-        "first"
-      ],
       "highlight": [
-        "api"
+        "api",
+        "key"
+      ],
+      "flow": [
+        "ask"
       ],
       "label": {
-        "api": "Seen K7:\nsame result",
-        "db": "Booked once\n9:00 (K7)"
+        "api": "seen K7",
+        "db": "once (K7)"
       }
     }
   ]

@@ -1,0 +1,116 @@
+{
+  "title": "Little's law: how many calls are in progress at once",
+  "width": 860,
+  "height": 400,
+  "nodes": [
+    {
+      "id": "staff",
+      "shape": "icon",
+      "x": 20,
+      "y": 150,
+      "w": 140,
+      "h": 120,
+      "label": "1 new call\na second",
+      "color": "blue",
+      "icon": "mechanic"
+    },
+    {
+      "id": "open",
+      "shape": "frame",
+      "x": 260,
+      "y": 60,
+      "w": 330,
+      "h": 290,
+      "label": "In flight",
+      "color": "ink"
+    },
+    {
+      "id": "wait",
+      "shape": "icon",
+      "x": 345,
+      "y": 150,
+      "w": 160,
+      "h": 130,
+      "label": "6 s each\n6 open",
+      "color": "teal",
+      "icon": "hourglass"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 700,
+      "y": 150,
+      "w": 140,
+      "h": 120,
+      "label": "Model",
+      "color": "ink",
+      "icon": "robot"
+    },
+    {
+      "id": "slow",
+      "shape": "icon",
+      "x": 700,
+      "y": 10,
+      "w": 140,
+      "h": 110,
+      "label": "Slow day",
+      "color": "red",
+      "icon": "warning"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "staff",
+      "to": "wait"
+    },
+    {
+      "id": "out",
+      "from": "wait",
+      "to": "model"
+    }
+  ],
+  "steps": [
+    {
+      "say": "One call starts every second, and each takes 6 seconds.",
+      "highlight": [
+        "staff"
+      ],
+      "flow": [
+        "in",
+        "out"
+      ]
+    },
+    {
+      "say": "So at any moment 6 are in progress: 1 a second x 6 seconds.",
+      "highlight": [
+        "wait"
+      ]
+    },
+    {
+      "say": "The model slows to 30 seconds. Nobody sends more.",
+      "show": [
+        "slow"
+      ],
+      "highlight": [
+        "model"
+      ],
+      "label": {
+        "wait": "30 s each\n..."
+      }
+    },
+    {
+      "say": "Now 30 are open: five times the connections and workers, with the same traffic.",
+      "highlight": [
+        "wait",
+        "open"
+      ],
+      "flow": [
+        "in"
+      ],
+      "label": {
+        "wait": "30 s each\n30 open"
+      }
+    }
+  ]
+}

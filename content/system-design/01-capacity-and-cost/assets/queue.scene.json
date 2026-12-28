@@ -1,61 +1,86 @@
 {
   "title": "A queue fills when calls arrive faster than the limit allows",
-  "width": 900,
-  "height": 360,
+  "width": 880,
+  "height": 380,
   "nodes": [
     {
       "id": "arrive",
-      "shape": "box",
-      "x": 30,
+      "shape": "icon",
+      "x": 20,
+      "y": 130,
+      "w": 170,
+      "h": 120,
+      "label": "60 a minute",
+      "color": "blue",
+      "icon": "crowd"
+    },
+    {
+      "id": "line",
+      "shape": "icon",
+      "x": 350,
       "y": 130,
       "w": 180,
-      "h": 90,
-      "label": "Arrivals\n60 a minute",
-      "color": "blue"
-    },
-    {
-      "id": "queue",
-      "shape": "cylinder",
-      "x": 370,
-      "y": 100,
-      "w": 180,
-      "h": 150,
+      "h": 130,
       "label": "Queue\nempty",
-      "color": "ink"
+      "color": "orange",
+      "icon": "queue"
     },
     {
-      "id": "model",
-      "shape": "ellipse",
-      "x": 680,
-      "y": 115,
-      "w": 200,
+      "id": "neck",
+      "shape": "icon",
+      "x": 690,
+      "y": 130,
+      "w": 170,
       "h": 120,
-      "label": "Model\n40 a minute",
-      "color": "ink"
+      "label": "40 a minute",
+      "color": "teal",
+      "icon": "bottleneck"
+    },
+    {
+      "id": "clock",
+      "shape": "icon",
+      "x": 355,
+      "y": 10,
+      "w": 170,
+      "h": 100,
+      "label": "no wait",
+      "color": "ink",
+      "icon": "hourglass"
+    },
+    {
+      "id": "busy",
+      "shape": "icon",
+      "x": 20,
+      "y": 260,
+      "w": 170,
+      "h": 110,
+      "label": "told: busy",
+      "color": "red",
+      "icon": "cross"
     }
   ],
   "edges": [
     {
       "id": "in",
       "from": "arrive",
-      "to": "queue",
-      "bend": 0,
-      "dashed": false
+      "to": "line"
     },
     {
       "id": "out",
-      "from": "queue",
-      "to": "model",
-      "bend": 0,
-      "dashed": false
+      "from": "line",
+      "to": "neck"
+    },
+    {
+      "id": "no",
+      "from": "arrive",
+      "to": "busy"
     }
   ],
   "steps": [
     {
       "say": "Calls arrive at 60 a minute. The limit lets 40 a minute through.",
-      "show": [
-        "in",
-        "out"
+      "highlight": [
+        "neck"
       ],
       "flow": [
         "in",
@@ -63,35 +88,42 @@
       ]
     },
     {
-      "say": "After one minute, 20 calls are waiting. The last in line waits 30 seconds.",
+      "say": "After one minute, 20 are waiting. The last in line waits 30 seconds.",
       "flow": [
         "in"
       ],
       "label": {
-        "queue": "Queue\n20 waiting"
+        "line": "Queue\n20 waiting",
+        "clock": "30 s"
       }
     },
     {
-      "say": "After ten minutes, 200 are waiting, which is a 5 minute wait.",
+      "say": "After ten minutes, 200 are waiting. That is a 5 minute wait.",
+      "highlight": [
+        "line",
+        "clock"
+      ],
       "flow": [
         "in"
       ],
-      "highlight": [
-        "queue"
-      ],
       "label": {
-        "queue": "Queue\n200 waiting"
+        "line": "Queue\n200 waiting",
+        "clock": "5 minutes"
       }
     },
     {
-      "say": "Cap the wait at 6 seconds: 4 may queue, and the rest are told busy at once.",
-      "highlight": [
-        "arrive",
-        "queue"
+      "say": "So cap the wait at 6 seconds: 4 may queue, and the rest are told at once.",
+      "show": [
+        "no",
+        "busy"
+      ],
+      "flow": [
+        "no",
+        "out"
       ],
       "label": {
-        "queue": "Queue\n4 at most",
-        "arrive": "The rest:\ntry again"
+        "line": "Queue\n4 at most",
+        "clock": "6 s cap"
       }
     }
   ]

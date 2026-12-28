@@ -1,0 +1,117 @@
+{
+  "title": "What the five functions turn into what",
+  "caption": "A team gives a rate. Rate and call give tokens a minute. The call shape also sets the money and which limit fills first.",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "team",
+      "shape": "icon",
+      "x": 20,
+      "y": 40,
+      "w": 150,
+      "h": 110,
+      "label": "Team",
+      "color": "blue",
+      "icon": "crowd"
+    },
+    {
+      "id": "rate",
+      "shape": "icon",
+      "x": 290,
+      "y": 40,
+      "w": 170,
+      "h": 110,
+      "label": "calls/second",
+      "color": "teal",
+      "icon": "stopwatch"
+    },
+    {
+      "id": "flight",
+      "shape": "icon",
+      "x": 620,
+      "y": 40,
+      "w": 170,
+      "h": 110,
+      "label": "in flight",
+      "color": "teal",
+      "icon": "hourglass"
+    },
+    {
+      "id": "call",
+      "shape": "icon",
+      "x": 290,
+      "y": 310,
+      "w": 150,
+      "h": 110,
+      "label": "Call",
+      "color": "blue",
+      "icon": "prompt"
+    },
+    {
+      "id": "tpm",
+      "shape": "icon",
+      "x": 20,
+      "y": 310,
+      "w": 170,
+      "h": 110,
+      "label": "tokens/min",
+      "color": "teal",
+      "icon": "tokens"
+    },
+    {
+      "id": "cost",
+      "shape": "icon",
+      "x": 620,
+      "y": 180,
+      "w": 170,
+      "h": 110,
+      "label": "dollars",
+      "color": "orange",
+      "icon": "coins"
+    },
+    {
+      "id": "lim",
+      "shape": "icon",
+      "x": 620,
+      "y": 320,
+      "w": 170,
+      "h": 110,
+      "label": "first limit",
+      "color": "red",
+      "icon": "gate"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "team",
+      "to": "rate"
+    },
+    {
+      "id": "b",
+      "from": "rate",
+      "to": "flight"
+    },
+    {
+      "id": "c",
+      "from": "rate",
+      "to": "tpm"
+    },
+    {
+      "id": "d",
+      "from": "call",
+      "to": "tpm"
+    },
+    {
+      "id": "f",
+      "from": "call",
+      "to": "cost"
+    },
+    {
+      "id": "g",
+      "from": "call",
+      "to": "lim"
+    }
+  ]
+}

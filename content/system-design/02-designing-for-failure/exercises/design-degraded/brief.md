@@ -2,6 +2,8 @@
 
 Spoke's booking site has a chat assistant. A customer types "my chain skips, can I come Saturday?" and the assistant asks questions, finds a free slot and books it.
 
+[[scene: bad-day]]
+
 Write `design.md`: how booking behaves when the model is **slow**, **wrong** or **down**.
 
 The facts:

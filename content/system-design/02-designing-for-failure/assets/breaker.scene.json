@@ -1,137 +1,123 @@
 {
   "title": "A circuit breaker opens, waits, then tries once",
-  "width": 900,
-  "height": 440,
+  "width": 860,
+  "height": 460,
   "nodes": [
     {
-      "id": "client",
-      "shape": "box",
-      "x": 40,
-      "y": 60,
+      "id": "closed",
+      "shape": "icon",
+      "x": 20,
+      "y": 40,
       "w": 180,
-      "h": 90,
-      "label": "Your client",
-      "color": "blue"
+      "h": 130,
+      "label": "Closed\ncalls pass",
+      "color": "green",
+      "icon": "breaker-closed"
     },
     {
-      "id": "breaker",
-      "shape": "diamond",
+      "id": "open",
+      "shape": "icon",
+      "x": 650,
+      "y": 40,
+      "w": 180,
+      "h": 130,
+      "label": "Open\nfail at once",
+      "color": "red",
+      "icon": "breaker-open"
+    },
+    {
+      "id": "half",
+      "shape": "icon",
       "x": 340,
-      "y": 30,
-      "w": 220,
-      "h": 150,
-      "label": "Closed",
-      "color": "green"
-    },
-    {
-      "id": "model",
-      "shape": "ellipse",
-      "x": 660,
-      "y": 50,
-      "w": 200,
-      "h": 110,
-      "label": "Model\nhealthy",
-      "color": "green"
-    },
-    {
-      "id": "form",
-      "shape": "box",
-      "x": 40,
-      "y": 300,
+      "y": 310,
       "w": 180,
-      "h": 90,
-      "label": "Booking\nform",
-      "color": "teal"
+      "h": 130,
+      "label": "Half-open\none trial",
+      "color": "orange",
+      "icon": "magnifier"
     }
   ],
   "edges": [
     {
-      "id": "call",
-      "from": "client",
-      "to": "breaker",
-      "bend": 0,
-      "dashed": false
+      "id": "trip",
+      "from": "closed",
+      "to": "open",
+      "label": "failures"
     },
     {
-      "id": "send",
-      "from": "breaker",
-      "to": "model",
-      "bend": 0,
-      "dashed": false
+      "id": "cool",
+      "from": "open",
+      "to": "half",
+      "label": "cooldown"
     },
     {
-      "id": "fallback",
-      "from": "client",
-      "to": "form",
-      "bend": 0,
-      "dashed": false,
-      "label": "instead"
+      "id": "bad",
+      "from": "half",
+      "to": "open",
+      "label": "trial fails",
+      "bend": 130
+    },
+    {
+      "id": "ok",
+      "from": "half",
+      "to": "closed",
+      "label": "it works"
     }
   ],
   "steps": [
     {
-      "say": "While closed, the breaker passes every call on and counts failures.",
-      "show": [
-        "call",
-        "send"
-      ],
-      "flow": [
-        "call",
-        "send"
+      "say": "Closed: every call goes to the model, and failures are counted.",
+      "highlight": [
+        "closed"
       ]
     },
     {
-      "say": "The model starts failing. Each failure is counted.",
-      "flow": [
-        "call",
-        "send"
-      ],
-      "highlight": [
-        "model"
-      ],
-      "label": {
-        "model": "Model\nfailing",
-        "breaker": "Closed\n2 fails"
-      }
-    },
-    {
-      "say": "Three in a row opens it. Calls now fail at once and the model gets nothing.",
+      "say": "Too many failures in a row. It opens: calls fail at once and the model gets nothing.",
       "show": [
-        "fallback"
-      ],
-      "flow": [
-        "call",
-        "fallback"
+        "trip"
       ],
       "highlight": [
-        "breaker"
+        "open"
       ],
-      "label": {
-        "breaker": "OPEN"
-      }
+      "flow": [
+        "trip"
+      ]
     },
     {
-      "say": "After the cooldown it is half-open: one trial goes through, everyone else waits.",
-      "flow": [
-        "send"
+      "say": "After a cooldown it is half-open: one trial goes through.",
+      "show": [
+        "cool"
       ],
       "highlight": [
-        "breaker"
+        "half"
       ],
-      "label": {
-        "breaker": "Half-open\n1 trial"
-      }
+      "flow": [
+        "cool"
+      ]
     },
     {
-      "say": "The trial succeeds, so it closes again. A failed trial would reopen it.",
-      "flow": [
-        "call",
-        "send"
+      "say": "If the trial fails, it opens again for another full cooldown.",
+      "show": [
+        "bad"
       ],
-      "label": {
-        "breaker": "Closed",
-        "model": "Model\nhealthy"
-      }
+      "highlight": [
+        "open"
+      ],
+      "flow": [
+        "bad"
+      ]
+    },
+    {
+      "say": "If the trial works, it closes and normal traffic returns.",
+      "show": [
+        "ok"
+      ],
+      "highlight": [
+        "closed"
+      ],
+      "flow": [
+        "ok"
+      ]
     }
   ]
 }

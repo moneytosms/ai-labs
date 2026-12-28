@@ -2,6 +2,8 @@
 
 `client.py` sends Spoke's booking and model requests. It was added after an outage. During the next one, users waited far longer than promised, bikes were booked twice, and the assistant stayed "unavailable" long after the provider recovered. Fix it. The tests use a fake clock and a fake server, so nothing really sleeps.
 
+[[scene: client-parts]]
+
 What it must do:
 
 1. **One deadline.** A call to `post` takes at most `budget_s` seconds in total, attempts and pauses included. No attempt waits longer than `attempt_timeout_s` or than the time left.

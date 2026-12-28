@@ -1,0 +1,155 @@
+{
+  "title": "A slow model takes the whole booking site down",
+  "width": 880,
+  "height": 460,
+  "nodes": [
+    {
+      "id": "chat",
+      "shape": "icon",
+      "x": 20,
+      "y": 40,
+      "w": 160,
+      "h": 110,
+      "label": "Assistant",
+      "color": "teal",
+      "icon": "chat"
+    },
+    {
+      "id": "cust",
+      "shape": "icon",
+      "x": 20,
+      "y": 300,
+      "w": 160,
+      "h": 110,
+      "label": "Booking",
+      "color": "blue",
+      "icon": "customer"
+    },
+    {
+      "id": "site",
+      "shape": "icon",
+      "x": 340,
+      "y": 160,
+      "w": 180,
+      "h": 130,
+      "label": "20 workers",
+      "color": "ink",
+      "icon": "server"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 690,
+      "y": 40,
+      "w": 170,
+      "h": 120,
+      "label": "Model: 2 s",
+      "color": "green",
+      "icon": "robot"
+    },
+    {
+      "id": "busy",
+      "shape": "meter",
+      "x": 280,
+      "y": 330,
+      "w": 300,
+      "h": 50,
+      "label": "2 of 20 busy",
+      "color": "green",
+      "value": 0.1
+    },
+    {
+      "id": "full",
+      "shape": "meter",
+      "x": 280,
+      "y": 400,
+      "w": 300,
+      "h": 50,
+      "label": "20 of 20 busy",
+      "color": "red",
+      "value": 1.0
+    },
+    {
+      "id": "fire",
+      "shape": "icon",
+      "x": 360,
+      "y": 10,
+      "w": 140,
+      "h": 110,
+      "label": "Site down",
+      "color": "red",
+      "icon": "fire"
+    }
+  ],
+  "edges": [
+    {
+      "id": "q",
+      "from": "chat",
+      "to": "site"
+    },
+    {
+      "id": "m",
+      "from": "site",
+      "to": "model"
+    },
+    {
+      "id": "b",
+      "from": "cust",
+      "to": "site"
+    }
+  ],
+  "steps": [
+    {
+      "say": "One assistant question a second, 2 seconds each: 2 of 20 workers are busy.",
+      "show": [
+        "busy"
+      ],
+      "flow": [
+        "q",
+        "m"
+      ]
+    },
+    {
+      "say": "The model slows to 40 seconds. Each question now holds its worker 20 times longer.",
+      "highlight": [
+        "model"
+      ],
+      "flow": [
+        "q",
+        "m"
+      ],
+      "label": {
+        "model": "Model: 40 s"
+      }
+    },
+    {
+      "say": "Within 20 seconds every worker is waiting on the model.",
+      "show": [
+        "full"
+      ],
+      "highlight": [
+        "full",
+        "site"
+      ],
+      "flow": [
+        "q"
+      ]
+    },
+    {
+      "say": "A customer booking a repair needs no model, and still cannot get a worker.",
+      "show": [
+        "fire"
+      ],
+      "highlight": [
+        "cust",
+        "fire"
+      ],
+      "flow": [
+        "b"
+      ],
+      "label": {
+        "cust": "Waiting"
+      }
+    }
+  ]
+}

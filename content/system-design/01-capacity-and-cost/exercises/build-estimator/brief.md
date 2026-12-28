@@ -2,6 +2,8 @@
 
 Spoke wants to know, before Monday, whether the assistant will hold in 40 shops and what it will cost. Implement the five functions in `estimator.py`. The data classes are given.
 
+[[scene: estimator]]
+
 | Function | Returns |
 |---|---|
 | `peak_request_rate(team)` | model calls per **second** in the busiest period: the average over the active hours, times `peak_factor` |
