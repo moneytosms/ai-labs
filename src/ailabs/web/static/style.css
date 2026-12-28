@@ -133,12 +133,20 @@ summary { font-weight: 700; cursor: pointer; }
 /* Map: one board */
 .board { background-image: radial-gradient(var(--grid) 1.2px, transparent 1.6px); background-size: 22px 22px; }
 .board .top { background: var(--bg); }
+.welcome { max-width: 68ch; }
+.button.big { font-size: 1.1rem; padding: 10px 22px; }
 .summary { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 6px; }
 .map { display: block; width: 100%; height: auto; margin-top: 24px; overflow: visible; }
 .map.narrow { display: none; max-width: 420px; }
 .map text { fill: var(--fg); font-size: 17px; }
-.map .track-name { font-size: 24px; font-weight: 700; fill: var(--flow); }
+.map .stage { fill: var(--flow); font-weight: 700; font-size: 16px; }
+.map .stage-title { font-size: 23px; font-weight: 700; }
+.map .stage-summary { fill: var(--muted); font-size: 15px; }
 .map .label, .map .here { text-anchor: middle; }
+.map.narrow .label { text-anchor: start; }
+.map .track-label { fill: var(--muted); font-size: 13px; }
+.map .plain-art { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.map .plain-art.fill { fill: color-mix(in srgb, var(--flow) 28%, var(--bg)); }
 .map .plain { fill: var(--bg); stroke: var(--flow); stroke-width: 2.5; }
 .map .done .plain { fill: color-mix(in srgb, var(--green) 20%, var(--bg)); }
 .map .plain.note { stroke: var(--orange); }
@@ -150,10 +158,18 @@ summary { font-weight: 700; cursor: pointer; }
 .map a:hover .label { text-decoration: underline; }
 .map a:focus-visible { outline: 3px dashed var(--fg); outline-offset: 6px; }
 
+/* Before the theory */
+.note { border-left: 4px solid var(--blue); padding: 8px 16px; background: var(--code-bg); }
+.terms dt { font-weight: 700; }
+.terms dd { margin: 0 0 10px; }
+.warmup { color: var(--flow); }
+.track-label { display: block; color: var(--muted); font-weight: 400; font-size: 0.85em; }
+
 /* Exercise page */
 .path { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .path code { overflow-wrap: anywhere; min-width: 0; }
 .result pre { max-height: 420px; }
+.result .first-failure { border-left: 4px solid var(--red); white-space: pre-wrap; }
 /* Code to review gets the whole column; the text around it keeps the reading width. */
 .work[data-kind="review"] { max-width: none; }
 .work[data-kind="review"] > :not(.code) { max-width: 68ch; }

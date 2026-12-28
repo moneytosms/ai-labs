@@ -31,8 +31,8 @@ from pygments.lexers import TextLexer, get_lexer_by_name, get_lexer_for_filename
 from pygments.util import ClassNotFound
 
 from ailabs import checks, config, progress, sync
-from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson
-from ailabs.scenes import load_scene, resolve_scene
+from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson, Stage
+from ailabs.scenes import icon_file, load_scene, read_icon, resolve_scene
 from ailabs.workspace import Workspace, WorkspaceError, files_lock
 
 HERE = Path(__file__).parent
@@ -42,10 +42,9 @@ GRAPHICAL_EDITORS = {"code", "code-insiders", "codium", "cursor", "zed", "zedito
 GRAPHICAL_EDITORS |= {"subl", "mate", "gedit", "kate", "gvim", "mvim", "idea", "pycharm"}
 SCENE_FILE = re.compile(r"([a-z0-9-]+)\.scene\.json")
 ANSWER_FILES = {"answer.toml", "grades.toml"}
-# One sketch color per track, repeating. Green and red are kept for pass and fail.
-TRACK_COLORS = ("blue", "orange", "teal", "ink")
-BOARD_SLOTS, SLOT, NODE_WIDTH = 4, 280, 204  # the wide board: nodes per row and their spacing
-WAVE = (0, 44, 8, 56)  # how far each node of a flow drops, so it reads as drawn by hand
+# One sketch color per stage, repeating. Green and red are kept for pass and fail.
+STAGE_COLORS = ("blue", "orange", "teal", "ink")
+ROW = 4  # stops in one row of the wide map
 
 
 class Setup(BaseModel):
@@ -253,9 +252,20 @@ def _design_state(exercise: Exercise, folder: Path) -> dict:
     return state
 
 
+def _stages(course: Course) -> list[Stage]:
+    """The path's stages that have lessons. Lessons path.toml doesn't place still show up."""
+    stages = [stage for stage in course.stages if stage.lessons]
+    placed = {lesson.id for stage in stages for lesson in stage.lessons}
+    rest = [lesson for lesson in course.path if lesson.id not in placed]
+    if rest:
+        stages.append(Stage("More lessons" if stages else "Lessons", "", rest))
+    return stages
+
+
 def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: str = "") -> dict:
     """The flow down the side of a lesson or exercise page: exercises as nodes."""
-    track_index, track = next((i, t) for i, t in enumerate(course.tracks) if lesson in t.lessons)
+    track = next(t for t in course.tracks if lesson in t.lessons)
+    index, stage = next((i, s) for i, s in enumerate(_stages(course)) if lesson in s.lessons)
     passed = progress.passed_ids(events)
     opened = {e["id"] for e in events}
     stops = [
@@ -265,6 +275,7 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
             "title": ex.title,
             "kind": ex.kind,
             "minutes": ex.minutes,
+            "warmup": n == 0,
             "state": "Passed"
             if ex.id in passed
             else "In progress"
@@ -272,10 +283,10 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
             else "Not started",
             "current": ex.id == current,
         }
-        for ex in lesson.exercises
+        for n, ex in enumerate(lesson.exercises)
     ]
-    color = TRACK_COLORS[track_index % len(TRACK_COLORS)]
-    return {"color": color, "track": track.title, "stops": stops}
+    color = STAGE_COLORS[index % len(STAGE_COLORS)]
+    return {"color": color, "stage": stage.title, "track": track.title, "stops": stops}
 
 
 def _arrow(x1: float, y1: float, x2: float, y2: float, bend: float) -> str:
@@ -295,108 +306,123 @@ def _arrow(x1: float, y1: float, x2: float, y2: float, bend: float) -> str:
     )
 
 
-def _node(lesson: Lesson, events: list[dict], here: str, wrap: int) -> dict:
-    label = textwrap.wrap(lesson.title, wrap)
-    done = progress.lesson_done(lesson, events)
+def _art(lesson: Lesson, used: set[str]) -> list[dict]:
+    """The illustration for a lesson's stop: the first one from its scenes that is still unused."""
+    names = []
+    for scene in SCENE_MARK.findall(lesson.theory):
+        try:
+            nodes = load_scene(lesson.path, scene)["nodes"]
+            names += [n["icon"] for n in nodes if n["shape"] == "icon"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    for name in [*(n for n in names if n not in used), *names, "flag"]:
+        try:
+            paths = read_icon(icon_file(lesson.path, name))
+        except (OSError, ValueError, KeyError):
+            continue
+        used.add(name)
+        return paths
+    return []
+
+
+def _stop(course: Course, lesson: Lesson, number: int, events: list[dict], wrap: int) -> dict:
     return {
         "id": lesson.id,
+        "number": number,
         "title": lesson.title,
-        "label": label,
-        "done": done,
-        "here": lesson.id == here,
-        "h": max(92, 40 + 22 * (len(label) + done)),
+        "label": textwrap.wrap(f"{number}. {lesson.title}", wrap),
+        "track": next(t.title for t in course.tracks if lesson in t.lessons),
+        "done": progress.lesson_done(lesson, events),
         "seed": int(_version(lesson.id)[:6], 16) + 1,
     }
 
 
-def _wide_board(tracks: list, events: list[dict], here: str) -> dict:
-    """Flows run left to right. Short tracks share a row; a lone short row is centered."""
-    rows: list[list] = []
-    for index, track in tracks:
-        used = sum(len(t.lessons) for _, t in rows[-1]) if rows else BOARD_SLOTS
-        if used + len(track.lessons) <= BOARD_SLOTS:
-            rows[-1].append((index, track))
-        else:
-            rows.append([(index, track)])
-    flows, top, width = [], 0, BOARD_SLOTS * SLOT
-    for row in rows:
-        used = sum(len(t.lessons) for _, t in row)
-        width = max(width, used * SLOT)
-        x, bottom = max(BOARD_SLOTS - used, 0) * SLOT / 2, top
-        for index, track in row:
-            nodes = []
-            for n, lesson in enumerate(track.lessons):
-                node = _node(lesson, events, here, 19)
-                node |= {"x": x + n * SLOT + 38, "y": top + 112 + WAVE[(n + index) % len(WAVE)]}
-                node["w"] = NODE_WIDTH
-                nodes.append(node)
-                bottom = max(bottom, node["y"] + node["h"])
-            arrows = [
-                _arrow(
-                    a["x"] + a["w"] + 5,
-                    a["y"] + a["h"] / 2,
-                    b["x"] - 7,
-                    b["y"] + b["h"] / 2,
-                    14 if n % 2 else -14,
-                )
-                for n, (a, b) in enumerate(zip(nodes, nodes[1:], strict=False))
-            ]
-            flows.append(_flow(index, track.title, x + 26, top + 30, nodes, arrows))
-            x += len(track.lessons) * SLOT
-        top = bottom + 56
-    return {"width": width, "height": top, "flows": flows}
-
-
-def _narrow_board(tracks: list, events: list[dict], here: str) -> dict:
-    """Flows run top to bottom, leaning left and right in turn."""
-    flows, y = [], 0
-    for index, track in tracks:
-        title_y, y = y + 30, y + 56
-        nodes = []
-        for n, lesson in enumerate(track.lessons):
-            node = _node(lesson, events, here, 24)
-            y += 44 if node["here"] else 0
-            node |= {"x": 84 if n % 2 else 12, "y": y, "w": 260}
-            nodes.append(node)
-            y += node["h"] + 46
-        arrows = [
-            _arrow(
-                a["x"] + a["w"] / 2,
-                a["y"] + a["h"] + 5,
-                b["x"] + b["w"] / 2 + (50 if b["here"] else 0) * (1 if a["x"] > b["x"] else -1),
-                b["y"] - 7,
-                14 if n % 2 else -14,
-            )
-            for n, (a, b) in enumerate(zip(nodes, nodes[1:], strict=False))
-        ]
-        flows.append(_flow(index, track.title, 4, title_y, nodes, arrows))
-    return {"width": 360, "height": y, "flows": flows}
-
-
-def _flow(index: int, title: str, x: float, y: float, nodes: list, arrows: list) -> dict:
+def _stage(index: int, stage: Stage, wrap_title: int, wrap_summary: int) -> dict:
     return {
-        "color": TRACK_COLORS[index % len(TRACK_COLORS)],
-        "title": title,
-        "x": x,
-        "y": y,
-        "nodes": nodes,
-        "arrows": arrows,
+        "number": index + 1,
+        "color": STAGE_COLORS[index % len(STAGE_COLORS)],
+        "title": textwrap.wrap(stage.title, wrap_title),
+        "summary": textwrap.wrap(stage.summary, wrap_summary),
+        "stops": [],
+        "arrows": [],
     }
+
+
+def _wide_board(course: Course, events: list[dict], art: dict) -> dict:
+    """One band per stage, stops left to right, and the trail swinging back to the next band."""
+    stages, top, number, last = [], 0, 0, None
+    for index, stage in enumerate(_stages(course)):
+        band = _stage(index, stage, 17, 28)
+        for n, lesson in enumerate(stage.lessons):
+            number += 1
+            stop = _stop(course, lesson, number, events, 21)
+            row, column = divmod(n, ROW)
+            stop |= {"x": 370 + column * 216, "y": top + 134 + row * 250 + (column % 2) * 22}
+            stop |= {"tx": stop["x"], "ty": stop["y"] + 72, "art": art[lesson.id]}
+            if last:
+                x, y, x2, y2 = last["x"], last["y"], stop["x"], stop["y"]
+                if column:
+                    trail = _arrow(x + 58, y, x2 - 60, y2, 16 if n % 2 else -16)
+                else:  # out to the right margin, back along the gap, down into the next row
+                    gap = y2 - 110
+                    trail = (
+                        f"M{x + 58} {y}C1150 {y} 1150 {gap} {x} {gap}L{x2 + 40} {gap}"
+                        f"Q{x2} {gap} {x2} {y2 - 58}m-7 -13l7 13l7 -13"
+                    )
+                band["arrows"].append(trail)
+            band["stops"].append(stop)
+            last = stop
+        band |= {"x": 0, "y": top + 112}
+        stages.append(band)
+        top += 46 + 250 * -(-len(stage.lessons) // ROW)
+    return {"width": 1120, "height": top + 20, "stages": stages}
+
+
+def _narrow_board(course: Course, events: list[dict], art: dict) -> dict:
+    """The same trail running down the left edge, with the words beside it."""
+    stages, y, number, last = [], 0, 0, None
+    for index, stage in enumerate(_stages(course)):
+        band = _stage(index, stage, 20, 30)
+        band |= {"x": 116, "y": y + 34}
+        y += 58 + 26 * len(band["title"]) + 20 * len(band["summary"])
+        for lesson in stage.lessons:
+            number += 1
+            stop = _stop(course, lesson, number, events, 24)
+            y += 62
+            stop |= {"x": 52, "y": y, "tx": 116, "art": art[lesson.id]}
+            stop["ty"] = y - 11 * len(stop["label"])
+            if last:
+                band["arrows"].append(_arrow(52, last["y"] + 52, 52, y - 54, 0))
+            band["stops"].append(stop)
+            last = stop
+            y += 62
+        stages.append(band)
+    return {"width": 360, "height": y + 20, "stages": stages}
 
 
 def _map(course: Course, events: list[dict]) -> dict:
     """The home board, laid out twice from course data: wide and narrow screens."""
+    lessons = course.path
     suggested = progress.next_exercise(course, events)
-    here = suggested.id.rsplit("/", 1)[0] if suggested else ""
-    tracks = [(i, t) for i, t in enumerate(course.tracks) if t.lessons]
-    return {
-        "boards": {
-            "wide": _wide_board(tracks, events, here),
-            "narrow": _narrow_board(tracks, events, here),
+    used: set[str] = set()
+    art = {lesson.id: _art(lesson, used) for lesson in lessons}
+    boards = (
+        {
+            "wide": _wide_board(course, events, art),
+            "narrow": _narrow_board(course, events, art),
         }
-        if tracks
-        else {},
+        if lessons
+        else {}
+    )
+    return {
+        "boards": boards,
         "next": suggested,
+        "here": suggested.id.rsplit("/", 1)[0] if suggested else "",
+        "new": not events,
+        "lessons": len(lessons),
+        "stages": len(_stages(course)),
+        "hours": round(sum(lesson.minutes for lesson in lessons) / 60),
+        "done": sum(progress.lesson_done(lesson, events) for lesson in lessons),
     }
 
 
@@ -552,7 +578,14 @@ def create_app(course: Course) -> FastAPI:
         card = templates.env.get_template("_parts.html").module.card
         cards = {stop["slug"]: str(card(stop, line["color"])) for stop in line["stops"]}
         theory = _render_course_text(lesson, lesson.theory, cards)
-        return page(request, "lesson.html", lesson=lesson, line=line, theory=theory)
+        known = {other.id: other for other in course.lessons}
+        missing = [
+            known[need]
+            for need in lesson.needs
+            if need in known and not progress.lesson_done(known[need], events)
+        ]
+        context = {"lesson": lesson, "line": line, "theory": theory, "missing": missing}
+        return page(request, "lesson.html", **context)
 
     @app.get("/lesson/{track}/{name}/assets/{file:path}")
     def asset(track: str, name: str, file: str):
@@ -631,6 +664,7 @@ def create_app(course: Course) -> FastAPI:
         return {
             "passed": result.passed,
             "summary": result.summary,
+            "first_failure": result.first_failure,
             "output": result.output,
             "details": result.details,
             "sync": app.state.sync_problem,

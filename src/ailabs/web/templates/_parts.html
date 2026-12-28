@@ -1,6 +1,6 @@
 {% macro card(stop, color) -%}
 <section class="card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}">
-<p class="meta"><span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}">{{ stop.state }}</span></p>
+<p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}">{{ stop.state }}</span></p>
 <p class="card-title">{{ stop.title }}</p>
 <p class="actions"><a class="button primary" href="/exercise/{{ stop.id }}">Open</a> <button type="button" data-check>Check</button></p>
 <div class="result" role="status"></div>
@@ -9,7 +9,7 @@
 
 {% macro side(line, lesson, here) %}
 <nav class="side flow-{{ line.color }}" aria-label="This lesson">
-  <p class="side-track">{{ line.track }}</p>
+  <p class="side-track">{{ line.stage }} <span class="track-label">{{ line.track }}</span></p>
   <p class="side-lesson"><a href="/lesson/{{ lesson.id }}">{{ lesson.title }}</a></p>
   <ol class="stops">
     {% for stop in line.stops %}

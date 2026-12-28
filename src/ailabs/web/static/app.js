@@ -60,8 +60,11 @@ async function check(container) {
     if (result.details.length) {
       parts.push(el("ul", {}, ...result.details.map((line) => el("li", {}, line))));
     }
-    if (result.output) {
-      parts.push(el("details", { open: !result.passed }, el("summary", {}, "Test output"),
+    if (result.first_failure) {
+      parts.push(el("pre", { className: "first-failure", tabIndex: 0 }, result.first_failure));
+    }
+    if (result.output && result.output.trim() !== result.first_failure) {
+      parts.push(el("details", {}, el("summary", {}, "Show all output"),
         el("pre", { tabIndex: 0 }, result.output)));
     }
     say(box, ...parts);

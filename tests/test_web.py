@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ailabs import config, sync
-from ailabs.course import Course
+from ailabs.course import Course, Stage
 from ailabs.web import server
 from ailabs.web.server import create_app, find_editor, serve
 from ailabs.workspace import Workspace
@@ -142,25 +142,70 @@ def test_setup_failures_say_what_to_do(client, tmp_path):
 # Pages
 
 
-def test_map_draws_the_course_and_marks_the_next_lesson(client, ws):
+def test_new_learner_is_led_to_the_first_exercise(client, ws):
     page = client.get("/").text
-    assert page.count(f'href="/lesson/{LESSON}"') == 2  # wide and narrow boards
-    assert "You are here" in page and "Demo build" in page
-    assert "Streak: <strong>0</strong>" in page and "No questions due" in page
+    assert "Welcome. Start here." in page
+    assert f'href="/exercise/{BUILD}">Start the first exercise' in page
+    assert page.count(f'href="/lesson/{LESSON}"') == 3  # the two boards and "read it first"
+    assert "start here" in page and "Streak" not in page
 
 
-def test_map_says_passed_in_words(client, course, ws):
+def test_map_follows_the_stages_with_an_illustration_per_lesson(course, ws):
+    first = course.lessons[0]
+    second = replace(first, id="demo/02-more", title="More adding", exercises=[], quiz=[])
+    track = replace(course.tracks[0], lessons=[first, second])
+    stages = [Stage("Later things", "Then these.", [second]), Stage("Feet", "Begin.", [first])]
+    board = server._map(Course([track], stages), [])["boards"]["wide"]
+    assert [s["title"] for s in board["stages"]] == [["Later things"], ["Feet"]]
+    stops = [stop for stage in board["stages"] for stop in stage["stops"]]
+    assert [(s["number"], s["id"]) for s in stops] == [(1, second.id), (2, first.id)]
+    assert all(s["art"] and s["track"] == "Demo" for s in stops)
+    page = client_for(Course([track], stages)).get("/").text
+    assert "Later things" in page and "Then these." in page and 'class="art"' in page
+
+
+def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
+    ws.record("check", BUILD, False)
+    page = client.get("/").text
+    assert "Your path" in page and "0 of 1 lesson passed." in page and "you are here" in page
+    assert "Streak: <strong>1</strong>" in page and "No questions due" in page
     for exercise in course.exercises:
         ws.record("check", exercise.id, True)
     for question in course.lessons[0].quiz:
         ws.record("quiz", question.id, True)
     page = client.get("/").text
-    assert "✓ Passed" in page and "You are here" not in page
+    assert "✓ Passed" in page and "you are here" not in page
     assert "Every exercise is passed." in page
 
 
 def test_map_with_no_lessons(ws):
     assert "No lessons yet." in client_for(Course([])).get("/").text
+
+
+def test_lesson_opens_with_its_words_and_marks_the_warm_up(client, ws):
+    page = client.get(f"/lesson/{LESSON}").text
+    assert "New words" in page and "What you get when you add." in page
+    assert page.index("New words") < page.index('class="scene"')
+    assert page.count(">Warm-up<") == 1
+    assert (
+        page.index('id="ex-build-add"') < page.index(">Warm-up<") < page.index('id="ex-debug-add"')
+    )
+
+
+def test_unmet_needs_are_mentioned_and_never_block(course, ws):
+    first = course.lessons[0]
+    second = replace(
+        first, id="demo/02-more", needs=[first.id, "demo/not-written"], exercises=[], quiz=[]
+    )
+    track = replace(course.tracks[0], lessons=[first, second])
+    client = client_for(Course([track]))
+    response = client.get("/lesson/demo/02-more")
+    assert response.status_code == 200 and "builds on" in response.text
+    for exercise in first.exercises:
+        ws.record("check", exercise.id, True)
+    for question in first.quiz:
+        ws.record("quiz", question.id, True)
+    assert "builds on" not in client.get("/lesson/demo/02-more").text
 
 
 def test_lesson_places_cards_scene_and_quiz_inline(client, ws):
@@ -253,6 +298,7 @@ def test_check_records_and_pushes_only_on_pass(client, course, ws, monkeypatch):
     opened(client, BUILD)
     failed = post(client, "/api/check", id=BUILD).json()
     assert not failed["passed"] and failed["output"] and not pushed
+    assert 0 < len(failed["first_failure"]) < len(failed["output"])
     shutil.copytree(course.exercise(BUILD).solution, folder, dirs_exist_ok=True)
     passed = post(client, "/api/check", id=BUILD).json()
     assert passed["passed"] and passed["sync"] == "" and len(pushed) == 1
