@@ -348,6 +348,24 @@ def _stage(index: int, stage: Stage, wrap_title: int, wrap_summary: int) -> dict
     }
 
 
+def _next_step(course: Course, lesson: Lesson, exercise: Exercise) -> dict | None:
+    """What comes right after an exercise: next exercise, quiz, or next lesson on the path."""
+    exercises = lesson.exercises
+    index = exercises.index(exercise)
+    if index + 1 < len(exercises):
+        nxt = exercises[index + 1]
+        return {"url": f"/exercise/{nxt.id}", "title": nxt.title}
+    if lesson.quiz:
+        return {"url": f"/lesson/{lesson.id}#quiz", "title": "Quiz"}
+    path = course.path
+    if lesson in path:
+        lesson_index = path.index(lesson)
+        if lesson_index + 1 < len(path):
+            nxt = path[lesson_index + 1]
+            return {"url": f"/lesson/{nxt.id}", "title": nxt.title}
+    return None
+
+
 def _wide_board(course: Course, events: list[dict], art: dict) -> dict:
     """One band per stage, stops left to right, and the trail swinging back to the next band."""
     stages, top, number, last = [], 0, 0, None
@@ -359,6 +377,7 @@ def _wide_board(course: Course, events: list[dict], art: dict) -> dict:
             row, column = divmod(n, ROW)
             stop |= {"x": 370 + column * 216, "y": top + 134 + row * 250 + (column % 2) * 22}
             stop |= {"tx": stop["x"], "ty": stop["y"] + 72, "art": art[lesson.id]}
+            stop["row_start"] = bool(last and column == 0)
             if last:
                 x, y, x2, y2 = last["x"], last["y"], stop["x"], stop["y"]
                 if column:
@@ -661,6 +680,7 @@ def create_app(course: Course) -> FastAPI:
         ws.record("check", exercise.id, result.passed)
         if result.passed:
             _note_sync(app, sync.push(ws))
+        lesson = course.lesson(exercise.id.rsplit("/", 1)[0])
         return {
             "passed": result.passed,
             "summary": result.summary,
@@ -669,6 +689,7 @@ def create_app(course: Course) -> FastAPI:
             "details": result.details,
             "sync": app.state.sync_problem,
             "version": seen,
+            "next": _next_step(course, lesson, exercise),
         }
 
     @app.post("/api/quiz")

@@ -303,6 +303,32 @@ def test_check_records_and_pushes_only_on_pass(client, course, ws, monkeypatch):
     passed = post(client, "/api/check", id=BUILD).json()
     assert passed["passed"] and passed["sync"] == "" and len(pushed) == 1
     assert [e["passed"] for e in events(ws, "check")] == [False, True]
+    next_ex = course.lessons[0].exercises[1]
+    assert passed["next"] == {"url": f"/exercise/{next_ex.id}", "title": next_ex.title}
+
+
+def test_next_step_after_exercise(course):
+    lesson = course.lessons[0]
+    first, last = lesson.exercises[0], lesson.exercises[-1]
+    assert server._next_step(course, lesson, first) == {
+        "url": f"/exercise/{lesson.exercises[1].id}",
+        "title": lesson.exercises[1].title,
+    }
+    assert server._next_step(course, lesson, last) == {
+        "url": f"/lesson/{lesson.id}#quiz",
+        "title": "Quiz",
+    }
+    no_quiz = replace(lesson, quiz=[])
+    second = replace(no_quiz, id="demo/02-more", title="More adding", exercises=[])
+    two_lesson_course = Course([replace(course.tracks[0], lessons=[no_quiz, second])])
+    assert server._next_step(two_lesson_course, no_quiz, last) == {
+        "url": "/lesson/demo/02-more",
+        "title": "More adding",
+    }
+    assert (
+        server._next_step(Course([replace(course.tracks[0], lessons=[no_quiz])]), no_quiz, last)
+        is None
+    )
 
 
 def test_sync_problem_is_shown_and_does_not_block(client, course, ws, monkeypatch):
