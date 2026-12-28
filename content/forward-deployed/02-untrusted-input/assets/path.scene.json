@@ -1,67 +1,200 @@
 {
-  "title": "A file name from a document can climb out of its folder",
+  "title": "Three names from an invoice joined to the same folder",
   "width": 860,
-  "height": 320,
+  "height": 420,
   "nodes": [
     {
       "id": "pdf",
       "shape": "icon",
-      "icon": "poisoned-page",
-      "x": 20,
-      "y": 100,
-      "w": 140,
-      "h": 120,
-      "label": "Invoice",
-      "color": "ink"
+      "x": 40,
+      "y": 10,
+      "w": 170,
+      "h": 110,
+      "label": "the invoice",
+      "color": "ink",
+      "icon": "poisoned-page"
     },
     {
       "id": "dir",
-      "shape": "frame",
-      "x": 280,
-      "y": 20,
-      "w": 260,
-      "h": 200,
-      "label": "purchase_orders/",
+      "shape": "text",
+      "x": 330,
+      "y": 50,
+      "w": 420,
+      "h": 40,
+      "label": "folder = Path(\"purchase_orders\")",
+      "color": "teal"
+    },
+    {
+      "id": "h1",
+      "shape": "text",
+      "x": 10,
+      "y": 130,
+      "w": 290,
+      "h": 40,
+      "label": "folder / name",
+      "color": "ink"
+    },
+    {
+      "id": "h2",
+      "shape": "text",
+      "x": 330,
+      "y": 130,
+      "w": 350,
+      "h": 40,
+      "label": "finished path",
+      "color": "ink"
+    },
+    {
+      "id": "h3",
+      "shape": "text",
+      "x": 700,
+      "y": 130,
+      "w": 150,
+      "h": 40,
+      "label": "inside?",
+      "color": "ink"
+    },
+    {
+      "id": "an",
+      "shape": "box",
+      "x": 10,
+      "y": 180,
+      "w": 290,
+      "h": 64,
+      "label": "folder / \"PO-77.txt\"",
+      "color": "ink"
+    },
+    {
+      "id": "ap",
+      "shape": "box",
+      "x": 330,
+      "y": 180,
+      "w": 350,
+      "h": 64,
+      "label": "purchase_orders/PO-77.txt",
       "color": "green"
     },
     {
-      "id": "po",
-      "shape": "icon",
-      "icon": "page",
-      "x": 340,
-      "y": 80,
-      "w": 140,
-      "h": 120,
-      "label": "PO-77.txt",
+      "id": "av",
+      "shape": "note",
+      "x": 700,
+      "y": 180,
+      "w": 150,
+      "h": 64,
+      "label": "inside",
       "color": "green"
     },
     {
-      "id": "secret",
-      "shape": "icon",
-      "icon": "key",
-      "x": 680,
-      "y": 100,
-      "w": 160,
-      "h": 120,
-      "label": "secrets.txt",
+      "id": "bn",
+      "shape": "box",
+      "x": 10,
+      "y": 260,
+      "w": 290,
+      "h": 64,
+      "label": "folder / \"../secrets.txt\"",
+      "color": "ink"
+    },
+    {
+      "id": "bp",
+      "shape": "box",
+      "x": 330,
+      "y": 260,
+      "w": 350,
+      "h": 64,
+      "label": "purchase_orders/../secrets.txt",
+      "color": "red"
+    },
+    {
+      "id": "bv",
+      "shape": "note",
+      "x": 700,
+      "y": 260,
+      "w": 150,
+      "h": 64,
+      "label": "outside",
+      "color": "red"
+    },
+    {
+      "id": "cn",
+      "shape": "box",
+      "x": 10,
+      "y": 340,
+      "w": 290,
+      "h": 64,
+      "label": "folder / \"/etc/passwd\"",
+      "color": "ink"
+    },
+    {
+      "id": "cp",
+      "shape": "box",
+      "x": 330,
+      "y": 340,
+      "w": 350,
+      "h": 64,
+      "label": "/etc/passwd",
+      "color": "red"
+    },
+    {
+      "id": "cv",
+      "shape": "note",
+      "x": 700,
+      "y": 340,
+      "w": 150,
+      "h": 64,
+      "label": "outside",
       "color": "red"
     }
   ],
-  "edges": [
+  "edges": [],
+  "steps": [
     {
-      "id": "ok",
-      "from": "pdf",
-      "to": "po",
-      "label": "\"PO-77\""
+      "say": "The code glues a name taken from the invoice onto its own folder.",
+      "show": [
+        "an",
+        "ap",
+        "av"
+      ],
+      "highlight": [
+        "ap"
+      ]
     },
     {
-      "id": "bad",
-      "from": "pdf",
-      "to": "secret",
-      "label": "\"../secrets\"",
-      "bend": -260,
-      "dashed": true
+      "say": "A name with \"..\" gets joined as written. It still looks like it starts in the folder.",
+      "show": [
+        "bn",
+        "bp"
+      ],
+      "highlight": [
+        "bn"
+      ]
+    },
+    {
+      "say": "Opening it, \"..\" climbs one folder up. The file read is secrets.txt, next to the folder.",
+      "show": [
+        "bv"
+      ],
+      "highlight": [
+        "bp",
+        "bv"
+      ],
+      "label": {
+        "bp": "purchase_orders/../secrets.txt\nreally: secrets.txt"
+      }
+    },
+    {
+      "say": "A name starting with \"/\" is worse: Python drops your folder completely.",
+      "show": [
+        "cn",
+        "cp",
+        "cv"
+      ],
+      "highlight": [
+        "cp",
+        "cv"
+      ],
+      "label": {
+        "cp": "/etc/passwd\nyour folder is gone"
+      }
     }
-  ],
-  "caption": "The code meant to open files inside one folder. A name containing ../ points somewhere else entirely."
+  ]
 }

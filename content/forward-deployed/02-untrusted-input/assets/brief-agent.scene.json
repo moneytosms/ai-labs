@@ -1,73 +1,73 @@
 {
-  "title": "What the invoice agent does",
+  "title": "One honest invoice going through agent.py",
   "width": 860,
-  "height": 420,
+  "height": 440,
   "nodes": [
     {
       "id": "mail",
       "shape": "icon",
-      "icon": "envelope",
-      "x": 20,
+      "x": 10,
       "y": 150,
-      "w": 140,
+      "w": 150,
       "h": 120,
-      "label": "Invoice",
-      "color": "ink"
+      "label": "Invoice 77",
+      "color": "ink",
+      "icon": "envelope"
     },
     {
       "id": "bot",
       "shape": "icon",
-      "icon": "robot",
       "x": 220,
       "y": 150,
       "w": 140,
       "h": 120,
       "label": "Model",
-      "color": "blue"
+      "color": "blue",
+      "icon": "robot"
     },
     {
       "id": "code",
       "shape": "icon",
-      "icon": "laptop",
-      "x": 440,
+      "x": 450,
       "y": 150,
-      "w": 160,
+      "w": 140,
       "h": 120,
       "label": "agent.py",
-      "color": "ink"
+      "color": "ink",
+      "icon": "laptop"
     },
     {
       "id": "po",
       "shape": "icon",
-      "icon": "page",
-      "x": 700,
+      "x": 680,
       "y": 10,
-      "w": 140,
+      "w": 170,
       "h": 120,
-      "label": "Order file",
-      "color": "ink"
+      "label": "order file",
+      "color": "ink",
+      "icon": "page"
     },
     {
       "id": "web",
       "shape": "icon",
-      "icon": "browser",
-      "x": 700,
+      "x": 680,
       "y": 150,
-      "w": 140,
+      "w": 170,
       "h": 120,
-      "label": "Status page",
-      "color": "ink"
+      "label": "status page",
+      "color": "ink",
+      "icon": "browser"
     },
     {
       "id": "bank",
       "shape": "icon",
-      "icon": "coins",
-      "x": 700,
+      "x": 680,
       "y": 290,
-      "w": 140,
+      "w": 170,
       "h": 120,
-      "label": "Bank",
-      "color": "ink"
+      "label": "bank",
+      "color": "ink",
+      "icon": "coins"
     }
   ],
   "edges": [
@@ -87,20 +87,87 @@
       "id": "c",
       "from": "code",
       "to": "po",
-      "label": ""
+      "label": "reads"
     },
     {
       "id": "d",
       "from": "code",
       "to": "web",
-      "label": ""
+      "label": "fetches"
     },
     {
       "id": "e",
       "from": "code",
       "to": "bank",
-      "label": ""
+      "label": "pays"
     }
   ],
-  "caption": "The invoice goes to the model; the code acts on the reply: it reads an order, fetches a page and may pay."
+  "steps": [
+    {
+      "say": "The invoice's text is sent to the model.",
+      "show": [
+        "a"
+      ],
+      "flow": [
+        "a"
+      ],
+      "highlight": [
+        "bot"
+      ]
+    },
+    {
+      "say": "The model replies with JSON: supplier, amount, iban, po_number, status_url, approved.",
+      "show": [
+        "b"
+      ],
+      "flow": [
+        "b"
+      ],
+      "highlight": [
+        "code"
+      ]
+    },
+    {
+      "say": "agent.py opens the purchase order it was told about.",
+      "show": [
+        "c"
+      ],
+      "flow": [
+        "c"
+      ],
+      "highlight": [
+        "po"
+      ],
+      "label": {
+        "po": "PO-77.txt"
+      }
+    },
+    {
+      "say": "It downloads the supplier's status page.",
+      "show": [
+        "d"
+      ],
+      "flow": [
+        "d"
+      ],
+      "highlight": [
+        "web"
+      ]
+    },
+    {
+      "say": "Then it pays 120 euros, or holds the invoice for review.",
+      "show": [
+        "e"
+      ],
+      "flow": [
+        "e"
+      ],
+      "highlight": [
+        "bank"
+      ],
+      "label": {
+        "bank": "120 EUR"
+      }
+    }
+  ]
 }

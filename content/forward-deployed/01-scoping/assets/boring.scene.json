@@ -1,61 +1,102 @@
 {
-  "title": "The boring option is the bar a model has to clear",
-  "width": 800,
-  "height": 420,
+  "title": "What is left for a model after an automatic text",
+  "width": 780,
+  "height": 450,
   "nodes": [
+    {
+      "id": "n1",
+      "shape": "text",
+      "x": 10,
+      "y": 25,
+      "w": 180,
+      "h": 50,
+      "label": "today",
+      "color": "ink"
+    },
+    {
+      "id": "m1",
+      "shape": "meter",
+      "x": 210,
+      "y": 25,
+      "w": 550,
+      "h": 50,
+      "label": "30 calls x 5 min = 150 min",
+      "color": "orange",
+      "value": 1
+    },
     {
       "id": "mech",
       "shape": "icon",
-      "icon": "mechanic",
-      "x": 20,
-      "y": 30,
-      "w": 140,
+      "x": 40,
+      "y": 110,
+      "w": 160,
       "h": 120,
-      "label": "Job done",
-      "color": "ink"
+      "label": "Job marked\ndone",
+      "color": "teal",
+      "icon": "mechanic"
     },
     {
       "id": "auto",
       "shape": "icon",
-      "icon": "envelope",
-      "x": 330,
-      "y": 30,
-      "w": 140,
+      "x": 310,
+      "y": 110,
+      "w": 160,
       "h": 120,
       "label": "Auto text",
-      "color": "green"
+      "color": "green",
+      "icon": "envelope"
     },
     {
       "id": "cust",
       "shape": "icon",
-      "icon": "customer",
-      "x": 640,
-      "y": 30,
-      "w": 140,
+      "x": 590,
+      "y": 110,
+      "w": 160,
       "h": 120,
       "label": "Customer",
-      "color": "green"
+      "color": "ink",
+      "icon": "customer"
     },
     {
-      "id": "scale",
-      "shape": "icon",
-      "icon": "scale",
-      "x": 330,
-      "y": 270,
-      "w": 140,
-      "h": 120,
-      "label": "Worth it?",
+      "id": "n2",
+      "shape": "text",
+      "x": 10,
+      "y": 265,
+      "w": 180,
+      "h": 50,
+      "label": "with the text",
       "color": "ink"
+    },
+    {
+      "id": "m2",
+      "shape": "meter",
+      "x": 210,
+      "y": 265,
+      "w": 550,
+      "h": 50,
+      "label": "10 calls = 50 min",
+      "color": "orange",
+      "value": 0.3333333333333333
     },
     {
       "id": "bot",
       "shape": "icon",
-      "icon": "robot",
-      "x": 640,
-      "y": 270,
-      "w": 140,
-      "h": 120,
+      "x": 90,
+      "y": 330,
+      "w": 120,
+      "h": 110,
       "label": "Model",
+      "color": "blue",
+      "icon": "robot"
+    },
+    {
+      "id": "bar",
+      "shape": "note",
+      "x": 330,
+      "y": 345,
+      "w": 390,
+      "h": 80,
+      "label": "A model can save at most\n50 min a day, not 150",
       "color": "blue"
     }
   ],
@@ -70,20 +111,56 @@
       "id": "send",
       "from": "auto",
       "to": "cust",
-      "label": "sends"
+      "label": "\"ready!\""
     },
     {
-      "id": "vs",
+      "id": "left",
       "from": "bot",
-      "to": "scale",
-      "label": "must beat"
-    },
-    {
-      "id": "bar",
-      "from": "auto",
-      "to": "scale",
-      "label": "the bar"
+      "to": "bar",
+      "label": ""
     }
   ],
-  "caption": "A text sent when the job is marked done needs no model. A model must beat it by enough to pay for cost and odd failures."
+  "steps": [
+    {
+      "say": "Today every one of the 30 customers has to ring and ask.",
+      "highlight": [
+        "m1"
+      ]
+    },
+    {
+      "say": "No AI: when Sam marks a job done, the system sends the customer a text.",
+      "show": [
+        "mech",
+        "auto",
+        "cust",
+        "tap",
+        "send"
+      ],
+      "flow": [
+        "tap",
+        "send"
+      ]
+    },
+    {
+      "say": "Suppose 20 of the 30 then never ring. 10 calls are left.",
+      "show": [
+        "n2",
+        "m2"
+      ],
+      "highlight": [
+        "m2"
+      ]
+    },
+    {
+      "say": "A model only gets to work on what is left. It has to earn its cost on 50 minutes.",
+      "show": [
+        "bot",
+        "left",
+        "bar"
+      ],
+      "highlight": [
+        "bar"
+      ]
+    }
+  ]
 }

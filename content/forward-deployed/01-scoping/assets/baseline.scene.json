@@ -1,64 +1,204 @@
 {
-  "title": "Baseline, target and guard metric",
+  "title": "A baseline, a target and a guard metric judge two trials",
   "width": 800,
-  "height": 330,
+  "height": 430,
   "nodes": [
     {
-      "id": "watch",
-      "shape": "icon",
-      "icon": "stopwatch",
-      "x": 20,
-      "y": 20,
-      "w": 140,
-      "h": 120,
-      "label": "Today",
+      "id": "h1",
+      "shape": "text",
+      "x": 230,
+      "y": 10,
+      "w": 350,
+      "h": 40,
+      "label": "status-call minutes a day",
       "color": "ink"
     },
     {
-      "id": "base",
-      "shape": "meter",
-      "x": 200,
-      "y": 55,
-      "w": 420,
-      "h": 50,
-      "label": "baseline",
-      "color": "orange",
-      "value": 0.8
-    },
-    {
-      "id": "goal",
-      "shape": "icon",
-      "icon": "target",
-      "x": 20,
-      "y": 180,
-      "w": 140,
-      "h": 120,
-      "label": "Target",
+      "id": "h2",
+      "shape": "text",
+      "x": 610,
+      "y": 10,
+      "w": 180,
+      "h": 40,
+      "label": "wrong \"ready\"",
       "color": "ink"
     },
     {
-      "id": "aim",
-      "shape": "meter",
-      "x": 200,
-      "y": 215,
-      "w": 420,
+      "id": "bn",
+      "shape": "text",
+      "x": 10,
+      "y": 60,
+      "w": 200,
       "h": 50,
-      "label": "half of it",
-      "color": "green",
+      "label": "2 to 8 March",
+      "color": "ink"
+    },
+    {
+      "id": "bm",
+      "shape": "meter",
+      "x": 230,
+      "y": 60,
+      "w": 350,
+      "h": 50,
+      "label": "150 (baseline)",
+      "color": "ink",
+      "value": 1
+    },
+    {
+      "id": "bw",
+      "shape": "box",
+      "x": 610,
+      "y": 60,
+      "w": 180,
+      "h": 50,
+      "label": "-",
+      "color": "ink"
+    },
+    {
+      "id": "tn",
+      "shape": "text",
+      "x": 10,
+      "y": 130,
+      "w": 200,
+      "h": 50,
+      "label": "by 30 June",
+      "color": "ink"
+    },
+    {
+      "id": "tm",
+      "shape": "meter",
+      "x": 230,
+      "y": 130,
+      "w": 350,
+      "h": 50,
+      "label": "75 or less (target)",
+      "color": "teal",
+      "value": 0.5
+    },
+    {
+      "id": "tw",
+      "shape": "box",
+      "x": 610,
+      "y": 130,
+      "w": 180,
+      "h": 50,
+      "label": "must be 0",
+      "color": "teal"
+    },
+    {
+      "id": "an",
+      "shape": "text",
+      "x": 10,
+      "y": 250,
+      "w": 200,
+      "h": 50,
+      "label": "trial A",
+      "color": "ink"
+    },
+    {
+      "id": "am",
+      "shape": "meter",
+      "x": 230,
+      "y": 250,
+      "w": 350,
+      "h": 50,
+      "label": "60",
+      "color": "red",
       "value": 0.4
     },
     {
-      "id": "guard",
-      "shape": "icon",
-      "icon": "shield",
-      "x": 650,
-      "y": 110,
-      "w": 140,
-      "h": 120,
-      "label": "Wrong: 0",
+      "id": "aw",
+      "shape": "box",
+      "x": 610,
+      "y": 250,
+      "w": 180,
+      "h": 50,
+      "label": "6: fails",
       "color": "red"
+    },
+    {
+      "id": "cn",
+      "shape": "text",
+      "x": 10,
+      "y": 320,
+      "w": 200,
+      "h": 50,
+      "label": "trial B",
+      "color": "ink"
+    },
+    {
+      "id": "cm",
+      "shape": "meter",
+      "x": 230,
+      "y": 320,
+      "w": 350,
+      "h": 50,
+      "label": "70",
+      "color": "green",
+      "value": 0.4666666666666667
+    },
+    {
+      "id": "cw",
+      "shape": "box",
+      "x": 610,
+      "y": 320,
+      "w": 180,
+      "h": 50,
+      "label": "0: passes",
+      "color": "green"
     }
   ],
   "edges": [],
-  "caption": "Measure today, name the target and date, and name what must not get worse: here, wrong answers to customers."
+  "steps": [
+    {
+      "say": "Before building: a week of counting says status calls take 150 minutes a day.",
+      "highlight": [
+        "bm"
+      ]
+    },
+    {
+      "say": "Agree the target and the date: half of that, by the end of June.",
+      "show": [
+        "tn",
+        "tm"
+      ],
+      "highlight": [
+        "tm"
+      ]
+    },
+    {
+      "say": "Add the guard metric: nobody may be told \"ready\" when the bike is not.",
+      "show": [
+        "h2",
+        "bw",
+        "tw"
+      ],
+      "highlight": [
+        "tw"
+      ]
+    },
+    {
+      "say": "Trial A saves the most minutes, but 6 customers came in for unfinished bikes. It fails.",
+      "show": [
+        "an",
+        "am",
+        "aw"
+      ],
+      "highlight": [
+        "aw"
+      ]
+    },
+    {
+      "say": "Trial B saves less, meets the target and keeps the guard at zero. It passes.",
+      "show": [
+        "cn",
+        "cm",
+        "cw"
+      ],
+      "highlight": [
+        "cm",
+        "cw"
+      ]
+    }
+  ]
 }
