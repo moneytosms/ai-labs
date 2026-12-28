@@ -1,0 +1,34 @@
+[[flaw]]
+file = "sync_orders.py"
+start = 49
+end = 49
+title = "SQL built from the supplier's text"
+why = "shop_code comes from the supplier and is pasted into the SQL. A quote breaks the query, and crafted text rewrites it. Use a ? placeholder."
+
+[[flaw]]
+file = "sync_orders.py"
+start = 59
+end = 60
+title = "Local time compared with UTC time"
+why = "replace(tzinfo=None) throws the offset away without converting, then the result is compared with the machine's local time. Orders are marked late hours early or late. Compare aware datetimes: datetime.now(timezone.utc)."
+
+[[flaw]]
+file = "sync_orders.py"
+start = 66
+end = 76
+title = "Check, then insert, is not atomic"
+why = "Cron and the webhook can both find no row and both insert it. Nothing stops the duplicate. Put a unique index on ref and use INSERT ... ON CONFLICT DO UPDATE."
+
+[[flaw]]
+file = "sync_orders.py"
+start = 42
+end = 45
+title = "Pages by timestamp, so ties are skipped"
+why = "The API has next_page and this ignores it. It asks for orders strictly after the last timestamp instead, so orders sharing that timestamp beyond the first 100 are never fetched. The Sunday repricing creates exactly that."
+
+[[flaw]]
+file = "sync_orders.py"
+start = 90
+end = 95
+title = "A failed order is skipped forever"
+why = "Any error is logged and swallowed, then the cursor moves past the order. It is never retried, and cron sees success. Do not advance the cursor past a failure, or store failures for retry."

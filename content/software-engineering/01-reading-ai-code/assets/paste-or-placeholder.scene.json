@@ -1,0 +1,15 @@
+{
+  "title": "Outside text pasted into SQL, or sent beside it",
+  "width": 840,
+  "height": 400,
+  "caption": "Pasted text becomes part of the program. A placeholder keeps it as data.",
+  "nodes": [
+    {"id": "evil", "shape": "icon", "icon": "attacker", "x": 20, "y": 130, "w": 170, "h": 128, "label": "supplier sends\nx' OR '1'='1", "color": "red"},
+    {"id": "pasted", "shape": "icon", "icon": "fire", "x": 620, "y": 20, "w": 200, "h": 128, "label": "pasted in the SQL:\ntext runs as code", "color": "red"},
+    {"id": "held", "shape": "icon", "icon": "shield", "x": 620, "y": 250, "w": 200, "h": 128, "label": "sent with ?:\njust a value", "color": "green"}
+  ],
+  "edges": [
+    {"id": "p", "from": "evil", "to": "pasted", "label": "f\"... '{code}'\""},
+    {"id": "h", "from": "evil", "to": "held", "label": "\"... = ?\", (code,)"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "A broken grader reports good news",
+  "width": 800,
+  "height": 250,
+  "nodes": [
+    {"id": "bad", "shape": "icon", "icon": "cross", "x": 10, "y": 50, "w": 160, "h": 130, "label": "wrong answer", "color": "red"},
+    {"id": "glasses", "shape": "icon", "icon": "rose-glasses", "x": 300, "y": 50, "w": 170, "h": 130, "label": "broken grader", "color": "red"},
+    {"id": "chart", "shape": "icon", "icon": "chart-up", "x": 610, "y": 50, "w": 160, "h": 130, "label": "looks great", "color": "green"}
+  ],
+  "edges": [
+    {"id": "a", "from": "bad", "to": "glasses"},
+    {"id": "b", "from": "glasses", "to": "chart", "label": "pass"}
+  ],
+  "caption": "A grader with a bug is worse than none, because you believe its score."
+}

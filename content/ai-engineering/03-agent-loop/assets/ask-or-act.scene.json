@@ -1,0 +1,20 @@
+{
+  "title": "Only your code can touch the shop",
+  "width": 820,
+  "height": 330,
+  "nodes": [
+    {"id": "mech", "shape": "icon", "icon": "mechanic", "x": 10, "y": 100, "w": 150, "h": 130, "label": "Mechanic", "color": "blue"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 250, "y": 100, "w": 150, "h": 130, "label": "Model", "color": "teal"},
+    {"id": "yours", "shape": "frame", "x": 470, "y": 10, "w": 340, "h": 310, "label": "Your side"},
+    {"id": "code", "shape": "icon", "icon": "laptop", "x": 490, "y": 100, "w": 150, "h": 130, "label": "Your code", "color": "blue"},
+    {"id": "stock", "shape": "icon", "icon": "database", "x": 660, "y": 50, "w": 130, "h": 110, "label": "Stock"},
+    {"id": "book", "shape": "icon", "icon": "calendar", "x": 660, "y": 190, "w": 130, "h": 110, "label": "Bookings"}
+  ],
+  "edges": [
+    {"id": "q", "from": "mech", "to": "model", "label": "asks"},
+    {"id": "call", "from": "model", "to": "code", "label": "tool call", "dashed": true},
+    {"id": "r", "from": "code", "to": "stock"},
+    {"id": "w", "from": "code", "to": "book"}
+  ],
+  "caption": "The model can read and ask. Only your code can look at stock or write a booking."
+}
