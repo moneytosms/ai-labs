@@ -145,6 +145,60 @@ if (typeof ResizeObserver === "function") {
   });
 }
 
+/* --- Margin notes ----------------------------------------------------------- */
+
+const NOTE_GAP = 16;
+
+// Notes sit beside their paragraph and slide up when they would hit the next full-width block.
+// If a stretch of text is too short for its notes, they go under their paragraph, as on a phone.
+function placeNotes(flow) {
+  const rows = [...flow.querySelectorAll(":scope > .has-note")];
+  rows.forEach((row) => row.classList.remove("is-lifted", "is-inline"));
+  if (!rows.length || getComputedStyle(rows[0].querySelector(".term-notes")).gridColumnStart !== "2") return;
+
+  const box = (element) => element.getBoundingClientRect();
+  const isWide = (element) => getComputedStyle(element).gridColumnEnd === "-1";
+  const place = (group, wideAbove, wideBelow) => {
+    if (!group.length) return;
+    for (const row of group) {
+      const note = box(row.querySelector(".term-notes"));
+      row.style.setProperty("--note-left", `${note.left - box(flow).left}px`);
+      row.style.setProperty("--note-width", `${note.width}px`);
+      row.style.setProperty("--note-top", "0px");
+    }
+    group.forEach((row) => row.classList.add("is-lifted"));
+    const heights = group.map((row) => box(row.querySelector(".term-notes")).height);
+    const tops = [];
+    let floor = wideAbove ? box(wideAbove).bottom + NOTE_GAP : box(flow).top;
+    group.forEach((row, i) => {
+      tops[i] = Math.max(box(row).top, i ? tops[i - 1] + heights[i - 1] + NOTE_GAP : floor);
+    });
+    let limit = wideBelow ? box(wideBelow).top - NOTE_GAP : box(flow).bottom;
+    for (let i = group.length - 1; i >= 0; i--) {
+      tops[i] = Math.min(tops[i], limit - heights[i]);
+      limit = tops[i] - NOTE_GAP;
+    }
+    if (tops[0] < floor) group.forEach((row) => row.classList.replace("is-lifted", "is-inline"));
+    else group.forEach((row, i) => row.style.setProperty("--note-top", `${tops[i] - box(row).top}px`));
+  };
+
+  let group = [];
+  let wideAbove = null;
+  for (const child of [...flow.children]) {
+    if (child.classList.contains("has-note")) group.push(child);
+    else if (isWide(child)) {
+      place(group, wideAbove, child);
+      group = [];
+      wideAbove = child;
+    }
+  }
+  place(group, wideAbove, null);
+}
+
+document.querySelectorAll(".lesson-flow").forEach((flow) => {
+  new ResizeObserver(() => placeNotes(flow)).observe(flow);
+});
+
 /* --- Sticky-note recap flip cards ----------------------------------------- */
 
 document.querySelectorAll("[data-sticky]").forEach((card) => {

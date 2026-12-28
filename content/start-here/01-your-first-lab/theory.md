@@ -32,7 +32,7 @@ A check runs several tests like this, each with a different input. One input is 
 
 [[scene: lucky]]
 
-<details class="predict"><summary>Predict: double(x) is written as <code>return x + x + x</code>. What will the test above report?</summary>
+<details class="predict"><summary>Predict: <code>double(x)</code> is written as <code>return x + x + x</code>. What will the test above report?</summary>
 
 It calls `double(4)`, gets 12, and wanted 8. You will see `assert 12 == 8`. The left number is what your code gave. The right number is what the test wanted.
 
