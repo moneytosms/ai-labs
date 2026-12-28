@@ -1646,6 +1646,55 @@ body.lesson-page .lesson-footer {
     font-size: 15px;
   }
 
+  .sticky-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  body.lesson-page button.sticky-note {
+    min-height: 110px;
+    padding: 12px 14px 16px 12px;
+  }
+
+  .sticky-note .sticky-front,
+  .sticky-note .sticky-back {
+    gap: 8px;
+  }
+
+  .sticky-word {
+    font-size: 1.05rem;
+  }
+
+  .sticky-meaning {
+    font-size: 15px;
+    line-height: 1.38;
+  }
+
+  .sticky-cue {
+    font-size: 18px;
+    padding-right: 10px;
+  }
+
+  body.lesson-page .scene-controls .scene-back,
+  body.lesson-page .scene-controls .scene-play,
+  body.lesson-page .scene-controls .scene-next {
+    padding: 0 8px;
+  }
+
+  body.lesson-page .scene-controls .scene-play {
+    min-width: 52px;
+  }
+
+  body.lesson-page .scene-step-count {
+    font-size: 15px;
+    padding: 0 2px;
+  }
+
+  body.lesson-page .scene-controls .scene-expand {
+    padding: 0 8px;
+    min-width: 36px;
+  }
+
   details.predict[open] > :not(summary) {
     margin-left: 16px;
   }

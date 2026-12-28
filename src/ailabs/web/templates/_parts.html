@@ -79,7 +79,7 @@
             <li class="toc-part toc-part-{{ part.kind }}"{% if part.exercise_id %} data-stop="{{ part.exercise_id }}" data-state="{{ part.state }}"{% endif %}>
               <a class="toc-part-link" href="#{{ part.id }}" data-toc-target="{{ part.id }}">
                 <span class="toc-part-title">{{ part.title }}</span>
-                {% if part.kind != "read" %}<span class="toc-part-kind">{{ part.kind|capitalize }}</span>{% endif %}
+                {% if part.kind not in ("read", "quiz") %}<span class="toc-part-kind">{{ part.kind|capitalize }}</span>{% endif %}
                 {% if part.exercise_id %}<span class="stop-state sr-only">{% if not static %}{{ part.state }}{% endif %}</span>{% endif %}
               </a>
             </li>

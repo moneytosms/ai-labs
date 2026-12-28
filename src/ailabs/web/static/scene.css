@@ -359,16 +359,16 @@ body.scene-open { overflow: hidden; }
 
 @media (max-width: 640px) {
   .scene-footer { gap: 10px; padding-top: 12px; }
-  .scene-controls { width: 100%; gap: 6px; }
+  .scene-controls { width: 100%; gap: 6px; flex-wrap: nowrap; }
   .scene-controls button,
-  .scene-expand { font-size: 0.86rem; }
+  .scene-expand { font-size: 15px; }
   .scene-back,
   .scene-play,
-  .scene-next { min-width: 0; padding: 0 11px; }
-  .scene-controls .scene-play { min-width: 66px; }
-  .scene-step-count { margin-left: auto; padding: 0 2px; font-size: 0.84rem; }
+  .scene-next { min-width: 0; padding: 0 9px; min-height: 38px; }
+  .scene-controls .scene-play { min-width: 58px; }
+  .scene-step-count { margin-left: auto; padding: 0 2px; font-size: 15px; }
   .scene-controls .scene-expand { margin-left: 0; }
-  .scene-expand { padding: 0 10px; min-width: 40px; }
+  .scene-expand { padding: 0 9px; min-width: 38px; min-height: 38px; }
   .scene-expand span { display: none; }
   .scene-player.is-fullscreen { padding: 12px 14px 16px; }
 }

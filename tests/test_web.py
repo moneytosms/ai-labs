@@ -92,8 +92,14 @@ def test_unknown_id_in_a_post_is_rejected(client, ws):
     assert post(client, "/api/quiz", id="nope#q", answer=0).status_code == 404
 
 
-def test_pages_allow_no_network(client, ws):
-    assert "default-src 'self'" in client.get("/").headers["content-security-policy"]
+def test_pages_allow_only_required_runner_csp(client, ws):
+    csp = client.get("/").headers["content-security-policy"]
+    assert "default-src 'self'" in csp
+    assert "worker-src 'self' blob: https://cdn.jsdelivr.net/pyodide/" in csp
+    assert "script-src 'self' https://cdn.jsdelivr.net/pyodide/ 'wasm-unsafe-eval'" in csp
+    assert "connect-src 'self' https://cdn.jsdelivr.net/pyodide/" in csp
+    assert "'unsafe-eval'" not in csp
+    assert "*" not in csp
 
 
 # Setup
@@ -233,7 +239,8 @@ def test_lesson_sidebar_outline_follows_page_order(course, ws):
         toc.index('href="#quiz"'),
     ]
     assert order == sorted(order)
-    assert ">Review<" in toc and ">Design<" in toc and ">Quiz<" in toc
+    assert ">Review<" in toc and ">Design<" in toc
+    assert toc.count("Quiz") == 1
 
 
 def test_unmet_needs_are_mentioned_and_never_block(course, ws):

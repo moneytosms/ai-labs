@@ -36,11 +36,15 @@ from ailabs.workspace import Workspace, WorkspaceError, files_lock
 
 HERE = Path(__file__).parent
 ALLOWED_HOST = re.compile(r"(127\.0\.0\.1|localhost)(:\d+)?", re.IGNORECASE)
-# preview only: self-host before merge
+# preview only: self-host fonts before merge
 CSP = (
-    "default-src 'self'; img-src 'self' data:; "
+    "default-src 'self'; "
+    "img-src 'self' data:; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com"
+    "font-src 'self' https://fonts.gstatic.com; "
+    "worker-src 'self' blob: https://cdn.jsdelivr.net/pyodide/; "
+    "script-src 'self' https://cdn.jsdelivr.net/pyodide/ 'wasm-unsafe-eval'; "
+    "connect-src 'self' https://cdn.jsdelivr.net/pyodide/"
 )
 KIND_ICONS = {"build": "wrench", "debug": "bug", "review": "magnifier", "design": "ruler"}
 BRUSH_PATHS = (

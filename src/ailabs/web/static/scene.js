@@ -1041,22 +1041,33 @@ export async function mountScene(element, scene) {
     showPlayState();
   }
 
-  // On narrow screens the stage scrolls sideways: keep this step's action in view.
+  // On narrow screens the stage scrolls sideways: start at the left edge unless
+  // the current step's highlighted part is off screen.
   function reveal(step, smooth) {
     if (stage.scrollWidth <= stage.clientWidth) return;
-    const ids = [...(step.show ?? []), ...(step.flow ?? []), ...(step.highlight ?? [])];
+    if (current === 0) {
+      stage.scrollTo({ left: 0, behavior: "instant" });
+      return;
+    }
+    const ids = step.highlight ?? [];
+    if (!ids.length) {
+      stage.scrollTo({ left: 0, behavior: smooth ? "smooth" : "instant" });
+      return;
+    }
     const boxes = ids
       .map((id) => (nodeViews[id] ?? edgeViews[id])?.g.getBoundingClientRect())
       .filter(Boolean);
-    let left = 0;
-    if (boxes.length) {
-      const min = Math.min(...boxes.map((b) => b.left));
-      const max = Math.max(...boxes.map((b) => b.right));
-      const frame = stage.getBoundingClientRect();
-      const middle = (min + max) / 2 - frame.left + stage.scrollLeft;
-      // When the action is wider than the screen, show where it starts.
-      left = Math.min(middle - frame.width / 2, min - frame.left + stage.scrollLeft - 12);
+    if (!boxes.length) {
+      stage.scrollTo({ left: 0, behavior: smooth ? "smooth" : "instant" });
+      return;
     }
+    const frame = stage.getBoundingClientRect();
+    const min = Math.min(...boxes.map((b) => b.left));
+    const max = Math.max(...boxes.map((b) => b.right));
+    // Already completely visible? Leave scroll where it is (starting at left edge).
+    if (min >= frame.left + 4 && max <= frame.right - 4) return;
+    const middle = (min + max) / 2 - frame.left + stage.scrollLeft;
+    const left = Math.max(0, Math.min(middle - frame.width / 2, min - frame.left + stage.scrollLeft - 12));
     stage.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
   }
 

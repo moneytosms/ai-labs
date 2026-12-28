@@ -21,13 +21,15 @@ function hashSeed(text) {
 /* --- Drawn frames via sketch() from scene.js ------------------------------- */
 
 function drawFrame(target, layer, color, seed, shape = "box", pad = 2) {
-  const w = Math.round(target.offsetWidth);
-  const h = Math.round(target.offsetHeight);
-  if (w < 16 || h < 16) return;
+  const rect = target.getBoundingClientRect();
+  const w = Math.round(rect.width);
+  const h = Math.round(rect.height);
+  if (w < 16 || h < 16) return { w: 0, h: 0 };
   const svg = svgEl("svg", {
     viewBox: `0 0 ${w} ${h}`,
     width: String(w),
     height: String(h),
+    preserveAspectRatio: "none",
     class: "drawn-frame-svg",
     "aria-hidden": "true",
     focusable: "false",
@@ -43,24 +45,30 @@ function drawFrame(target, layer, color, seed, shape = "box", pad = 2) {
     fill: false,
   });
   layer.replaceChildren(svg);
+  return { w, h };
 }
 
 function attachFrame(target, layer, color, seed, shape = "box", pad = 2) {
-  const render = () => drawFrame(target, layer, color, seed, shape, pad);
-  render();
+  let lastW = 0;
+  let lastH = 0;
+  const render = (force = false) => {
+    const rect = target.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    if (w < 16 || h < 16) return;
+    if (!force && w === lastW && h === lastH) return;
+    const drawn = drawFrame(target, layer, color, seed, shape, pad);
+    lastW = drawn.w;
+    lastH = drawn.h;
+  };
+  render(true);
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => render(false));
+  }
+  window.addEventListener("load", () => render(false), { once: true });
+  requestAnimationFrame(() => render(false));
   if (typeof ResizeObserver === "function") {
-    let lastW = target.offsetWidth;
-    let lastH = target.offsetHeight;
-    const ro = new ResizeObserver(() => {
-      const w = target.offsetWidth;
-      const h = target.offsetHeight;
-      if (Math.abs(w - lastW) > 1 || Math.abs(h - lastH) > 1) {
-        lastW = w;
-        lastH = h;
-        render();
-      }
-    });
-    ro.observe(target);
+    new ResizeObserver(() => render(false)).observe(target);
   }
 }
 
