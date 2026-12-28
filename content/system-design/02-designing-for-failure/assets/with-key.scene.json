@@ -1,116 +1,121 @@
 {
-  "title": "With an idempotency key, a retry books once",
-  "width": 880,
+  "title": "With a key, the same retry books once",
+  "width": 436,
   "height": 440,
   "nodes": [
     {
       "id": "client",
       "shape": "icon",
-      "x": 20,
-      "y": 160,
-      "w": 170,
+      "x": 0,
+      "y": 0,
+      "w": 152,
       "h": 120,
-      "label": "Your client",
+      "label": "your client",
       "color": "blue",
       "icon": "laptop"
     },
     {
       "id": "api",
       "shape": "icon",
-      "x": 370,
-      "y": 160,
-      "w": 170,
+      "x": 284,
+      "y": 0,
+      "w": 152,
       "h": 120,
-      "label": "Booking API",
+      "label": "booking API",
       "color": "ink",
       "icon": "api"
     },
     {
-      "id": "db",
-      "shape": "icon",
-      "x": 700,
+      "id": "req",
+      "shape": "box",
+      "x": 0,
       "y": 160,
-      "w": 170,
-      "h": 120,
-      "label": "9:00 free",
-      "color": "ink",
-      "icon": "calendar"
+      "w": 209,
+      "h": 110,
+      "label": "POST /bookings\nMon 9:00, Ana\nkey K7",
+      "color": "blue"
     },
     {
       "id": "lost",
       "shape": "icon",
-      "x": 190,
-      "y": 300,
-      "w": 170,
+      "x": 0,
+      "y": 320,
+      "w": 152,
       "h": 120,
       "label": "reply lost",
       "color": "red",
       "icon": "lost-letter"
     },
     {
-      "id": "key",
-      "shape": "icon",
-      "x": 20,
-      "y": 10,
-      "w": 170,
-      "h": 110,
-      "label": "key K7",
-      "color": "green",
-      "icon": "key"
+      "id": "table",
+      "shape": "box",
+      "x": 190,
+      "y": 300,
+      "w": 246,
+      "h": 130,
+      "label": "bookings table\n(empty)",
+      "color": "teal"
     }
   ],
   "edges": [
     {
       "id": "ask",
       "from": "client",
-      "to": "api",
-      "label": "book"
+      "to": "api"
     },
     {
       "id": "save",
       "from": "api",
-      "to": "db",
-      "label": "save"
+      "to": "table"
     }
   ],
   "steps": [
     {
-      "say": "Make a key once, before the first try. Send it with the booking.",
-      "show": [
-        "key"
-      ],
+      "say": "The same request, plus a key made before the first try. The API stores it in row 41.",
       "flow": [
         "ask",
         "save"
       ],
-      "highlight": [
-        "key"
-      ],
       "label": {
-        "db": "9:00 (K7)"
+        "table": "bookings table\n41  9:00  Ana  K7"
       }
     },
     {
-      "say": "The API saves the booking with the key. Again the reply is lost.",
+      "say": "The same reply is lost. The client only knows it timed out.",
       "show": [
         "lost"
       ],
       "highlight": [
-        "lost"
-      ]
+        "lost",
+        "client"
+      ],
+      "label": {
+        "client": "timed out"
+      }
     },
     {
-      "say": "The retry sends K7 again. The API finds it, books nothing new, and returns the first answer.",
+      "say": "It sends the same request again, with the same key K7.",
+      "highlight": [
+        "req"
+      ],
       "flow": [
         "ask"
       ],
+      "label": {
+        "client": "retrying"
+      }
+    },
+    {
+      "say": "The API finds K7 in the table. It writes nothing and answers '201, booking 41' again.",
       "highlight": [
-        "api",
-        "key"
+        "table",
+        "api"
+      ],
+      "flow": [
+        "save"
       ],
       "label": {
-        "api": "seen K7",
-        "db": "once (K7)"
+        "api": "201: id 41"
       }
     }
   ]

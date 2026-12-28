@@ -2,8 +2,6 @@
 
 Spoke's booking site has a chat assistant. A customer types "my chain skips, can I come Saturday?" and the assistant asks questions, finds a free slot and books it.
 
-[[scene: bad-day]]
-
 Write `design.md`: how booking behaves when the model is **slow**, **wrong** or **down**. There is no single right answer.
 
 **Success looks like** a page where someone can find, for each bad case, what the customer sees and what your system does. The file has headings to fill in. A few sentences under each is enough.

@@ -2,8 +2,6 @@
 
 You have the pieces: which errors to retry, and a working breaker. `client.py` puts them together to send Spoke's booking requests, and it gets them wrong. In the last outage users waited far longer than promised and bikes were booked twice.
 
-[[scene: client-parts]]
-
 `client.py` uses `httpx`, a Python library for sending HTTP requests. In the tests a pretend server and a pretend clock stand in, so nothing really waits. `breaker.py` is correct; you only change `client.py`.
 
 What `post` must do:

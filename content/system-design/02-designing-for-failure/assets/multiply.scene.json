@@ -1,15 +1,14 @@
 {
-  "title": "Retries at every layer multiply",
-  "caption": "Each layer repeats everything below it. The failing provider gets 27 times the traffic.",
-  "width": 880,
-  "height": 220,
+  "title": "Where 27 calls come from",
+  "width": 436,
+  "height": 530,
   "nodes": [
     {
       "id": "click",
       "shape": "icon",
-      "x": 10,
-      "y": 40,
-      "w": 130,
+      "x": 0,
+      "y": 0,
+      "w": 152,
       "h": 110,
       "label": "1 click",
       "color": "blue",
@@ -18,55 +17,142 @@
     {
       "id": "web",
       "shape": "icon",
-      "x": 250,
-      "y": 40,
-      "w": 130,
+      "x": 0,
+      "y": 140,
+      "w": 152,
       "h": 110,
-      "label": "3 tries",
+      "label": "browser",
       "color": "teal",
       "icon": "browser"
     },
     {
-      "id": "api",
+      "id": "app",
       "shape": "icon",
-      "x": 490,
-      "y": 40,
-      "w": 130,
+      "x": 0,
+      "y": 280,
+      "w": 152,
       "h": 110,
-      "label": "9 tries",
+      "label": "your server",
       "color": "orange",
       "icon": "server"
     },
     {
-      "id": "model",
+      "id": "code",
       "shape": "icon",
-      "x": 730,
-      "y": 40,
-      "w": 140,
+      "x": 0,
+      "y": 420,
+      "w": 152,
       "h": 110,
-      "label": "27 calls",
-      "color": "red",
-      "icon": "fire"
+      "label": "model code",
+      "color": "ink",
+      "icon": "gear"
+    },
+    {
+      "id": "tally",
+      "shape": "box",
+      "x": 190,
+      "y": 370,
+      "w": 246,
+      "h": 160,
+      "label": "calls to the model\nx\n= 1",
+      "color": "red"
+    },
+    {
+      "id": "one",
+      "shape": "box",
+      "x": 209,
+      "y": 180,
+      "w": 227,
+      "h": 80,
+      "label": "retry in one layer\nonly: 3 calls",
+      "color": "green"
     }
   ],
   "edges": [
     {
       "id": "a",
       "from": "click",
-      "to": "web",
-      "label": "x 3"
+      "to": "web"
     },
     {
       "id": "b",
       "from": "web",
-      "to": "api",
-      "label": "x 3"
+      "to": "app"
     },
     {
       "id": "c",
-      "from": "api",
-      "to": "model",
-      "label": "x 3"
+      "from": "app",
+      "to": "code"
+    },
+    {
+      "id": "d",
+      "from": "code",
+      "to": "tally"
+    }
+  ],
+  "steps": [
+    {
+      "say": "One click passes down three layers and makes one call to the model.",
+      "flow": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "say": "The model fails. The code that calls it tries 3 times.",
+      "highlight": [
+        "code",
+        "tally"
+      ],
+      "flow": [
+        "d"
+      ],
+      "label": {
+        "code": "tries 3x",
+        "tally": "calls to the model\nxxx\n= 3"
+      }
+    },
+    {
+      "say": "Your server sees a failure and tries 3 times. Each of those is 3 calls.",
+      "highlight": [
+        "app",
+        "tally"
+      ],
+      "flow": [
+        "c",
+        "d"
+      ],
+      "label": {
+        "app": "tries 3x",
+        "tally": "calls to the model\nxxx xxx xxx\n= 9"
+      }
+    },
+    {
+      "say": "The browser also tries 3 times. One click is now 27 calls on a model that is already failing.",
+      "highlight": [
+        "web",
+        "tally"
+      ],
+      "flow": [
+        "b",
+        "c",
+        "d"
+      ],
+      "label": {
+        "web": "tries 3x",
+        "tally": "calls to the model\nxxx xxx xxx\nxxx xxx xxx\nxxx xxx xxx\n= 27"
+      }
+    },
+    {
+      "say": "Let one layer retry and pass errors up through the others: 3 calls.",
+      "show": [
+        "one"
+      ],
+      "highlight": [
+        "one"
+      ]
     }
   ]
 }

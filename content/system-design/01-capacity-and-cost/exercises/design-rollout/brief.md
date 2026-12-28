@@ -8,8 +8,6 @@ The level of detail to aim for, on a different problem: "I assume 50 orders a da
 
 ## The one-page brief
 
-[[scene: rollout]]
-
 - 40 shops, each with 3 mechanics and 2 front desk staff. Shops open 08:00 to 18:00, six days a week. Saturday morning and Monday morning are the busiest.
 - Mechanics ask about torque specs and repair steps: about 25 questions each a day. Front desk asks about bookings and parts: about 40 each a day.
 - One shop has run it for a month: a question takes 2.5 model calls on average, a call sends about 6,000 input tokens (4,500 of them a stable prefix that caches) and returns 400. A call takes 5 seconds, 15 at the slow end.

@@ -1,115 +1,147 @@
 {
-  "title": "Little's law: how many calls are in progress at once",
-  "width": 860,
-  "height": 400,
+  "title": "Little's law, counted call by call",
+  "width": 436,
+  "height": 470,
   "nodes": [
     {
-      "id": "staff",
+      "id": "in",
       "shape": "icon",
-      "x": 20,
-      "y": 150,
-      "w": 140,
-      "h": 120,
+      "x": 0,
+      "y": 0,
+      "w": 149,
+      "h": 110,
       "label": "1 new call\na second",
       "color": "blue",
       "icon": "mechanic"
     },
     {
-      "id": "open",
-      "shape": "frame",
-      "x": 260,
-      "y": 60,
-      "w": 330,
-      "h": 290,
-      "label": "In flight",
+      "id": "time",
+      "shape": "box",
+      "x": 248,
+      "y": 30,
+      "w": 168,
+      "h": 50,
+      "label": "second 1",
       "color": "ink"
     },
     {
-      "id": "wait",
-      "shape": "icon",
-      "x": 345,
-      "y": 150,
-      "w": 160,
-      "h": 130,
-      "label": "6 s each\n6 open",
-      "color": "teal",
-      "icon": "hourglass"
-    },
-    {
-      "id": "model",
-      "shape": "icon",
-      "x": 700,
-      "y": 150,
-      "w": 140,
-      "h": 120,
-      "label": "Model",
-      "color": "ink",
-      "icon": "robot"
-    },
-    {
-      "id": "slow",
-      "shape": "icon",
-      "x": 700,
-      "y": 10,
-      "w": 140,
+      "id": "open",
+      "shape": "box",
+      "x": 0,
+      "y": 180,
+      "w": 297,
       "h": 110,
-      "label": "Slow day",
-      "color": "red",
-      "icon": "warning"
+      "label": "open now:\n#1\n1 open",
+      "color": "teal"
+    },
+    {
+      "id": "done",
+      "shape": "box",
+      "x": 0,
+      "y": 370,
+      "w": 297,
+      "h": 90,
+      "label": "answered:\nnone",
+      "color": "green"
+    },
+    {
+      "id": "math",
+      "shape": "box",
+      "x": 317,
+      "y": 190,
+      "w": 119,
+      "h": 90,
+      "label": "each takes\n6 s",
+      "color": "ink"
     }
   ],
   "edges": [
     {
-      "id": "in",
-      "from": "staff",
-      "to": "wait"
+      "id": "a",
+      "from": "in",
+      "to": "open"
     },
     {
-      "id": "out",
-      "from": "wait",
-      "to": "model"
+      "id": "b",
+      "from": "open",
+      "to": "done"
     }
   ],
   "steps": [
     {
-      "say": "One call starts every second, and each takes 6 seconds.",
+      "say": "Second 1: the first call is sent. Each call takes 6 seconds to answer.",
       "highlight": [
-        "staff"
-      ],
-      "flow": [
-        "in",
-        "out"
-      ]
-    },
-    {
-      "say": "So at any moment 6 are in progress: 1 a second x 6 seconds.",
-      "highlight": [
-        "wait"
-      ]
-    },
-    {
-      "say": "The model slows to 30 seconds. Nobody sends more.",
-      "show": [
-        "slow"
-      ],
-      "highlight": [
-        "model"
-      ],
-      "label": {
-        "wait": "30 s each\nfilling up"
-      }
-    },
-    {
-      "say": "Now 30 are open: five times the connections and workers, with the same traffic.",
-      "highlight": [
-        "wait",
         "open"
       ],
       "flow": [
-        "in"
+        "a"
+      ]
+    },
+    {
+      "say": "Second 3: two more have gone out. Nothing has come back yet.",
+      "flow": [
+        "a"
       ],
       "label": {
-        "wait": "30 s each\n30 open"
+        "time": "second 3",
+        "open": "open now:\n#1 #2 #3\n3 open"
+      }
+    },
+    {
+      "say": "Second 6: six are open, and none is answered.",
+      "flow": [
+        "a"
+      ],
+      "label": {
+        "time": "second 6",
+        "open": "open now:\n#1 #2 #3 #4 #5 #6\n6 open"
+      }
+    },
+    {
+      "say": "Second 7: #1 is answered just as #7 goes out. One leaves for each that arrives.",
+      "highlight": [
+        "done"
+      ],
+      "flow": [
+        "a",
+        "b"
+      ],
+      "label": {
+        "time": "second 7",
+        "open": "open now:\n#2 #3 #4 #5 #6 #7\n6 open",
+        "done": "answered:\n#1"
+      }
+    },
+    {
+      "say": "Second 60: still 6. That is 1 a second x 6 seconds.",
+      "highlight": [
+        "math"
+      ],
+      "flow": [
+        "a",
+        "b"
+      ],
+      "label": {
+        "time": "second 60",
+        "open": "open now:\n#55 to #60\n6 open",
+        "done": "answered:\n#1 to #54",
+        "math": "1 x 6\n= 6 open"
+      }
+    },
+    {
+      "say": "Later the model slows to 30 s. The same 1 a second now keeps 30 calls open, each holding a worker.",
+      "highlight": [
+        "open",
+        "math"
+      ],
+      "flow": [
+        "a"
+      ],
+      "label": {
+        "time": "slow day",
+        "open": "open now:\n#101 to #130\n30 open",
+        "done": "answered:\n#1 to #100",
+        "math": "1 x 30\n= 30 open"
       }
     }
   ]

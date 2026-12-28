@@ -1,111 +1,122 @@
 {
   "title": "Without a key, a retry books twice",
-  "width": 880,
+  "width": 436,
   "height": 440,
   "nodes": [
     {
       "id": "client",
       "shape": "icon",
-      "x": 20,
-      "y": 160,
-      "w": 170,
+      "x": 0,
+      "y": 0,
+      "w": 152,
       "h": 120,
-      "label": "Your client",
+      "label": "your client",
       "color": "blue",
       "icon": "laptop"
     },
     {
       "id": "api",
       "shape": "icon",
-      "x": 370,
-      "y": 160,
-      "w": 170,
+      "x": 284,
+      "y": 0,
+      "w": 152,
       "h": 120,
-      "label": "Booking API",
+      "label": "booking API",
       "color": "ink",
       "icon": "api"
     },
     {
-      "id": "db",
-      "shape": "icon",
-      "x": 700,
+      "id": "req",
+      "shape": "box",
+      "x": 0,
       "y": 160,
-      "w": 170,
-      "h": 120,
-      "label": "9:00 free",
-      "color": "ink",
-      "icon": "calendar"
+      "w": 209,
+      "h": 110,
+      "label": "POST /bookings\nMon 9:00, Ana",
+      "color": "blue"
     },
     {
       "id": "lost",
       "shape": "icon",
-      "x": 190,
-      "y": 300,
-      "w": 170,
+      "x": 0,
+      "y": 320,
+      "w": 152,
       "h": 120,
       "label": "reply lost",
       "color": "red",
       "icon": "lost-letter"
     },
     {
-      "id": "twice",
-      "shape": "icon",
-      "x": 700,
-      "y": 10,
-      "w": 170,
-      "h": 120,
-      "label": "two bikes!",
-      "color": "red",
-      "icon": "twice-booked"
+      "id": "table",
+      "shape": "box",
+      "x": 190,
+      "y": 300,
+      "w": 246,
+      "h": 130,
+      "label": "bookings table\n(empty)",
+      "color": "teal"
     }
   ],
   "edges": [
     {
       "id": "ask",
       "from": "client",
-      "to": "api",
-      "label": "book"
+      "to": "api"
     },
     {
       "id": "save",
       "from": "api",
-      "to": "db",
-      "label": "save"
+      "to": "table"
     }
   ],
   "steps": [
     {
-      "say": "The client asks for Monday 9:00. The API saves it.",
+      "say": "The client asks for Monday 9:00. The API writes row 41.",
       "flow": [
         "ask",
         "save"
       ],
       "label": {
-        "db": "9:00 booked"
+        "table": "bookings table\n41  9:00  Ana"
       }
     },
     {
-      "say": "The reply never arrives. The client only knows that it timed out.",
+      "say": "The reply '201, booking 41' is lost. The client only knows it timed out.",
       "show": [
         "lost"
       ],
       "highlight": [
         "lost",
         "client"
-      ]
+      ],
+      "label": {
+        "client": "timed out"
+      }
     },
     {
-      "say": "It retries. The API cannot tell a retry from a new booking.",
-      "show": [
-        "twice"
-      ],
+      "say": "So it sends exactly the same request again.",
       "highlight": [
-        "twice"
+        "req"
       ],
       "flow": [
-        "ask",
+        "ask"
+      ],
+      "label": {
+        "client": "retrying"
+      }
+    },
+    {
+      "say": "Nothing marks it as a repeat. The API writes row 42: one customer, two bookings.",
+      "highlight": [
+        "table"
+      ],
+      "flow": [
         "save"
-      ]
+      ],
+      "label": {
+        "table": "bookings table\n41  9:00  Ana\n42  9:00  Ana",
+        "api": "201: id 42"
+      }
     }
   ]
 }
