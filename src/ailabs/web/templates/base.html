@@ -17,7 +17,7 @@
   <script type="module" src="/static/scene.js"></script>
   {% block head %}{% endblock %}
 </head>
-<body{% block body %}{% endblock %}>
+<body class="wb-page{% block body_class %}{% endblock %}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <div class="top-left">{% block top_left %}<a class="brand" href="/">AI Labs</a>{% endblock %}</div>
@@ -40,7 +40,6 @@
   {% block layout %}
   <main id="main">{% block main %}{% endblock %}</main>
   {% if static %}<footer class="site-footer">AI Labs. Free and open source, MIT licensed. <a href="https://github.com/moneytosms/ai-labs">Source on GitHub</a></footer>{% endif %}
-  {% block drawer %}{% endblock %}
   {% endblock %}
 </body>
 </html>

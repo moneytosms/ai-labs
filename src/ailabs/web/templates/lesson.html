@@ -2,10 +2,9 @@
 {% import "_parts.html" as parts %}
 {% block title %}{{ lesson.title }} · AI Labs{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="/static/whiteboard.css">
   <script type="module" src="/static/whiteboard.js"></script>
 {% endblock %}
-{% block body %} class="lesson-page"{% endblock %}
+{% block body_class %}{% endblock %}
 {% block top_left %}
 {{ parts.lesson_sidebar_button() }}
 <nav class="crumbs" aria-label="Breadcrumb">

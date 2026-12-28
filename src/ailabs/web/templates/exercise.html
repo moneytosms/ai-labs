@@ -2,11 +2,10 @@
 {% import "_parts.html" as parts %}
 {% block title %}{{ exercise.title }} · AI Labs{% endblock %}
 {% block head %}
-  <link rel="stylesheet" href="/static/whiteboard.css">
   <link rel="stylesheet" href="/static/exercise.css">
   <script type="module" src="/static/whiteboard.js"></script>
 {% endblock %}
-{% block body %} class="lesson-page exercise-page"{% endblock %}
+{% block body_class %} exercise-page{% endblock %}
 {% block top_left %}
 {{ parts.lesson_sidebar_button() }}
 <nav class="crumbs" aria-label="Breadcrumb">
@@ -29,56 +28,8 @@
 {%- endmacro %}
 
 {% block layout %}
-<div class="lesson-shell exercise-shell" data-lesson-shell>
-  <div class="drawer-scrim" data-drawer-close></div>
-  <aside class="wb-sidebar" id="lesson-sidebar" aria-label="Course lessons">
-    <div class="wb-sidebar-head">
-      <a class="wb-sidebar-brand" href="/">AI Labs</a>
-      <button type="button" class="icon-btn drawer-close" data-drawer-close aria-label="Close lessons">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <nav class="wb-toc" aria-label="Course table of contents">
-      {% for stage in nav %}
-      <section class="toc-stage">
-        <p class="toc-stage-title">{{ stage.number }}. {{ stage.title }}</p>
-        <ol class="toc-lessons">
-          {% for item in stage.lessons %}
-          <li class="toc-lesson{% if item.done %} is-done done{% endif %}{% if item.current %} is-current{% endif %}" data-nav-lesson="{{ item.id }}" data-exercises="{{ item.exercises|map(attribute='id')|join(' ') }}">
-            <a class="toc-lesson-row" href="/lesson/{{ item.id }}"{% if item.current %} aria-current="true"{% endif %}>
-              <span class="toc-num">{{ "%02d"|format(item.number) }}</span>
-              <span class="toc-icon" aria-hidden="true">{% if item.art %}{{ parts.icon_svg(item.art, "toc-svg") }}{% endif %}</span>
-              <span class="toc-title">{{ item.title }}</span>
-              <span class="toc-check" aria-label="Done">{{ parts.drawn_tick("toc-tick") }}</span>
-            </a>
-            {% if item.current %}
-            <ol class="toc-parts" aria-label="In this lesson">
-              {% for ex in item.exercises %}
-              <li class="toc-part toc-part-{{ ex.kind }}" data-stop="{{ ex.id }}" data-state="{{ ex.state }}">
-                <a class="toc-part-link{% if ex.current %} is-active{% endif %}" href="/exercise/{{ ex.id }}"{% if ex.current %} aria-current="true"{% endif %}>
-                  <span class="toc-part-title">{{ ex.title }}</span>
-                  <span class="toc-part-kind">{{ ex.kind }}</span>
-                  <span class="stop-state sr-only">{% if not static %}{{ ex.state }}{% if ex.current %}, you are here{% endif %}{% endif %}</span>
-                </a>
-              </li>
-              {% endfor %}
-              {% if item.has_quiz %}
-              <li class="toc-part toc-part-quiz">
-                <a class="toc-part-link" href="/lesson/{{ item.id }}#quiz">
-                  <span class="toc-part-title">Quiz</span>
-                  <span class="toc-part-kind">quiz</span>
-                </a>
-              </li>
-              {% endif %}
-            </ol>
-            {% endif %}
-          </li>
-          {% endfor %}
-        </ol>
-      </section>
-      {% endfor %}
-    </nav>
-  </aside>
+<div class="lesson-shell" data-lesson-shell>
+  {{ parts.lesson_sidebar(nav, None, lesson.id, mode="exercise") }}
 
   <div class="lesson-workspace">
     <main id="main" class="lesson-main">

@@ -1,691 +1,165 @@
-/* Exercise page only. Tokens come from whiteboard.css (body.lesson-page).
-   Two columns from 1200px: brief left, sticky work panel right. */
+/* Exercise page layout (body.exercise-page). Tokens and base live in style.css. */
 
-/* --- Page shell: the lesson sidebar stays, the page fills the rest --------- */
+.exercise-content { width: 100%; max-width: 1320px; }
+.ex-head { display: flex; align-items: flex-start; gap: 20px; margin: 0 0 28px; }
+.ex-head .exercise-icon { flex: none; margin-top: 4px; }
+.ex-head h1 { margin: 0 0 6px; font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.15; }
+.ex-head .meta { display: block; font-size: 18px; }
 
-body.exercise-page .exercise-content {
-  width: 100%;
-  max-width: 1320px;
-  margin: 0;
-}
+.exercise-work code { background: var(--panel); color: var(--ink); overflow-wrap: anywhere; }
+.ex-brief .prose code, .ex-panel code, figure.code code { font-size: 16px; }
 
-body.exercise-page article.exercise-work {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-body.exercise-page article.exercise-work[data-kind] > * {
-  max-width: none;
-  margin-left: 0;
-  margin-right: 0;
-}
-
-/* --- Header: kind icon, title, "Build, 18 min" as plain text ---------------- */
-
-body.exercise-page .ex-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  margin: 0 0 32px;
-}
-
-body.exercise-page .ex-head .exercise-icon {
-  flex: none;
-  margin-top: 4px;
-}
-
-body.exercise-page .ex-head h1 {
-  margin: 0 0 6px;
-  font-family: var(--font-head);
-  font-size: clamp(1.9rem, 4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-body.exercise-page .ex-head .meta {
-  display: block;
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-body.exercise-page .ex-head .meta .kind {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-/* Inline code sits on the panel tone, never beige */
-
-body.exercise-page code {
-  background: var(--panel);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-body.exercise-page .prose code,
-body.exercise-page .ex-panel code,
-body.exercise-page figure.code code {
-  font-size: 16px;
-}
-
-body.exercise-page .prose pre code,
-body.exercise-page .prose pre {
-  font-size: 16px;
-}
-
-body.exercise-page .pager-label {
-  font-size: 15px;
-}
-
-/* --- Grid: brief and panel --------------------------------------------------- */
-
-body.exercise-page .ex-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0 32px;
-  align-items: start;
-}
-
-body.exercise-page .ex-brief > .prose > :last-child {
-  margin-bottom: 0;
-}
-
-body.exercise-page .ex-panel {
-  margin-top: 56px;
-}
-
-body.exercise-page .ex-brief {
-  min-width: 0;
-  max-width: 68ch;
-}
-
-body.exercise-page .ex-brief .prose {
-  max-width: none;
-  margin: 0;
-}
-
-body.exercise-page .ex-wide {
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin-top: 56px;
-}
+.ex-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 32px; align-items: start; }
+.ex-brief { min-width: 0; max-width: 68ch; }
+.ex-brief > .prose > :last-child { margin-bottom: 0; }
+.ex-wide { grid-column: 1 / -1; min-width: 0; margin-top: 40px; }
 
 @media (min-width: 1200px) {
-  body.exercise-page .ex-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
-    gap: 0 56px;
-  }
-
-  body.exercise-page .ex-panel {
-    position: sticky;
-    top: calc(var(--topbar-h) + 24px);
-    margin-top: 0;
-  }
+  .ex-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 0 48px; }
+  .ex-panel { position: sticky; top: calc(var(--topbar-h) + 24px); margin-top: 0; }
 }
 
-/* --- Headings: 56px above a section ------------------------------------------ */
+.exercise-work h2 { margin: 40px 0 16px; font-size: 1.5rem; }
+.ex-brief .prose h2:first-child, .ex-brief > h2:first-child, .ex-wide > h2:first-child, .ex-review-code > h2:first-child, .ex-findings > h2:first-child { margin-top: 0; }
 
-body.exercise-page h2 {
-  margin: 56px 0 16px;
-  font-family: var(--font-head);
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--ink);
-}
+/* Right-hand work panel (drawn green frame via whiteboard.js) */
+.ex-panel { margin: 32px 0 0; padding: 24px 24px 26px; }
+.ex-panel-inner { position: relative; z-index: 2; }
+.ex-panel h2 { margin: 0 0 16px; font-size: 1.3rem; }
+.ex-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.ex-step { display: flex; align-items: baseline; gap: 14px; padding: 0 0 18px; counter-increment: step; }
+.ex-step + .ex-step { padding-top: 18px; border-top: 1px solid var(--line); }
+.ex-step::before { content: counter(step) "."; flex: none; width: 1.1em; font: 400 22px/1.4 var(--font-marker); color: var(--marker-green); }
+.ex-step-body { flex: 1 1 auto; min-width: 0; }
+.ex-step-label { margin: 0 0 6px; font: 700 19px/1.4 var(--font-head); }
+.ex-step p { margin: 0 0 10px; }
+.ex-step-body > :last-child { margin-bottom: 0; }
+.ex-note { font-size: 16px; color: var(--muted); }
+.ex-step pre { margin: 0 0 10px; padding: 10px 12px; overflow-x: auto; border-radius: 4px; background: var(--panel); font-size: 16px; }
+.path { margin: 0; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 
-body.exercise-page .ex-brief .prose h2:first-child,
-body.exercise-page .ex-brief > h2:first-child,
-body.exercise-page .ex-wide > h2:first-child,
-body.exercise-page .ex-review-code > h2:first-child,
-body.exercise-page .ex-findings > h2:first-child {
-  margin-top: 0;
-}
-
-body.exercise-page .ex-brief .prose h2 {
-  font-size: 1.4rem;
-}
-
-body.exercise-page .ex-brief .prose p {
-  margin: 0 0 1.1em;
-}
-
-/* --- Work panel: drawn green frame (whiteboard.js draws it) ------------------- */
-
-body.exercise-page .ex-panel {
-  margin: 0;
-  padding: 28px 28px 30px;
-  scroll-margin-top: calc(var(--topbar-h) + 24px);
-}
-
-body.exercise-page .ex-panel-inner {
-  position: relative;
-  z-index: 2;
-}
-
-body.exercise-page .ex-panel h2 {
-  margin: 0 0 18px;
-  font-size: 1.3rem;
-}
-
-body.exercise-page .ex-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: step;
-}
-
-body.exercise-page .ex-step {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin: 0;
-  padding: 0 0 20px;
-  counter-increment: step;
-}
-
-body.exercise-page .ex-step + .ex-step {
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-body.exercise-page .ex-step::before {
-  content: counter(step) ".";
-  flex: none;
-  width: 1.1em;
-  font-family: var(--font-marker);
-  font-size: 22px;
-  line-height: 1.5;
-  color: var(--marker-green);
-}
-
-body.exercise-page .ex-step-body {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-body.exercise-page .ex-step-label {
-  margin: 0 0 8px;
-  font-family: var(--font-head);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-body.exercise-page .ex-step p {
-  margin: 0 0 10px;
-}
-
-body.exercise-page .ex-step-body > :last-child {
-  margin-bottom: 0;
-}
-
-body.exercise-page .ex-note {
-  font-size: 18px;
-  color: var(--muted);
-}
-
-body.exercise-page .ex-step pre {
-  margin: 0 0 10px;
-  padding: 10px 12px;
-  overflow-x: auto;
-  border-left: 0;
-  background: var(--panel);
-  font-family: var(--font-mono);
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-body.exercise-page .ex-step .path {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-body.exercise-page .ex-step .result {
-  margin-top: 12px;
-}
-
-body.exercise-page .ex-step .result:empty {
-  display: none;
-}
-
-/* --- Check result: "Not yet" large and red, "Passed" with a drawn tick ------- */
-
-body.exercise-page .result .verdict {
-  margin: 0 0 12px;
-  font-family: var(--font-head);
-  font-size: 22px;
-  line-height: 1.35;
-}
-
-body.exercise-page .result .verdict.fail {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--marker-red);
-  font-size: 28px;
-  font-weight: 800;
-}
-
-body.exercise-page .result .verdict.pass {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--marker-green);
-  font-weight: 800;
-}
-
-body.exercise-page .result .verdict.pass::before,
-body.exercise-page .result .verdict.fail::before {
+/* Compact panel verdict */
+.ex-step .result { margin-top: 12px; }
+.ex-step .result:empty { display: none; }
+.ex-step .result .verdict { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+.ex-step .result .verdict.fail,
+.ex-step .result .verdict.pass { display: flex; align-items: center; gap: 8px; }
+.ex-step .result .verdict.fail { font-size: 24px; color: var(--marker-red); }
+.ex-step .result .verdict.pass { color: var(--marker-green); }
+.ex-step .result .verdict.pass::before,
+.ex-step .result .verdict.fail::before {
   content: "";
   flex: none;
-  width: 28px;
-  height: 28px;
-  margin-top: 2px;
+  width: 24px;
+  height: 24px;
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7.5 14.6 L12.2 19.2 L20.8 9.2' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M7.5 14.6 L12.2 19.2 L20.8 9.2' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-
-body.exercise-page .result .verdict.fail::before {
+.ex-step .result .verdict.fail::before {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9.2 9.2 L18.8 18.8 M18.6 9.4 L9.4 18.6' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M9.2 9.2 L18.8 18.8 M18.6 9.4 L9.4 18.6' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+.ex-panel-summary { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
 
-body.exercise-page .result ul {
+/* Full-width error block under the brief */
+.ex-error { margin: 32px 0 0; }
+.ex-error-pre {
   margin: 0 0 12px;
-  padding-left: 1.2em;
-  font-size: 18px;
-  color: var(--muted);
-}
-
-body.exercise-page .result .first-failure {
-  margin: 0 0 12px;
-  padding: 0;
-  border-left: 0;
-  background: none;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: var(--font-mono);
-  font-size: 20px;
-  line-height: 1.5;
-  font-weight: 600;
-  color: var(--marker-red);
-}
-
-body.exercise-page .result details {
-  margin: 0 0 12px;
-  font-size: 17px;
-}
-
-body.exercise-page .result details summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-body.exercise-page .result details pre {
-  margin: 10px 0 0;
-  padding: 12px;
+  padding: 18px 20px;
   overflow-x: auto;
+  border-radius: 6px;
   background: var(--panel);
-  font-family: var(--font-mono);
-  font-size: 16px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-body.exercise-page .result .button.primary,
-body.exercise-page .result a.button.primary {
-  display: inline-block;
-  margin-top: 6px;
-  text-decoration: none;
-  background: var(--marker-green);
-  border-color: var(--marker-green);
-  color: var(--accent-fg);
-}
-
-/* --- Hints: one at a time --------------------------------------------------- */
-
-body.exercise-page .ex-hints-head {
-  margin: 28px 0 10px;
-  font-size: 1.15rem;
-}
-
-body.exercise-page .hints {
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-body.exercise-page .hints li {
-  margin: 0 0 10px;
-  padding: 12px 0 0 0;
-  border-top: 1px solid var(--line);
-  font-size: 20px;
-  line-height: 1.55;
-}
-
-body.exercise-page .hints li:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-body.exercise-page .ex-panel .done-toggle {
-  margin-top: 8px;
-}
-
-/* --- Buttons inside the page ------------------------------------------------- */
-
-body.exercise-page button.primary {
-  background: var(--marker-green);
-  border-color: var(--marker-green);
-  color: var(--accent-fg);
-}
-
-body.exercise-page button.primary:hover:not(:disabled) {
-  opacity: 0.92;
-  color: var(--accent-fg);
-  background: var(--marker-green);
-}
-
-/* --- Code: starter files, review lines --------------------------------------- */
-
-body.exercise-page figure.code {
-  margin: 24px 0;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-body.exercise-page figure.code figcaption {
-  margin: 0 0 8px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-body.exercise-page figure.code figcaption code {
-  font-size: 16px;
-}
-
-body.exercise-page details.starter-file {
-  margin: 0 0 12px;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-
-body.exercise-page details.starter-file summary {
-  padding: 12px 0;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 700;
   color: var(--ink);
+  font: 400 16px/1.6 var(--font-mono);
+  white-space: pre;
 }
+.ex-error-last { color: var(--marker-red); font-weight: 700; }
+.ex-error ul { margin: 0 0 12px; padding-left: 1.3em; font-size: 17px; color: var(--muted); }
+.ex-error details { margin: 0; font-size: 16px; }
+.ex-error details summary { cursor: pointer; font-weight: 700; color: var(--muted); }
+.ex-error details pre { margin: 10px 0 0; padding: 14px 16px; overflow-x: auto; border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 15px; line-height: 1.5; white-space: pre; }
 
-body.exercise-page details.starter-file .lines {
-  margin-bottom: 12px;
-}
+/* Hints */
+.ex-hints-head { margin: 24px 0 10px; font-size: 1.15rem; }
+.hints { margin: 0 0 12px; padding: 0; list-style: none; }
+.hints li { margin: 0 0 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.5; }
+.hints li:first-child { border-top: 0; padding-top: 0; }
 
-body.exercise-page .lines {
-  overflow-x: auto;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: none;
-}
-
-body.exercise-page .row {
-  display: flex;
-  min-width: max-content;
-  align-items: stretch;
-}
-
-body.exercise-page .row .num {
+/* Starter files & review code lines */
+figure.code { margin: 20px 0; }
+figure.code figcaption { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--muted); }
+details.starter-file { margin: 0 0 12px; border-top: 1px solid var(--line); }
+details.starter-file summary { padding: 12px 0; cursor: pointer; font-size: 16px; font-weight: 700; }
+.lines { overflow-x: auto; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.row { display: flex; min-width: max-content; align-items: stretch; }
+.row .num {
   flex: none;
   min-width: 3.4em;
-  margin: 0;
   padding: 0 16px 0 0;
   border: 0;
   background: none;
   text-align: right;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.7;
+  font: 600 16px/1.7 var(--font-mono);
   color: var(--muted);
 }
+.row button.num { cursor: pointer; border-radius: 0; }
+.row button.num:hover { color: var(--marker-blue); text-decoration: underline; background: none; }
+.row pre { flex: 1 1 auto; margin: 0; padding: 0 16px 0 0; font: 400 16px/1.7 var(--font-mono); color: var(--ink); }
+.row.marked { background: var(--marker-red-wash); }
+.row.marked .num { color: var(--marker-red); font-weight: 800; }
+.row.marked .num::before { content: "\25CF\00A0"; }
+.finding-form { padding: 14px 16px; margin: 6px 0; background: var(--panel); border-radius: 6px; }
+.finding-form label { display: block; font: 700 16px/1.4 var(--font-head); margin-bottom: 6px; }
+.finding-form textarea { width: 100%; padding: 8px 10px; font: 16px/1.5 var(--font-body); border: 1.5px solid var(--border-strong); border-radius: 6px; background: var(--page); color: var(--ink); }
 
-body.exercise-page .row button.num {
-  cursor: pointer;
-  border-radius: 0;
-}
-
-body.exercise-page .row button.num:hover {
-  color: var(--marker-blue);
-  background: none;
-  text-decoration: underline;
-}
-
-body.exercise-page .row pre {
-  flex: 1 1 auto;
-  margin: 0;
-  padding: 0 16px 0 0;
-  border: 0;
-  background: none;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  line-height: 1.7;
-  color: var(--ink);
-}
-
-body.exercise-page .row.marked {
-  background: var(--marker-red-wash);
-}
-
-body.exercise-page .row.marked .num {
-  color: var(--marker-red);
-  font-weight: 800;
-}
-
-body.exercise-page .row.marked pre {
-  color: var(--ink);
-}
-
-body.exercise-page .row.marked .num::before {
-  content: "\25CF\00A0";
-}
-
-/* Review: code first, findings beside it from 1200px */
-
-body.exercise-page .ex-review {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-
-body.exercise-page .ex-review-code {
-  min-width: 0;
-}
-
-body.exercise-page .ex-review-code > p {
-  max-width: 68ch;
-}
-
-body.exercise-page .ex-findings {
-  min-width: 0;
-}
-
+.ex-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+.ex-review-code, .ex-findings { min-width: 0; }
+.ex-findings h2 { margin-top: 0; font-size: 1.3rem; }
+#findings { margin: 0; padding: 0; list-style: none; }
+#findings li { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
+#no-findings { font-size: 17px; color: var(--muted); }
 @media (min-width: 1200px) {
-  body.exercise-page .ex-findings {
-    position: sticky;
-    top: calc(var(--topbar-h) + 24px);
-  }
+  .ex-review { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 48px; }
+  .ex-findings { position: sticky; top: calc(var(--topbar-h) + 24px); }
 }
 
-body.exercise-page .ex-findings h2 {
-  margin-top: 0;
-  font-size: 1.3rem;
-}
-
-body.exercise-page #findings {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-body.exercise-page #findings li {
-  margin: 0 0 14px;
-  padding: 0 0 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-body.exercise-page #no-findings {
-  font-size: 18px;
-  color: var(--muted);
-}
-
-@media (min-width: 1200px) {
-  body.exercise-page .ex-review {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-    gap: 56px;
-  }
-}
-
-/* --- Design: writing area, then grading as plain rows ----------------------- */
-
-body.exercise-page .ex-design {
-  max-width: 90ch;
-}
-
-body.exercise-page .ex-design textarea#design {
+/* Design editor & grading */
+.ex-design { max-width: 90ch; }
+textarea#design {
   display: block;
-  box-sizing: border-box;
   width: 100%;
-  min-height: 60vh;
-  margin: 0;
-  padding: 22px 24px;
+  min-height: 55vh;
+  padding: 20px 22px;
   resize: vertical;
-  font-family: var(--font-body);
-  font-size: 20px;
-  line-height: 1.7;
+  font: 400 19px/1.65 var(--font-body);
   color: var(--ink);
   background: var(--page);
   border: 1.5px solid var(--border-strong);
   border-radius: 6px;
 }
-
-body.exercise-page .ex-design textarea#design:focus-visible {
-  outline: 3px solid var(--marker-blue);
-  outline-offset: 2px;
-}
-
-body.exercise-page .ex-design .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  margin: 16px 0;
-  font-size: 18px;
-  color: var(--muted);
-}
-
-body.exercise-page #grading fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 18px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-
-body.exercise-page #grading legend {
-  padding: 0;
-  font-family: var(--font-head);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-body.exercise-page #grading p.hint {
-  margin: 4px 0 10px;
-  font-size: 18px;
-  color: var(--muted);
-}
-
-body.exercise-page #grading label {
+#grading fieldset { min-width: 0; margin: 0; padding: 20px 0; border: 0; border-top: 1px solid var(--line); }
+#grading legend { float: left; width: 100%; padding: 0; margin: 0 0 6px; font: 700 20px/1.35 var(--font-head); color: var(--ink); }
+#grading .hint { clear: both; margin: 0 0 12px; font-size: 17px; color: var(--muted); }
+.grade-options { clear: both; display: flex; flex-wrap: wrap; gap: 10px; }
+#grading label {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 18px 8px 0;
-  font-size: 18px;
-}
-
-body.exercise-page details.predict {
-  margin: 24px 0 0;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-}
-
-body.exercise-page details.predict summary {
-  cursor: pointer;
-  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
   color: var(--ink);
+  font: 600 17px/1.2 var(--font-head);
+  cursor: pointer;
 }
+#grading label:hover, #grading label:has(input:checked) { border-color: var(--ink); background: var(--panel); }
+#grading input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--marker-green); }
 
-/* --- Pager and notices ------------------------------------------------------- */
-
-body.exercise-page .notice {
-  font-size: 18px;
-  color: var(--marker-red);
-}
-
-body.exercise-page .lesson-footer {
-  margin-top: 56px;
-}
-
-/* --- Narrow screens: panel follows the brief -------------------------------- */
-
-@media (max-width: 1199px) {
-  body.exercise-page .ex-head {
-    gap: 16px;
-  }
-
-  body.exercise-page .ex-panel {
-    padding: 24px 20px 26px;
-  }
-}
-
-@media (max-width: 480px) {
-  body.exercise-page .ex-head .exercise-icon {
-    width: 40px;
-    height: 40px;
-  }
-
-  body.exercise-page .ex-head .kind-svg {
-    width: 40px;
-    height: 40px;
-  }
-
-  body.exercise-page .ex-design textarea#design {
-    padding: 16px;
-    font-size: 18px;
-  }
-}
-
-body.exercise-page .scroll-hint {
-  font-size: 15px;
+@media (max-width: 640px) {
+  .ex-head { gap: 14px; }
+  .ex-panel { padding: 20px 18px 22px; }
+  textarea#design { padding: 14px; font-size: 17px; }
 }

@@ -40,86 +40,9 @@ function showSync(message) {
 
 function setState(id, state) {
   for (const node of $$(`[data-exercise="${id}"] .state, [data-stop="${id}"]`)) {
-    node.classList.toggle("just-passed", state === "Passed" && node.dataset.state !== "Passed");
     node.dataset.state = state;
     if (node.classList.contains("state")) node.textContent = state;
     else $(".stop-state", node).textContent = state + ($("[aria-current]", node) ? ", you are here" : "");
-    const navLesson = node.closest(".nav-lesson");
-    if (navLesson) {
-      const stops = $$("[data-stop]", navLesson);
-      const count = stops.filter((s) => s.dataset.state === "Passed").length;
-      const counter = $(".nav-count", navLesson);
-      if (counter) counter.textContent = `${count}/${stops.length}`;
-      const bar = $("progress.bar", navLesson);
-      if (bar) {
-        bar.value = count;
-        bar.max = stops.length || 1;
-        bar.setAttribute("aria-label", `${count} of ${stops.length} exercises done`);
-      }
-    }
-  }
-}
-
-/* Slide-in progress drawer. */
-const drawer = $("#progress-drawer");
-const drawerTrigger = $("[data-drawer-open]");
-const drawerScrim = $(".drawer-scrim");
-if (drawer && drawerTrigger && drawerScrim) {
-  let lastFocused = null;
-  const focusable = () =>
-    $$('a[href], button:not([disabled]), summary, input, textarea, [tabindex]:not([tabindex="-1"])', drawer)
-      .filter((el) => el.offsetParent !== null);
-
-  function closeDrawer() {
-    if (!drawer.classList.contains("is-open")) return;
-    drawer.classList.remove("is-open");
-    drawerScrim.classList.remove("is-open");
-    drawer.setAttribute("aria-hidden", "true");
-    drawer.inert = true;
-    drawerTrigger.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("drawer-open");
-    document.removeEventListener("keydown", onDrawerKey);
-    if (lastFocused && lastFocused.isConnected) lastFocused.focus();
-    else drawerTrigger.focus();
-  }
-
-  function onDrawerKey(event) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeDrawer();
-      return;
-    }
-    if (event.key === "Tab") {
-      const items = focusable();
-      if (!items.length) return;
-      const [first, last] = [items[0], items[items.length - 1]];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-  }
-
-  drawerTrigger.addEventListener("click", () => {
-    lastFocused = document.activeElement;
-    drawer.inert = false;
-    drawer.setAttribute("aria-hidden", "false");
-    drawer.classList.add("is-open");
-    drawerScrim.classList.add("is-open");
-    drawerTrigger.setAttribute("aria-expanded", "true");
-    document.body.classList.add("drawer-open");
-    document.addEventListener("keydown", onDrawerKey);
-    $(".drawer-close", drawer)?.focus();
-  });
-
-  for (const node of $$("[data-drawer-close]")) {
-    node.addEventListener("click", closeDrawer);
-  }
-  for (const link of $$('a[href^="#"]', drawer)) {
-    link.addEventListener("click", closeDrawer);
   }
 }
 

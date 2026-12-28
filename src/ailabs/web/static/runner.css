@@ -1,15 +1,14 @@
-/* Runnable Python blocks (```python run). Same pale grey panel as static code, with a drawn green frame and Run button. */
+/* Runnable Python blocks (```python run). Global tokens live in style.css. */
 .runner {
   position: relative;
   margin: 12px 0 32px;
   padding: 18px 20px 16px;
-  background: var(--panel, var(--surface-soft));
+  background: var(--panel);
   border-radius: 6px;
 }
 
-/* Fallback frame when whiteboard.js has not run (e.g. exercise page or JS off) */
 .runner:not(:has(.runner-frame svg)) {
-  border: 1.5px solid var(--marker-green, var(--accent));
+  border: 1.5px solid var(--marker-green);
 }
 
 .runner-frame {
@@ -23,7 +22,6 @@
   position: relative;
   z-index: 2;
   display: block;
-  box-sizing: border-box;
   width: 100%;
   min-height: 7.5em;
   margin: 0;
@@ -31,18 +29,15 @@
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 16px;
-  line-height: 1.55;
+  color: var(--ink);
+  font: 16px/1.55 var(--font-mono);
   resize: vertical;
   tab-size: 4;
 }
 
 .runner textarea:focus {
-  outline: 2px solid var(--marker-green, var(--accent));
+  outline: 2px solid var(--marker-green);
   outline-offset: 2px;
-  box-shadow: none;
 }
 
 .runner-bar {
@@ -53,38 +48,32 @@
   gap: 10px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--line, var(--border));
+  border-top: 1px solid var(--line);
 }
 
 .runner [data-run] {
-  background: var(--marker-green, var(--accent));
-  border: 1.5px solid var(--marker-green, var(--accent));
-  color: var(--accent-fg, #fcfdfc);
-  border-radius: 6px;
-  padding: 8px 18px;
-  font-weight: 700;
+  background: var(--marker-green);
+  border-color: var(--marker-green);
+  color: var(--accent-fg);
 }
 
 .runner [data-run]:hover:not(:disabled) {
   opacity: 0.92;
-  background: var(--marker-green, var(--accent));
-  border-color: var(--marker-green, var(--accent));
-  color: var(--accent-fg, #fcfdfc);
+  background: var(--marker-green);
+  border-color: var(--marker-green);
+  color: var(--accent-fg);
 }
 
 .runner [data-reset] {
   background: transparent;
-  border: 1.5px solid transparent;
+  border-color: transparent;
   color: var(--muted);
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-weight: 600;
 }
 
 .runner [data-reset]:hover:not(:disabled) {
-  border-color: var(--border-strong, var(--line));
-  color: var(--fg);
-  background: var(--page, var(--surface));
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--page);
 }
 
 .runner-out {
@@ -92,20 +81,12 @@
   z-index: 2;
   margin: 12px 0 0;
   padding: 12px 14px;
-  border: 0;
-  border-top: 1px dashed var(--border-strong, var(--line));
-  border-radius: 0;
+  border-top: 1px dashed var(--border-strong);
   background: transparent;
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-size: 15.5px;
-  line-height: 1.5;
+  color: var(--ink);
+  font: 15.5px/1.5 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.runner-out[hidden] {
-  display: none;
 }
 
 .sr-only {

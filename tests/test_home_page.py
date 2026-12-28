@@ -24,8 +24,8 @@ def page(course, ws):
 
 
 def test_home_uses_the_whiteboard_tokens_and_its_own_sheet(page):
-    assert '<body class="lesson-page home-page">' in page
-    assert "/static/whiteboard.css" in page and "/static/home.css" in page
+    assert '<body class="wb-page home-page">' in page
+    assert "/static/style.css" in page and "/static/home.css" in page
 
 
 def test_every_lesson_row_is_one_link_with_an_icon_slot(course, page):

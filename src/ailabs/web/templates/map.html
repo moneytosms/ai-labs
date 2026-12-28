@@ -1,11 +1,10 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% block head %}
-  <link rel="stylesheet" href="/static/whiteboard.css">
   <link rel="stylesheet" href="/static/home.css">
   <script type="module" src="/static/home.js"></script>
 {% endblock %}
-{% block body %} class="lesson-page home-page"{% endblock %}
+{% block body_class %} home-page{% endblock %}
 
 {% block main %}
 <section class="hero">

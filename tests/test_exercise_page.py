@@ -52,7 +52,7 @@ def panel(page: str) -> str:
 @pytest.mark.parametrize("kind", EXERCISES)
 def test_brief_page_before_files_exist(client_for_course, kind):
     page = client_for_course.get(f"/exercise/{EXERCISES[kind]}").text
-    assert 'class="lesson-page exercise-page"' in page
+    assert 'class="wb-page exercise-page"' in page
     assert "data-needs-open" in page
     assert f'<span class="kind">{kind.capitalize()}</span>, <span>' in page
     assert 'class="exercise-card ex-panel"' in page and 'class="exercise-frame"' in page
