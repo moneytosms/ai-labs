@@ -132,9 +132,16 @@ def cmd_list(args: argparse.Namespace) -> int:
     events = _workspace().events()
     passed = passed_ids(events)
     opened = {e["id"] for e in events if e["type"] == "open"}
-    for track in course.tracks:
-        print(track.title)
-        for lesson in track.lessons:
+    groups = [(stage.title, stage.lessons) for stage in course.stages]
+    placed = {lesson.id for _, lessons in groups for lesson in lessons}
+    loose = [lesson for lesson in course.path if lesson.id not in placed]
+    if loose:
+        groups.append(("Not on the path", loose))
+    for title, lessons in groups:
+        if not lessons:
+            continue
+        print(title)
+        for lesson in lessons:
             done = " " + _paint("[done]", "32") if lesson_done(lesson, events) else ""
             print(f"  {lesson.id}  {lesson.title}{done}")
             for ex in lesson.exercises:
@@ -164,6 +171,11 @@ def cmd_next(args: argparse.Namespace) -> int:
 
 def cmd_read(args: argparse.Namespace) -> int:
     lesson = _find(load_course().lessons, args.lesson, "lesson")
+    if lesson.terms:
+        print("Terms")
+        for term in lesson.terms:
+            print(f"  {term.name}: {term.meaning}")
+        print()
     print(_expand(lesson, lesson.theory))
     return 0
 

@@ -391,3 +391,28 @@ def test_next_says_when_the_course_has_no_exercises(workspace, monkeypatch, caps
     monkeypatch.setattr(cli, "load_course", lambda: Course([]))
     assert run("next") == 0
     assert "no exercises yet" in capsys.readouterr().out
+
+
+def test_list_groups_lessons_by_stage(workspace, course_fixture, monkeypatch, capsys):
+    from ailabs.course import Course, Stage
+
+    lesson = course_fixture.lesson(LESSON)
+    monkeypatch.setattr(
+        cli,
+        "load_course",
+        lambda: Course(course_fixture.tracks, [Stage("First steps", "s", [lesson])]),
+    )
+    assert run("list") == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[0] == "First steps"
+    assert f"  {LESSON}  Adding" in out
+
+
+def test_read_prints_terms_before_the_theory(course_fixture, capsys):
+    assert run("read", "01-adding") == 0
+    out = capsys.readouterr().out
+    terms = course_fixture.lesson(LESSON).terms
+    assert terms, "fixture lesson should define terms"
+    assert out.startswith("Terms\n")
+    assert out.index("Terms") < out.index("# Adding")
+    assert f"  {terms[0].name}: {terms[0].meaning}" in out
