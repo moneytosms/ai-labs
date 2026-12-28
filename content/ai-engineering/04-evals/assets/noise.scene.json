@@ -1,0 +1,18 @@
+{
+  "title": "With few cases, one flip is a big swing",
+  "width": 820,
+  "height": 330,
+  "nodes": [
+    {"id": "d1", "shape": "icon", "icon": "dice", "x": 10, "y": 20, "w": 150, "h": 110, "label": "run 1", "color": "blue"},
+    {"id": "m1", "shape": "meter", "x": 220, "y": 45, "w": 300, "h": 60, "label": "5 of 5 = 100%", "value": 1.0, "color": "green"},
+    {"id": "d2", "shape": "icon", "icon": "dice", "x": 10, "y": 180, "w": 150, "h": 110, "label": "run 2", "color": "orange"},
+    {"id": "m2", "shape": "meter", "x": 220, "y": 205, "w": 300, "h": 60, "label": "4 of 5 = 80%", "value": 0.8, "color": "orange"},
+    {"id": "look", "shape": "icon", "icon": "magnifier", "x": 620, "y": 110, "w": 180, "h": 120, "label": "read the case"}
+  ],
+  "edges": [
+    {"id": "a", "from": "d1", "to": "m1"},
+    {"id": "b", "from": "d2", "to": "m2"},
+    {"id": "c", "from": "m2", "to": "look", "label": "bug or luck?"}
+  ],
+  "caption": "Same prompt, same cases, two runs. One answer flipped and the score moved 20 points."
+}

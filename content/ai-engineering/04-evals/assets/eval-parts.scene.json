@@ -1,0 +1,19 @@
+{
+  "title": "Cases, grader, score",
+  "width": 830,
+  "height": 270,
+  "nodes": [
+    {"id": "fail", "shape": "icon", "icon": "envelope", "x": 0, "y": 40, "w": 140, "h": 120, "label": "complaints"},
+    {"id": "cases", "shape": "icon", "icon": "pages-stack", "x": 180, "y": 40, "w": 130, "h": 120, "label": "cases", "color": "blue"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 350, "y": 40, "w": 110, "h": 120, "label": "model", "color": "teal"},
+    {"id": "grader", "shape": "icon", "icon": "checklist", "x": 500, "y": 40, "w": 130, "h": 120, "label": "grader"},
+    {"id": "score", "shape": "icon", "icon": "chart-up", "x": 680, "y": 40, "w": 140, "h": 130, "label": "score per\ncategory", "color": "green"}
+  ],
+  "edges": [
+    {"id": "a", "from": "fail", "to": "cases"},
+    {"id": "b", "from": "cases", "to": "model"},
+    {"id": "c", "from": "model", "to": "grader"},
+    {"id": "d", "from": "grader", "to": "score"}
+  ],
+  "caption": "Real failures become labeled cases. Every change runs all of them and gets a score."
+}

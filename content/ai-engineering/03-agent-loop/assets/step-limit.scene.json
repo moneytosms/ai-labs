@@ -1,0 +1,18 @@
+{
+  "title": "A cap on model calls",
+  "width": 820,
+  "height": 290,
+  "nodes": [
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 30, "w": 150, "h": 130, "label": "Model", "color": "teal"},
+    {"id": "loop", "shape": "icon", "icon": "loop-arrow", "x": 200, "y": 30, "w": 150, "h": 130, "label": "try again", "color": "orange"},
+    {"id": "calls", "shape": "meter", "x": 390, "y": 70, "w": 200, "h": 60, "label": "5 of 5 calls", "value": 1.0, "color": "red"},
+    {"id": "gate", "shape": "icon", "icon": "gate", "x": 640, "y": 30, "w": 150, "h": 130, "label": "Stop", "color": "red"},
+    {"id": "cost", "shape": "icon", "icon": "coins", "x": 390, "y": 160, "w": 200, "h": 120, "label": "each turn costs"}
+  ],
+  "edges": [
+    {"id": "a", "from": "model", "to": "loop"},
+    {"id": "b", "from": "loop", "to": "calls"},
+    {"id": "c", "from": "calls", "to": "gate"}
+  ],
+  "caption": "A model that keeps retrying never ends the loop by itself. max_steps does."
+}
