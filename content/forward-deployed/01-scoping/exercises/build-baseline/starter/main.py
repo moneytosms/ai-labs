@@ -1,6 +1,5 @@
 """Optional live run: label tickets with a real model and compare with the keyword rule."""
 
-import csv
 import os
 
 import httpx
@@ -28,8 +27,7 @@ def ask(message: str) -> str:
 
 
 def main() -> None:
-    with open("tickets.csv", newline="") as f:
-        tickets = baseline.clean(csv.DictReader(f))
+    tickets = baseline.load()
     sample = [t for t in tickets if t.category != "unlabelled"][:20]
     model = sum(ask(t.message) == t.category for t in sample) / len(sample)
     coverage, accuracy = baseline.score(sample)

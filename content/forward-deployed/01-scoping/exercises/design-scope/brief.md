@@ -6,6 +6,12 @@ People contradict each other and themselves, and the most important fact may be 
 
 [[scene: brief-people]]
 
+The headings in `design.md` are your checklist: a few sentences under each is enough. Here is the style, for a different shop:
+
+> **How we will know it worked.** Today a puncture booking takes 4 minutes (we will time 20 of them next week). We aim for 1 minute by June. Double bookings must not go up.
+
+**Success:** at least 200 words. Then you grade yourself against six points, and a model answer appears.
+
 ## Interview
 
 *Dana runs operations for all 40 shops. Kim works the front desk at one of them.*

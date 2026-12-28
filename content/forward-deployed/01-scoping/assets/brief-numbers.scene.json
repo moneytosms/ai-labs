@@ -1,37 +1,26 @@
 {
-  "title": "From a messy export to the three numbers",
-  "width": 860,
-  "height": 400,
+  "title": "Three questions about the tidy tickets",
+  "width": 800,
+  "height": 420,
   "nodes": [
     {
-      "id": "raw",
+      "id": "list",
       "shape": "icon",
-      "icon": "spreadsheet",
-      "x": 20,
-      "y": 140,
-      "w": 140,
+      "icon": "checklist",
+      "x": 40,
+      "y": 150,
+      "w": 170,
       "h": 120,
-      "label": "tickets.csv",
-      "color": "ink"
-    },
-    {
-      "id": "clean",
-      "shape": "icon",
-      "icon": "funnel",
-      "x": 250,
-      "y": 140,
-      "w": 140,
-      "h": 120,
-      "label": "clean",
-      "color": "blue"
+      "label": "tidy tickets",
+      "color": "green"
     },
     {
       "id": "tot",
       "shape": "icon",
       "icon": "stopwatch",
-      "x": 520,
+      "x": 480,
       "y": 10,
-      "w": 180,
+      "w": 170,
       "h": 120,
       "label": "totals",
       "color": "teal"
@@ -40,9 +29,9 @@
       "id": "score",
       "shape": "icon",
       "icon": "target",
-      "x": 520,
-      "y": 140,
-      "w": 180,
+      "x": 480,
+      "y": 150,
+      "w": 170,
       "h": 120,
       "label": "score",
       "color": "teal"
@@ -51,9 +40,9 @@
       "id": "best",
       "shape": "icon",
       "icon": "flag",
-      "x": 520,
-      "y": 270,
-      "w": 180,
+      "x": 480,
+      "y": 290,
+      "w": 170,
       "h": 120,
       "label": "best_target",
       "color": "teal"
@@ -61,29 +50,23 @@
   ],
   "edges": [
     {
-      "id": "in",
-      "from": "raw",
-      "to": "clean",
-      "label": ""
-    },
-    {
       "id": "a",
-      "from": "clean",
+      "from": "list",
       "to": "tot",
       "label": ""
     },
     {
       "id": "b",
-      "from": "clean",
+      "from": "list",
       "to": "score",
       "label": ""
     },
     {
       "id": "c",
-      "from": "clean",
+      "from": "list",
       "to": "best",
       "label": ""
     }
   ],
-  "caption": "Everything starts from the cleaned tickets. score also runs classify on each message."
+  "caption": "Where do the minutes go, how good is a plain word rule, and which category should come first?"
 }

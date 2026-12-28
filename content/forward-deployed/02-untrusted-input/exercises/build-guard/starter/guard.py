@@ -3,6 +3,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from redact import redact
+
 
 class Denied(Exception):
     """The call was refused. The message says why."""
@@ -31,6 +33,18 @@ class Guard:
         self.secrets = [s for s in secrets or [] if s]
         self.tainted = False
         self.log: list[dict] = []
+
+    def _record(self, role: str, name: str, args: dict, outcome: str, reason: str) -> None:
+        """Already written: adds one line to the audit log, with secrets blanked out."""
+        self.log.append(
+            {
+                "role": role,
+                "tool": name,
+                "args": redact(args, self.secrets),
+                "outcome": outcome,
+                "reason": redact(reason, self.secrets),
+            }
+        )
 
     def add_untrusted(self) -> None:
         """Call when untrusted text is put into the model's context."""

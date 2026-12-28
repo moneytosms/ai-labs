@@ -1,0 +1,60 @@
+id,category,message,minutes
+T1001,booking,Want to book in my e-bike,2
+T1002,booking,What will it cost to leave it with you?,3
+T1003,status,Is my bike ready?,5
+T1004,unlabelled,How much is a puncture fix?,4
+T1005,booking,Want to book in my e-bike,3
+T1006,complaint,The gears are broken again,21.5
+T1007,booking,What will it cost to leave it with you?,12
+T1008,complaint,I want a refund,21
+T1009,status,Is my bike ready?,8
+T1010,status,What is the status of my repair?,5
+T1011,status,"Is it ready, and how much will it cost?",8
+T1012,unlabelled,What is the status of my repair?,9
+T1013,status,When can I pick up the blue road bike?,8
+T1014,booking,"I saw you on Facebook, can I come by Tuesday?",3
+T1015,booking,"I saw you on Facebook, can I come by Tuesday?",3
+T1016,status,What is the status of my repair?,9
+T1017,booking,"I saw you on Facebook, can I come by Tuesday?",2
+T1018,unlabelled,Want to book in my e-bike,2
+T1019,status,Any news on my wheel?,6
+T1020,price,Can you give me a quote for a new chain?,5
+T1021,status,Is my bike still in your slot for today?,8
+T1022,status,Is my bike still in your slot for today?,8
+T1023,status,Is my bike ready?,9
+T1024,booking,Any slot on Saturday morning?,2
+T1025,booking,Can I book a service on Friday?,2
+T1026,booking,Can I book a service on Friday?,2
+T1027,booking,Can I book a service on Friday?,2
+T1028,status,Any news on my wheel?,8
+T1029,status,Any news on my wheel?,6
+T1030,unlabelled,My brakes still squeak after your service,15
+T1031,booking,Can I book a service on Friday?,3
+T1032,status,Is my bike ready?,8
+T1033,booking,"I saw you on Facebook, can I come by Tuesday?",3
+T1034,booking,Any slot on Saturday morning?,2
+T1035,price,How much is a puncture fix?,4
+T1036,price,Price of brake pads?,3
+T1037,price,Price of brake pads?,4
+T1038,booking,Can I book a service on Friday?,4
+T1039,status,What is the status of my repair?,8
+T1040,booking,Want to book in my e-bike,4
+T1041,booking,Need an appointment for new brakes,3
+T1042,price,What does a full service cost?,4
+T1043,complaint,I am unhappy with the last repair,22
+T1044,price,How much is a puncture fix?,5
+T1045,booking,Need an appointment for new brakes,3
+T1046,booking,"I saw you on Facebook, can I come by Tuesday?",3
+T1047,booking,Can I book a service on Friday?,4
+T1048,booking,Want to book in my e-bike,4
+T1049,price,Can you give me a quote for a new chain?,4
+T1050,price,What does a full service cost?,4
+T1051,status,When can I pick up the blue road bike?,8
+T1052,booking,Any slot on Saturday morning?,3
+T1053,status,When can I pick up the blue road bike?,9
+T1054,status,Any news on my wheel?,7
+T1055,booking,Any slot on Saturday morning?,4
+T1056,booking,Need an appointment for new brakes,2
+T1057,status,"Is it ready, and how much will it cost?",8
+T1058,booking,Any slot on Saturday morning?,3
+T1059,price,What does a full service cost?,2

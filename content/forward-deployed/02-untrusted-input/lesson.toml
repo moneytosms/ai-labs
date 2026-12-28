@@ -1,6 +1,7 @@
 title = "Untrusted input: the invoice that gives orders"
 summary = "A model cannot reliably tell data from instructions, so code must limit what it can do."
-minutes = 60
+minutes = 75
+needs = ["start-here/02-how-models-write", "start-here/03-talking-to-services", "ai-engineering/03-agent-loop"]
 objectives = [
   "Explain why a stronger prompt does not stop prompt injection",
   "Enforce permissions, validation, approval and taint tracking between a model and its tools",
@@ -12,6 +13,30 @@ sources = [
   "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
   "https://docs.python.org/3/library/pathlib.html",
 ]
+
+[[term]]
+name = "tool"
+meaning = "A function your program lets the model ask for, like a button it can request you to press."
+
+[[term]]
+name = "prompt injection"
+meaning = "Text from an outsider that the model treats as an order, like a forged note slipped into a work tray."
+
+[[term]]
+name = "tainted"
+meaning = "A conversation that has taken in outsider text. Treat it like a cloth that touched grease: it stays marked."
+
+[[term]]
+name = "outbound"
+meaning = "Able to send something elsewhere: an email, a web request, a link someone opens."
+
+[[term]]
+name = "allow-list"
+meaning = "A guest list. Only what is named gets in."
+
+[[term]]
+name = "redact"
+meaning = "To black out a secret before writing something down."
 
 [[quiz]]
 id = "why"
@@ -62,14 +87,36 @@ answer = 1
 why = "Rendering the link makes a request, and the query string can carry private data. Display is an outbound channel."
 
 [[exercise]]
+slug = "warmup-offer"
+kind = "build"
+title = "Warm-up: put the email away"
+minutes = 5
+hints = [
+  "Look at the two examples in the brief: the only difference is the True or False.",
+  "Build a list from tools, skipping a name when it is outbound and the session is tainted. Then sort it.",
+  "return sorted(t for t in tools if not (tainted and t in outbound))",
+]
+
+[[exercise]]
+slug = "build-redact"
+kind = "build"
+title = "Keep secrets out of the log"
+minutes = 10
+hints = [
+  "Look at the double function in the brief. Yours has the same three cases plus one for strings.",
+  "Handle a string by calling replace once for each non-empty secret. For a dict or list, call redact on every item and return a new one.",
+  "if isinstance(value, str): loop over secrets and replace. elif dict: {k: redact(v, secrets) ...}. elif list: [redact(v, secrets) ...]. else: return value.",
+]
+
+[[exercise]]
 slug = "build-guard"
 kind = "build"
-title = "Build the layer between model and tools"
-minutes = 25
+title = "Build the guard between model and tools"
+minutes = 20
 hints = [
-  "call() is a pipeline of checks, and every path out of it, including refusals and crashes, writes one log entry.",
-  "Order: allowed for this role, not removed by taint, arguments valid, then approval. Check taint in call() too, because a model can name a tool you did not offer. Set taint before running a tool that returns untrusted content, so a crash still counts.",
-  "Write one method that returns the refusal reason or None, and use tools_for() inside it. Require approve(...) is True. Redact with a small recursive function over str, dict and list, applied to both args and reason before appending to the log.",
+  "Look at rules 1 and 2 first and write tools_for. It is your warm-up with a role added. Run the check before you start call.",
+  "In call, work out a refusal reason first: allowed for this role and not removed by taint, then arguments, then approval. If there is a reason, record 'denied' and raise Denied.",
+  "After the checks: if the tool returns untrusted text, set tainted before running it. Wrap tool.run(**args) in try/except, record 'error' and raise again. Otherwise record 'allowed' and return the result.",
 ]
 
 [[exercise]]
@@ -77,3 +124,8 @@ slug = "review-invoice"
 kind = "review"
 title = "Review the invoice agent"
 minutes = 20
+hints = [
+  "Look at main and process first to see the order of events, then follow each value that came out of the model.",
+  "Check these four places: what goes into the prompt, how a file name is built, how a web address is checked, and what happens right before money moves.",
+  "The five: the key in the system message, the path built from po_number, the domain check, pay() accepting anything, and trusting reply['approved'].",
+]

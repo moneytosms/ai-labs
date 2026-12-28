@@ -1,6 +1,7 @@
 title = "Scoping: from \"we want AI\" to one slice"
 summary = "Turn a vague wish into one measurable piece of work, with a baseline and a cheap test."
-minutes = 60
+minutes = 75
+needs = ["ai-engineering/04-evals"]
 objectives = [
   "Compute a baseline for volume, time and accuracy from a messy ticket export",
   "Pick one slice to automate and state the success number before building",
@@ -11,6 +12,34 @@ sources = [
   "https://www.anthropic.com/engineering/building-effective-agents",
   "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
 ]
+
+[[term]]
+name = "ticket"
+meaning = "One line in the desk's log: who asked what, and how long it took. Like one row in a spreadsheet."
+
+[[term]]
+name = "slice"
+meaning = "A small piece of the whole job that you can finish and measure, like fixing one bike before promising the whole rack."
+
+[[term]]
+name = "baseline"
+meaning = "How things are today, written down as a number, so you can tell later whether anything got better."
+
+[[term]]
+name = "target"
+meaning = "The number you hope to reach, and by when."
+
+[[term]]
+name = "guard metric"
+meaning = "Something that must not get worse while you chase the target, such as wrong answers to customers."
+
+[[term]]
+name = "coverage"
+meaning = "Out of all the questions, the share a rule or model dares to answer."
+
+[[term]]
+name = "accuracy"
+meaning = "Out of the answers it gave, the share that were right."
 
 [[quiz]]
 id = "first-step"
@@ -61,14 +90,36 @@ answer = 1
 why = "The non-AI option is the bar to clear. Matching it buys nothing while adding cost, latency and unpredictable answers."
 
 [[exercise]]
+slug = "warmup-label"
+kind = "build"
+title = "Warm-up: one label, one spelling"
+minutes = 5
+hints = [
+  "Look at the example in the brief: what changed between the input and the output?",
+  "Python strings have a method that removes outer spaces and another that makes lowercase.",
+  "Return raw.strip().lower().",
+]
+
+[[exercise]]
+slug = "build-clean"
+kind = "build"
+title = "Clean the export"
+minutes = 15
+hints = [
+  "Look at rule 2 first and write only normalise_label. Run the check: the label tests should pass before you move on. Then dates, then clean.",
+  "In clean, make a dict keyed by id so a later line replaces an earlier one. Missing minutes can only be filled after every line is read, because you need the median of the known ones.",
+  "Pass 1: latest = {row['id']: row for row in rows}. Pass 2: collect known minutes per category. Pass 3: build each Ticket, using median(...) where minutes are missing. Raise ValueError if there are rows but no known minutes.",
+]
+
+[[exercise]]
 slug = "build-baseline"
 kind = "build"
-title = "Measure the desk before you automate it"
-minutes = 25
+title = "Count the desk, then try a plain rule"
+minutes = 20
 hints = [
-  "Clean first, count second. Each rule in the brief is one small function or one line. Write them in the order the brief lists them.",
-  "A dict keyed by ticket id handles duplicates. Missing minutes can only be filled after all rows are read, because you need the median of the known ones. For keywords, think about what 'book' does inside 'facebook'.",
-  "In clean: build rows by id (later wins), collect known minutes per category with statistics.median, then fill the gaps. In classify: use re.search with \\b on both sides, collect every matching category, and return one only if the set has exactly one. In best_target: drop 'unlabelled' and 'complaint' from totals, then take the most minutes.",
+  "Look at the letter-counting example in the brief: totals has the same shape. Get it passing before you start classify.",
+  "In classify, collect every category that matches, then look at how many you got. In score, make one list of tickets that got an answer, and a smaller one that also has a real label.",
+  "best_target: take totals(tickets), drop 'unlabelled' and 'complaint', and pick with min(candidates, key=lambda c: (-candidates[c], c)).",
 ]
 
 [[exercise]]
@@ -76,3 +127,8 @@ slug = "design-scope"
 kind = "design"
 title = "Write the scoping memo"
 minutes = 20
+hints = [
+  "Look at Kim's answers about how a status question is handled today. Something there changes the plan.",
+  "Notice where two people disagree, and write down both. Then ask: which number would settle it, and how would you get it this week?",
+  "Pick status questions at a few shops. The screen is only updated at closing time, so test that before building, and compare with an automatic text.",
+]

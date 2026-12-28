@@ -31,4 +31,4 @@ file = "agent.py"
 start = 75
 end = 75
 title = "Approval read from the model output"
-why = "The invoice can simply ask for approved: true. Approval must come from a person or system outside the model."
+why = "The invoice can ask for approved: true. Approval must come from a person or system outside the model."
