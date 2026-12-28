@@ -68,6 +68,10 @@ def test_design_needs_words_and_all_grades(course, tmp_path):
     assert "0 words" in check(ex, tmp_path).summary
     (tmp_path / "design.md").write_text("one two three four five")
     (tmp_path / "grades.toml").write_text('[grades]\noverflow = "met"')
-    assert check(ex, tmp_path).summary == "1 of 2 criteria graded"
+    result = check(ex, tmp_path)
+    assert result.summary == "1 of 2 criteria graded"
+    assert "Not graded yet: errors. Handles bad input" in result.details
+    (tmp_path / "grades.toml").write_text('[grades]\nspeed = "met"')
+    assert "There is no criterion called speed" in check(ex, tmp_path).details
     (tmp_path / "grades.toml").write_text('[grades]\noverflow = "met"\nerrors = "missed"')
     assert check(ex, tmp_path).passed
