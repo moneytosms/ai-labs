@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210" font-family="sans-serif" font-size="14" role="img" aria-label="Follow the data from supplier to parsing to database, then follow errors and check whether the cursor still moves">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#808890"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#808890" stroke-width="2">
+    <rect x="10" y="30" width="130" height="46" rx="6"/>
+    <rect x="255" y="30" width="130" height="46" rx="6"/>
+    <rect x="500" y="30" width="130" height="46" rx="6"/>
+    <path d="M140 53H253" marker-end="url(#a)"/>
+    <path d="M385 53H498" marker-end="url(#a)"/>
+  </g>
+  <g fill="none" stroke="#d2604a" stroke-width="2">
+    <rect x="255" y="140" width="130" height="46" rx="6"/>
+    <rect x="500" y="140" width="130" height="46" rx="6"/>
+    <path d="M320 76V138" stroke-dasharray="6 4" marker-end="url(#a)"/>
+    <path d="M385 163H498" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  </g>
+  <g fill="#808890" text-anchor="middle">
+    <text x="75" y="58">supplier</text>
+    <text x="320" y="58">parse</text>
+    <text x="565" y="58">database</text>
+    <text x="320" y="168">error caught</text>
+    <text x="565" y="168">cursor moves?</text>
+    <text x="197" y="44">input, trust</text>
+    <text x="75" y="100">time</text>
+    <text x="442" y="44">concurrency</text>
+    <text x="355" y="112">failure</text>
+  </g>
+</svg>

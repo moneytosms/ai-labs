@@ -1,0 +1,14 @@
+The front desk quotes part prices through `price_cache.py`. Since an agent added caching,
+quotes are sometimes another shop's price, sometimes out of date by days, and sometimes not a
+price at all. Its original tests only checked that a second lookup did not call the supplier.
+
+Fix `PriceCache`. It must behave like this:
+
+- The supplier's price depends on the part **and** the shop.
+- A price is reused for five minutes, then fetched again. `clock` returns **seconds**.
+- What a caller does with the returned dict never affects what another caller gets.
+- A failed supplier call raises (`httpx.HTTPStatusError` for a non-2xx status, or the
+  transport error itself) and leaves nothing in the cache.
+
+Before you change anything, read `get` once and write down what it assumes about its inputs,
+about failure, about time and about who else holds the data.

@@ -1,0 +1,95 @@
+title = "Reading AI code"
+summary = "Review code by what it assumes about the world, not by how clean it looks."
+minutes = 60
+objectives = [
+    "Review a change by asking what it assumes about input, failure, time, concurrency and trust",
+    "Trace a record and an exception through a job and find where data is lost",
+    "Check that an API behaves the way the code assumes",
+    "Fix a cache that returns wrong, stale or shared data",
+]
+sources = [
+    "https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders",
+    "https://docs.python.org/3/library/datetime.html#aware-and-naive-objects",
+    "https://docs.python.org/3/library/copy.html",
+    "https://sqlite.org/lang_upsert.html",
+    "https://www.python-httpx.org/quickstart/#exceptions",
+    "https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen",
+    "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+]
+
+[[quiz]]
+id = "cursor"
+prompt = "A sync job catches and logs errors per record, then saves the newest timestamp seen. What is the main problem?"
+options = [
+    "Logging inside a loop is slow",
+    "A failed record is never requested again, and the job looks successful",
+    "The except clause should catch a narrower type, and that alone fixes it",
+    "The timestamp should be saved before processing, not after",
+]
+answer = 1
+why = "Progress moved past work that did not happen. A narrower except is good practice, but any error it still catches is still lost. Saving earlier makes it worse."
+
+[[quiz]]
+id = "status"
+prompt = "With httpx, the supplier answers 503 to client.get(...). The code calls response.json() next. What happens?"
+options = [
+    "client.get raises HTTPStatusError",
+    "response.json() raises because the status is not 200",
+    "A JSON error body is parsed like any other, unless raise_for_status() was called",
+    "httpx retries automatically",
+]
+answer = 2
+why = "An HTTP error status is a normal response to the client. If the body is JSON it parses fine, and an error message can end up stored or cached as data."
+
+[[quiz]]
+id = "naive"
+prompt = "What does dt.replace(tzinfo=None) do to an aware datetime?"
+options = [
+    "Converts it to local time, then drops the zone",
+    "Converts it to UTC, then drops the zone",
+    "Drops the zone and leaves the clock digits unchanged",
+    "Raises TypeError",
+]
+answer = 2
+why = "No conversion happens. 23:00+00:00 becomes a naive 23:00, which then gets compared as if it were local time."
+
+[[quiz]]
+id = "race"
+prompt = "How do you stop two concurrent writers inserting the same order twice?"
+options = [
+    "SELECT first and insert only if nothing is found",
+    "Put a unique index on the order reference and use ON CONFLICT",
+    "Commit straight after the SELECT",
+    "Catch and ignore exceptions from the INSERT",
+]
+answer = 1
+why = "Only the database sees both writers. With check-then-insert both can pass the check. Without a unique index the second INSERT raises nothing to catch."
+
+[[quiz]]
+id = "evidence"
+prompt = "Which tells you most about whether generated code is safe to merge?"
+options = [
+    "It is well formatted and documented",
+    "Its own tests pass",
+    "You can say what each outside input, failure and concurrent caller does to it",
+    "The model says it has reviewed it",
+]
+answer = 2
+why = "Style and self-written tests come from the same source as the code and can share its assumptions."
+
+[[exercise]]
+slug = "review-sync"
+kind = "review"
+title = "Find why orders go missing"
+minutes = 25
+
+[[exercise]]
+slug = "debug-cache"
+kind = "debug"
+title = "Fix the price cache"
+minutes = 20
+hints = [
+    "Ask four things of the cache: what is in the key, what gets stored, who else holds it, and when it expires.",
+    "The key ignores one argument. The TTL is not in the clock's unit. An HTTP error is not an exception until you ask for one.",
+    "Key on (sku, shop_id), call raise_for_status() before storing, set the TTL to 300 seconds, and return copy.deepcopy() on both the hit and the miss.",
+]
