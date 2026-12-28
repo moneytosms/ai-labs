@@ -1,21 +1,17 @@
-# Build an eval that compares to a baseline
+# Catch the category that got worse
 
-Spoke wants every prompt change checked before it ships. Write two functions in `evals.py`.
+`score` is written for you in `evals.py`. Add `find_regressions(baseline, current)`. Both arguments are what `score` returns.
 
 [[scene: eval-flow]]
 
-`score(cases, answer, grade)`
+```python
+baseline = {"refunds": {"passed": 9, "total": 10}, "stock": {"passed": 14, "total": 20}}
+current  = {"refunds": {"passed": 6, "total": 10}, "stock": {"passed": 20, "total": 20}}
+find_regressions(baseline, current)   # ["refunds"]
+```
 
-- Each case is a dict with at least `category`, `question` and `expect`.
-- `answer(question)` returns the assistant's text. `grade(case, output)` returns `True` or `False`.
-- Return `{category: {"passed": n, "total": n}}`.
-- If `answer` or `grade` raises, that case failed. The run carries on.
+- Return a sorted list of the categories that got worse: a lower pass rate (`passed / total`) than in the baseline. The number of cases may differ between runs.
+- A category in the baseline that is missing now counts as worse. A new category does not.
+- How much the others improved makes no difference.
 
-`find_regressions(baseline, current)`
-
-- Both arguments are results from `score`.
-- Return a sorted list of the categories that got worse: a lower pass rate than in the baseline. The number of cases may differ between runs.
-- A category in the baseline with no cases now counts as worse. A new category does not.
-- One worse category is enough to report, however much the others improved.
-
-`main.py` uses them with a real model: `lab run build-eval`. The first run saves `baseline.json`. Later runs exit with an error if a category got worse.
+**Done** when every test passes. Then, if you have a model set up, `lab run build-eval` tries it for real: the first run saves `baseline.json`, and later runs tell you what got worse.

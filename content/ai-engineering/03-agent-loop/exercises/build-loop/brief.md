@@ -1,6 +1,6 @@
 # Write the tool loop
 
-Spoke's assistant needs to check stock and book repair slots. Write the loop that lets it, in `agent.py`.
+You can answer one tool call, safely. Now write the loop around it, in `agent.py`.
 
 [[scene: one-turn]]
 
@@ -11,17 +11,19 @@ Spoke's assistant needs to check stock and book repair slots. Write the loop tha
 - `messages` is the history. Append every new message to it: each assistant message, then one `{"role": "tool", "tool_call_id": ..., "content": ...}` per call, in order.
 - Return the text of the first reply that asks for no tools.
 
-`content` of a tool message is always a string. If the tool returns a string, use it as is. Otherwise encode it as JSON.
+You do not have to handle bad calls again. `calls.py` already has `run_call(tools, call)`: it runs one call and returns the string for `content`, errors included. It is the job you did in the last step.
 
-Things that go wrong must not crash the loop. In each case the content starts with `error:` and says what happened:
+A small run, so you can see the shape. The model asks for stock once, then answers:
 
-| Problem | The message must mention |
-|---|---|
-| no tool has that name | the name |
-| `arguments` is missing, `null`, not valid JSON, or not a JSON object | that it is the arguments |
-| `arguments` names a parameter the tool does not take | that parameter's name |
-| the tool raises | the exception's message |
+```
+user       Any 10-speed chains?
+assistant  tool_calls: check_stock (call_1)
+tool       call_1: {"in_stock": 4}
+assistant  Yes, four.              <- run_agent returns this text
+```
 
 **The limit.** `max_steps` is the most times you may call the model. If the last allowed reply still asks for tools, do not run them: nobody would read the result, and an action would happen that no one hears about. Still give each call id a result, starting with `error:`, then raise `StepLimitError`.
 
-The tests use a scripted fake model. `main.py` runs your loop against a real one with `lab run`.
+**Done** when every test passes. Build it in two goes: the loop first, then the limit.
+
+The tests use a pretend model that replays fixed replies. `main.py` runs your loop against a real one with `lab run`.

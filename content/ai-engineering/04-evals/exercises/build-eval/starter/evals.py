@@ -3,7 +3,15 @@
 
 def score(cases: list[dict], answer, grade) -> dict:
     """{category: {"passed": n, "total": n}}. See the brief."""
-    raise NotImplementedError("score the cases")
+    results = {}
+    for case in cases:
+        counts = results.setdefault(case["category"], {"passed": 0, "total": 0})
+        counts["total"] += 1
+        try:
+            counts["passed"] += bool(grade(case, answer(case["question"])))
+        except Exception:
+            pass
+    return results
 
 
 def find_regressions(baseline: dict, current: dict) -> list[str]:

@@ -6,67 +6,81 @@ Someone at Spoke made the assistant's prompt friendlier, tried five questions an
 
 Trying a few questions is how everyone starts. It cannot see what you did not try.
 
-## Start with real failures
+## An exam for your assistant
 
-An **eval** is a set of inputs, a way to grade each output, and a score you can compare.
+So write the questions down, with what a good answer must contain. Run all of them after every change. That is an **eval**.
 
 [[scene: eval-parts]]
 
-Around 20 to 50 cases from real failures is a useful start. Give each a **category**: refunds, stock, booking. Include cases where the right answer is no, or a model that always says yes will look great. Keep them in a file next to the prompt, so a change to one is reviewed beside the other.
-
-## Grade with code first
-
-[[scene: pick-a-grader]]
+Each question is a **case**. The thing that marks the answer is a **grader**. The simplest one is a line of Python: is the word we expect in the answer?
 
 ```python
-def grade(case, output):
-    return case["expect"] in output.lower()
+case = {"question": "Can I return opened brake pads?", "expect": "no"}
 ```
 
-Code graders are fast, free and repeatable. Use them for amounts, ids and valid JSON. Still, read a grader as suspiciously as the model. This one accepts "not refundable" when it expects "refundable".
+Write it now.
 
-[[scene: flattering-grader]]
+[[exercise: first-grader]]
 
-## Compare with a baseline
+The best cases come from real complaints. 20 to 50 of them is a useful start. Include some where the right answer is no, or an assistant that always says yes will look great.
 
-82% means little alone. Keep the results of the version in production, the **baseline**, and run every change against the same cases.
+## Marks by subject
+
+Give every case a **category**, such as refunds or stock. A school report gives a mark for each subject, not one mark for everything, and for the same reason.
+
+[[exercise: build-score]]
+
+## Compare with last time
+
+Is 82% good? You cannot tell. Keep the marks of the version you use today. That is the **baseline**, and every new version is compared with it.
 
 <details class="predict"><summary>Predict: a new prompt scores 26 of 30 against a baseline of 23 of 30. Do you ship it?</summary>
 
-Not yet. Look per category. One can fall while the total rises, and a wrong refund answer may cost more than several better stock answers are worth.
+Not yet. One category can fall while the total rises, and a wrong refund answer may cost more than several better stock answers are worth.
 
 </details>
 
 [[scene: per-category]]
 
+A category that got worse is a **regression**. One is enough to stop and look.
+
 [[exercise: build-eval]]
 
-## Noise
+## One answer can flip
 
-The same model on the same input can answer differently twice.
+The same model, asked the same thing twice, can answer differently.
 
 [[scene: noise]]
 
-So a small drop is a reason to read the case, not proof of damage. A small gain is not proof of progress. Run cases several times, or add cases where it matters. A strict gate that sometimes fails on chance costs minutes. A loose one passes real bugs.
+So when a small category drops by one, read that case before blaming the prompt. Run it a few times. Adding more cases makes one flip matter less.
 
-## Check the judge
+## Graders make mistakes too
 
-A model judge is one more model, with its own mistakes.
+Your warm-up grader has a hole. Expect "refundable", and it also passes "**not** refundable", because one is inside the other.
+
+[[scene: flattering-grader]]
+
+Read a grader as suspiciously as you read the model.
+
+## When code cannot decide
+
+Code can check a price or a yes. It cannot easily check whether an answer is polite. For that you can ask a second model, the **judge**, with written instructions for what passes.
+
+[[scene: pick-a-grader]]
+
+A judge is one more model, so test it. Mark some answers yourself and count how often it agrees with you.
 
 [[scene: check-judge]]
 
-Disagreements usually mean the rubric is vague. Check again when the judge's model or prompt changes.
-
-Judges also have biases. Comparing two answers, many favour a position, such as whichever came first. Ask twice with the order swapped, and count a win only if both agree. Some favour longer answers, so look for that in your labels.
+Judges can have a habit, called a bias. Shown two answers, many favour whichever came first. So ask twice with the order swapped, and count a win only if the same answer wins both times.
 
 ## Where it breaks
 
-- **Failed calls vanish.** Skip timeouts and the version that crashes most looks best. A crash is a fail.
-- **The set goes stale.** Customers ask about e-bike batteries and no case does. Add every new failure.
-- **You tune to the set.** Hold some cases back.
-- **The grader is wrong.** Read passing outputs too.
-- **The baseline moves.** If each slightly worse run becomes the new baseline, quality slides with every gate passing.
+- **Crashed cases vanish.** Skip them and the version that crashes most looks best. A crash is a fail.
+- **The exam goes stale.** Customers start asking about e-bike batteries and no case does. Add every new failure.
+- **You study for the exam.** Edit the prompt until all cases pass and it may only know those cases. Keep some hidden.
+- **The baseline slides.** If each slightly worse run becomes the new baseline, quality falls with every check passing.
 
-Now find out why Spoke's scores look so good.
+Spoke's own graders say everything is fine. Customers disagree.
 
 [[exercise: debug-grader]]

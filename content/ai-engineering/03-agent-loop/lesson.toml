@@ -6,11 +6,32 @@ objectives = [
     "Turn bad arguments and failing tools into results the model can recover from",
     "Find the unsafe assumptions in an AI-written agent",
 ]
+needs = ["start-here/03-talking-to-services", "ai-engineering/01-llm-call"]
 sources = [
     "https://developers.openai.com/api/docs/guides/function-calling",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
     "https://www.anthropic.com/engineering/building-effective-agents",
 ]
+
+[[term]]
+name = "tool"
+meaning = "A function of yours that the model is allowed to ask for, such as looking up stock."
+
+[[term]]
+name = "tool call"
+meaning = "The model's request to run a tool: a name and the arguments, like a filled-in order slip. Nothing has run yet."
+
+[[term]]
+name = "agent"
+meaning = "A model in a loop: it asks for a tool, your code runs it, the model reads the result, until it has an answer."
+
+[[term]]
+name = "step limit"
+meaning = "The most times your code will call the model for one question, like a cap on redials."
+
+[[term]]
+name = "idempotency key"
+meaning = "A ticket number sent with a request, so that sending it twice still does the job once."
 
 [[quiz]]
 id = "who-runs"
@@ -57,14 +78,36 @@ answer = 1
 why = "The loop ends only when the model stops asking. A limit is the one stop that does not depend on the model behaving."
 
 [[exercise]]
+slug = "first-call"
+kind = "build"
+title = "Warm-up: answer one tool call"
+minutes = 8
+hints = [
+    "Look at the worked example in the brief. It does the same three moves with a different function.",
+    "The function to run is tools[name]. Give it the arguments with two stars: tools[name](**arguments).",
+    "Save that as result, then return a dict with role \"tool\", tool_call_id set to call[\"id\"], and content set to json.dumps(result).",
+]
+
+[[exercise]]
+slug = "safe-call"
+kind = "build"
+title = "When a call goes wrong"
+minutes = 12
+hints = [
+    "Run the check and read the name in the first failing test. It says which thing went wrong. Fix that one, then run it again.",
+    "An unknown name can be caught with an if before anything runs. The other problems raise an exception, so they need try and except.",
+    "Three guards in order: return early if name is not in tools. Put json.loads in a try (catch TypeError and ValueError) and check the result is a dict. Put the tool call in a try with except Exception as e, and include e in the message.",
+]
+
+[[exercise]]
 slug = "build-loop"
 kind = "build"
 title = "Write the tool loop"
-minutes = 25
+minutes = 18
 hints = [
-    "One turn is: call the model, append its message, then either return the text or handle each entry in tool_calls. Do that at most max_steps times.",
-    "Put the work for one call in a helper that always returns a string. Everything that can go wrong there (unknown name, bad JSON, the tool raising) returns a string too.",
-    "for step in range(max_steps): after appending the reply, return if it has no tool_calls. Otherwise append one tool message per call. On the last step the message content is an error saying the limit was reached, and the tool is not run. After the loop, raise StepLimitError.",
+    "Open agent.py and write one turn first, without a loop: call the model, append its reply, return reply[\"content\"] if it has no tool_calls. Run the check.",
+    "Wrap that in for step in range(max_steps). After appending a reply with calls, append one tool message for each call, using run_call for the content.",
+    "When step == max_steps - 1, do not call run_call: use an error: string as the content. After the for loop ends, raise StepLimitError.",
 ]
 
 [[exercise]]
@@ -72,3 +115,8 @@ slug = "review-agent"
 kind = "review"
 title = "Review an AI-written booking agent"
 minutes = 20
+hints = [
+    "Start at the bottom, in handle. Follow one customer message and ask: what could make this run forever, and who else can see this list?",
+    "Now read book_repair. Ask where each value in the booking came from, and what happens if the service is slow but did the work.",
+    "Look at what the model is told when a tool raises. Is it true?",
+]

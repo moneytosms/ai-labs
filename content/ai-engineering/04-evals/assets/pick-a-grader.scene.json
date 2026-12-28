@@ -6,8 +6,8 @@
     {"id": "out", "shape": "icon", "icon": "chat", "x": 10, "y": 130, "w": 150, "h": 120, "label": "output"},
     {"id": "code", "shape": "icon", "icon": "gear", "x": 330, "y": 20, "w": 150, "h": 120, "label": "code grader", "color": "blue"},
     {"id": "judge", "shape": "icon", "icon": "robot", "x": 330, "y": 250, "w": 150, "h": 120, "label": "model judge", "color": "teal"},
-    {"id": "fact", "shape": "icon", "icon": "price-tag", "x": 630, "y": 20, "w": 180, "h": 120, "label": "amount, id, JSON"},
-    {"id": "tone", "shape": "icon", "icon": "speech", "x": 630, "y": 250, "w": 180, "h": 120, "label": "tone, faithful?"}
+    {"id": "fact", "shape": "icon", "icon": "price-tag", "x": 630, "y": 20, "w": 180, "h": 120, "label": "price, yes or no"},
+    {"id": "tone", "shape": "icon", "icon": "speech", "x": 630, "y": 250, "w": 180, "h": 120, "label": "polite? clear?"}
   ],
   "edges": [
     {"id": "a", "from": "out", "to": "code", "label": "first choice"},

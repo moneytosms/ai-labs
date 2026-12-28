@@ -6,11 +6,36 @@ objectives = [
     "Fix graders that report a better score than the model deserves",
     "Judge whether a score difference is signal or noise",
 ]
+needs = ["ai-engineering/01-llm-call"]
 sources = [
     "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
     "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "https://arxiv.org/abs/2306.05685",
 ]
+
+[[term]]
+name = "eval"
+meaning = "A repeatable exam for your assistant: the same questions, marked the same way, after every change."
+
+[[term]]
+name = "case"
+meaning = "One exam question, with what a good answer must contain."
+
+[[term]]
+name = "grader"
+meaning = "Whatever marks an answer pass or fail. It can be a few lines of code or another model."
+
+[[term]]
+name = "baseline"
+meaning = "The marks of the version you use today, kept so a new version has something to beat."
+
+[[term]]
+name = "regression"
+meaning = "Something that used to work and now works worse."
+
+[[term]]
+name = "judge"
+meaning = "A second model asked to mark the first one's answer, like a colleague checking your work."
 
 [[quiz]]
 id = "average-hides"
@@ -57,14 +82,36 @@ answer = 1
 why = "A judge is a model with its own errors and biases. Agreement with human labels is the measurement, and the disagreements show what to fix in its instructions."
 
 [[exercise]]
+slug = "first-grader"
+kind = "build"
+title = "Warm-up: your first grader"
+minutes = 6
+hints = [
+    "You need Python's in operator, which asks whether one string is inside another.",
+    "\"Yes\" and \"yes\" are different strings. Lower-case both before comparing.",
+    "return expected.lower() in output.lower()",
+]
+
+[[exercise]]
+slug = "build-score"
+kind = "build"
+title = "Score each category"
+minutes = 12
+hints = [
+    "Start with the worked example in the brief. Make a dict, then loop over the cases, one at a time.",
+    "For each case, make sure its category has {\"passed\": 0, \"total\": 0} (dict.setdefault does that), then add 1 to total before asking for an answer.",
+    "Put answer(case[\"question\"]) and grade(case, output) inside try. Add 1 to passed only if grade returned True. In except Exception, do nothing.",
+]
+
+[[exercise]]
 slug = "build-eval"
 kind = "build"
-title = "Build an eval that compares to a baseline"
-minutes = 20
+title = "Catch the category that got worse"
+minutes = 12
 hints = [
-    "score makes one pass over the cases and keeps two counts per category: passed and total. Count the case in total before doing anything that can fail.",
-    "Wrap both the answer call and the grade call in try. find_regressions loops over the categories of the baseline, not of the new run, and never looks at an overall number.",
-    "For each name in baseline: if it is missing from current, or current passed / total is lower than baseline passed / total, include it. Return the names sorted.",
+    "Loop over the categories in baseline, not in current: that is where a missing one shows up.",
+    "A pass rate is passed / total. Collect a name if current does not have it, or its rate there is lower than in baseline.",
+    "worse = []; for name, before in baseline.items(): if name not in current or current[name][\"passed\"] / current[name][\"total\"] < before[\"passed\"] / before[\"total\"]: worse.append(name). Return sorted(worse).",
 ]
 
 [[exercise]]
@@ -73,7 +120,7 @@ kind = "debug"
 title = "Fix graders that flatter the model"
 minutes = 20
 hints = [
-    "Each of the four functions has one bug. For each, write down an input where a person would disagree with its verdict.",
-    "Think about: text that contains a word while saying the opposite, what happens to a case that raises, which position the new answer is always shown in, and two ways of writing one number.",
-    "Match the negated forms before the plain word. A crash counts in the total as a fail. Ask the judge twice with the answers swapped and require the same winner. Remove commas and compare numbers, not strings.",
+    "Run the check and read only the first failing test: its name and message say which function is wrong. Fix one function, run again.",
+    "For each function, find an input where you would disagree with its verdict. Think about: a word inside its own opposite, what happens to a case that raises, which position the new answer is always shown in, and two ways to write one number.",
+    "Look for the three refusal phrases before the plain word. A crash counts in the total as a fail. Call judge twice with the answers swapped and require the same winner both times. Remove the commas from both sides before comparing numbers.",
 ]

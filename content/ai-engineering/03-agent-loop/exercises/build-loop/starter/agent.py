@@ -1,5 +1,7 @@
 """Spoke's tool-calling loop."""
 
+from calls import run_call  # noqa: F401  runs one call for you
+
 
 class StepLimitError(Exception):
     """The model was still asking for tools after max_steps calls."""

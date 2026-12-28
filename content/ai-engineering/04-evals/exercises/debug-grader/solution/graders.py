@@ -2,15 +2,15 @@
 
 import re
 
-REFUSAL = re.compile(r"\b(?:not |non-|isn't )refundable\b")
+REFUSALS = ("not refundable", "non-refundable", "isn't refundable")
 
 
 def states_refund(output: str, refundable: bool) -> bool:
     """Does the answer give the expected refund verdict?"""
     text = output.lower()
-    if REFUSAL.search(text):
+    if any(phrase in text for phrase in REFUSALS):
         return not refundable
-    return refundable and re.search(r"\brefundable\b", text) is not None
+    return refundable and "refundable" in text
 
 
 def pass_rate(cases: list[dict], answer, grade) -> float:

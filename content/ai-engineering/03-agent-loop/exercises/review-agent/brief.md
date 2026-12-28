@@ -4,7 +4,18 @@ A colleague asked a model for "an agent that checks stock and books repairs". It
 
 [[scene: the-setup]]
 
-Read `booking_agent.py`. Do not run it. `TOOLS` (the schemas sent to the model) and `SYSTEM` live elsewhere and are not under review. `customer_id` comes from the logged-in session. The booking service accepts an `Idempotency-Key` header.
+A review is reading code and writing down what would go wrong. Read `booking_agent.py`. Do not run it. `TOOLS` (the schemas sent to the model) and `SYSTEM` live elsewhere and are not under review. `customer_id` comes from the logged-in session. The booking service accepts an `Idempotency-Key` header.
+
+The file has five parts, in order: calling the model, three tools, a function that picks the tool, and `handle`, which is the loop you just wrote.
+
+One worked example, from a different file:
+
+```python
+1  def refund(args):
+2      api.post("/refunds", json={"amount": args["amount"]})
+```
+
+A good finding: line 2, "the model chooses the refund amount, so anyone can talk it into a large one".
 
 There are **5 real flaws**. Each can cost money, expose a customer or mislead one. Style is not a flaw.
 
@@ -16,3 +27,5 @@ file = "booking_agent.py"
 line = 12
 why = "What goes wrong, for whom."
 ```
+
+**Done** when the check says 5 of 5 flaws found. Two findings that match nothing are allowed, so guess when unsure.
