@@ -1,0 +1,96 @@
+{
+  "title": "What the design has to serve",
+  "caption": "The pieces you have to connect, and the two things you cannot exceed. How they connect is your design.",
+  "width": 880,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "shop",
+      "shape": "frame",
+      "x": 20,
+      "y": 20,
+      "w": 400,
+      "h": 180,
+      "label": "Each of 40 shops",
+      "color": "ink"
+    },
+    {
+      "id": "mech",
+      "shape": "icon",
+      "x": 50,
+      "y": 70,
+      "w": 160,
+      "h": 110,
+      "label": "3 mechanics",
+      "color": "blue",
+      "icon": "mechanic"
+    },
+    {
+      "id": "desk",
+      "shape": "icon",
+      "x": 240,
+      "y": 70,
+      "w": 160,
+      "h": 110,
+      "label": "2 front desk",
+      "color": "blue",
+      "icon": "clerk"
+    },
+    {
+      "id": "book",
+      "shape": "icon",
+      "x": 500,
+      "y": 50,
+      "w": 170,
+      "h": 120,
+      "label": "2,000 pages\nshared",
+      "color": "teal",
+      "icon": "book"
+    },
+    {
+      "id": "own",
+      "shape": "icon",
+      "x": 700,
+      "y": 50,
+      "w": 170,
+      "h": 120,
+      "label": "shop records\nprivate",
+      "color": "orange",
+      "icon": "database"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 60,
+      "y": 270,
+      "w": 160,
+      "h": 110,
+      "label": "the model",
+      "color": "ink",
+      "icon": "robot"
+    },
+    {
+      "id": "money",
+      "shape": "icon",
+      "x": 360,
+      "y": 270,
+      "w": 160,
+      "h": 110,
+      "label": "$8,000/month",
+      "color": "green",
+      "icon": "wallet"
+    },
+    {
+      "id": "time",
+      "shape": "icon",
+      "x": 660,
+      "y": 270,
+      "w": 160,
+      "h": 110,
+      "label": "20 s at most",
+      "color": "red",
+      "icon": "stopwatch"
+    }
+  ],
+  "edges": []
+}

@@ -1,0 +1,70 @@
+{
+  "title": "The booking assistant and what it talks to",
+  "caption": "The model can be slow, wrong or down. What the customer sees in each case is yours to design.",
+  "width": 880,
+  "height": 420,
+  "nodes": [
+    {
+      "id": "cust",
+      "shape": "icon",
+      "x": 20,
+      "y": 160,
+      "w": 160,
+      "h": 110,
+      "label": "Customer",
+      "color": "blue",
+      "icon": "customer"
+    },
+    {
+      "id": "app",
+      "shape": "icon",
+      "x": 350,
+      "y": 160,
+      "w": 180,
+      "h": 130,
+      "label": "web app\n20 workers",
+      "color": "ink",
+      "icon": "server"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "x": 690,
+      "y": 30,
+      "w": 170,
+      "h": 130,
+      "label": "model\n2 s or 40 s",
+      "color": "orange",
+      "icon": "robot"
+    },
+    {
+      "id": "db",
+      "shape": "icon",
+      "x": 690,
+      "y": 270,
+      "w": 170,
+      "h": 130,
+      "label": "bookings",
+      "color": "teal",
+      "icon": "database"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "cust",
+      "to": "app",
+      "label": "chat"
+    },
+    {
+      "id": "m",
+      "from": "app",
+      "to": "model"
+    },
+    {
+      "id": "d",
+      "from": "app",
+      "to": "db"
+    }
+  ]
+}
