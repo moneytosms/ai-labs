@@ -38,6 +38,10 @@ meaning = "A guest list. Only what is named gets in."
 name = "redact"
 meaning = "To black out a secret before writing something down."
 
+[[term]]
+name = "least privilege"
+meaning = "Give each part only the access its job needs, like a cleaner with a key to one room, not the whole building."
+
 [[quiz]]
 id = "why"
 prompt = "Why can't a model reliably ignore instructions inside a document it was asked to read?"
@@ -125,7 +129,7 @@ kind = "review"
 title = "Review the invoice agent"
 minutes = 20
 hints = [
-  "Look at main and process first to see the order of events, then follow each value that came out of the model.",
+  "Start in process: it shows the order of events. Then follow each value that came out of the model.",
   "Check these four places: what goes into the prompt, how a file name is built, how a web address is checked, and what happens right before money moves.",
   "The five: the key in the system message, the path built from po_number, the domain check, pay() accepting anything, and trusting reply['approved'].",
 ]
