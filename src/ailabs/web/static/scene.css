@@ -1,0 +1,176 @@
+@font-face {
+  font-family: "Excalifont";
+  src: url("fonts/Excalifont-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Marker colors on a whiteboard. Each one is at least 4.5:1 against the paper. */
+:root {
+  --sketch-paper: #fbfbf8;
+  --sketch-grid: #cfd2cb;
+  --sketch-ink: #23272b;
+  --sketch-blue: #0f67a8;
+  --sketch-green: #2c7a3f;
+  --sketch-red: #b92f45;
+  --sketch-orange: #a84b12;
+  --sketch-teal: #07776f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sketch-paper: #1a1d1c;
+    --sketch-grid: #3a403e;
+    --sketch-ink: #e6e8e3;
+    --sketch-blue: #6fbaf0;
+    --sketch-green: #7fd08c;
+    --sketch-red: #ff8f9b;
+    --sketch-orange: #f4a062;
+    --sketch-teal: #52cfc0;
+  }
+}
+
+/* --- shapes, shared with anything drawn by sketch() ----------------------- */
+
+.sk-ink { --c: var(--sketch-ink); }
+.sk-blue { --c: var(--sketch-blue); }
+.sk-green { --c: var(--sketch-green); }
+.sk-red { --c: var(--sketch-red); }
+.sk-orange { --c: var(--sketch-orange); }
+.sk-teal { --c: var(--sketch-teal); }
+
+.sk { --back: var(--sketch-paper); }
+.sk-note,
+.sk-tinted { --back: color-mix(in srgb, var(--c) 14%, var(--sketch-paper)); }
+.sk-fill-ink { --back: color-mix(in srgb, var(--sketch-ink) 14%, var(--sketch-paper)); }
+.sk-fill-blue { --back: color-mix(in srgb, var(--sketch-blue) 14%, var(--sketch-paper)); }
+.sk-fill-green { --back: color-mix(in srgb, var(--sketch-green) 14%, var(--sketch-paper)); }
+.sk-fill-red { --back: color-mix(in srgb, var(--sketch-red) 14%, var(--sketch-paper)); }
+.sk-fill-orange { --back: color-mix(in srgb, var(--sketch-orange) 14%, var(--sketch-paper)); }
+.sk-fill-teal { --back: color-mix(in srgb, var(--sketch-teal) 14%, var(--sketch-paper)); }
+
+.sk-stroke {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sk-fill { fill: var(--back); stroke: none; }
+.sk-level .sk-fill { fill: color-mix(in srgb, var(--c) 30%, var(--sketch-paper)); }
+.sk-base { fill: var(--sketch-paper); stroke: none; }
+.sk-hatch {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: calc(1.4px * var(--pen, 1));
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.sk-art .sk-stroke {
+  stroke: var(--sketch-ink);
+  stroke-width: calc(1.7px * var(--pen, 1));
+}
+.sk-icon { display: block; width: 100%; height: 100%; }
+
+/* --- inside a scene ------------------------------------------------------- */
+
+.sk text {
+  font: 17px Excalifont, "Comic Sans MS", cursive;
+  fill: var(--sketch-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.sk text.sk-colored { fill: var(--c); }
+.sk text.sk-start { text-anchor: start; }
+
+.sk .sk-marker .sk-stroke {
+  stroke: var(--c);
+  stroke-width: 11;
+  opacity: 0.22;
+}
+.sk-ink .sk-marker { --c: var(--sketch-orange); }
+.sk.sk-edge .sk-marker .sk-stroke { stroke-width: 13; opacity: 0.3; }
+.sk-changed .sk-stroke { stroke-width: 3; }
+.sk-dot { fill: var(--sketch-orange); stroke: var(--sketch-paper); stroke-width: 2; }
+.sk-edge-label rect { fill: var(--sketch-paper); }
+.sk-off { display: none; }
+
+/* --- the player ----------------------------------------------------------- */
+
+.scene-player {
+  margin: 1.5rem 0;
+  color: var(--sketch-ink);
+  min-width: 0;
+}
+.scene-player :focus-visible,
+.scene-player:focus-visible {
+  outline: 2px dashed var(--sketch-blue);
+  outline-offset: 3px;
+}
+
+.scene-stage {
+  overflow-x: auto;
+  border: 1px solid var(--sketch-grid);
+  border-radius: 10px;
+  background: var(--sketch-paper) radial-gradient(var(--sketch-grid) 1px, transparent 1.4px) 0 0 /
+    20px 20px;
+}
+/* Never shrink text below about 12px: scroll sideways instead. */
+.scene-stage svg {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  min-width: calc(var(--w) * 0.72px);
+  max-width: calc(var(--w) * 1px);
+  height: auto;
+}
+
+.scene-caption,
+.scene-captions p {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.scene-player > .scene-caption { margin-top: 0.75rem; }
+.scene-captions { display: grid; margin: 0.75rem 0; }
+.scene-captions p { grid-area: 1 / 1; }
+.scene-ghost { visibility: hidden; }
+
+.scene-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.scene-controls button {
+  font: 0.95rem system-ui, sans-serif;
+  color: var(--sketch-ink);
+  background: transparent;
+  cursor: pointer;
+}
+.scene-back,
+.scene-play,
+.scene-next {
+  min-height: 2.5rem;
+  min-width: 4.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sketch-grid);
+  border-radius: 8px;
+}
+.scene-controls button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+
+.scene-dots { display: flex; flex-wrap: wrap; }
+.scene-dot {
+  width: 1.75rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+}
+.scene-dot::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--sketch-ink);
+  border-radius: 50%;
+}
+.scene-dot[aria-current]::before { background: var(--sketch-ink); }
