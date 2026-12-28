@@ -33,6 +33,14 @@ meaning = "The most times your code will call the model for one question, like a
 name = "idempotency key"
 meaning = "A ticket number sent with a request, so that sending it twice still does the job once."
 
+[[term]]
+name = "JSON"
+meaning = 'A plain-text format for data: {"sku": "CHAIN-10"} is an object with one key and one value.'
+
+[[term]]
+name = "system message"
+meaning = "The first message in the history, where you give the model its standing instructions. Also called the system prompt."
+
 [[quiz]]
 id = "who-runs"
 prompt = "A model reply contains a tool call for book_repair. What has happened so far?"

@@ -14,4 +14,4 @@ find_regressions(baseline, current)   # ["refunds"]
 - A category in the baseline that is missing now counts as worse. A new category does not.
 - How much the others improved makes no difference.
 
-**Done** when every test passes. Then, if you have a model set up, `lab run build-eval` tries it for real: the first run saves `baseline.json`, and later runs tell you what got worse.
+**Done** when every test passes. Then, if you have a model set up, `lab run build-eval` tries it for real: the first run saves `baseline.json` (the marks as JSON, a plain-text data format), and later runs tell you what got worse.

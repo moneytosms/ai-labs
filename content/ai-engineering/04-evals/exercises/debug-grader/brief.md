@@ -1,6 +1,6 @@
 # Fix graders that flatter the model
 
-Spoke's eval says the new prompt is the best yet. Customers disagree. A debug exercise is code that runs but gives wrong answers. The graders in `graders.py` are the suspects: each of the four functions has one bug.
+Spoke's eval says the new prompt is the best yet. Customers disagree. A debug exercise is code that runs but gives wrong answers. The graders in `graders.py` are the suspects. The four functions hide five bugs between them.
 
 Fix one function at a time: run the check, read the first failure, change the code, run it again.
 

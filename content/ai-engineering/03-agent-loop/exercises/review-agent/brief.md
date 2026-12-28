@@ -4,9 +4,9 @@ A colleague asked a model for "an agent that checks stock and books repairs". It
 
 [[scene: the-setup]]
 
-A review is reading code and writing down what would go wrong. Read `booking_agent.py`. Do not run it. `TOOLS` (the schemas sent to the model) and `SYSTEM` live elsewhere and are not under review. `customer_id` comes from the logged-in session. The booking service accepts an `Idempotency-Key` header.
+A review is reading code and writing down what would go wrong. Read `booking_agent.py`. Do not run it. `TOOLS` (the schemas sent to the model) and `SYSTEM` live elsewhere and are not under review. `customer_id` comes from the logged-in session. The booking service accepts an `Idempotency-Key` header, an extra labelled line sent with each request, like a ticket number written on the envelope.
 
-The file has five parts, in order: calling the model, three tools, a function that picks the tool, and `handle`, which is the loop you just wrote.
+The file is `booking_agent.py`. It has five parts, in order: calling the model, three tools, a function that picks the tool, and `handle`, the loop you just wrote, which is last.
 
 One worked example, from a different file:
 
@@ -17,7 +17,9 @@ One worked example, from a different file:
 
 A good finding: line 2, "the model chooses the refund amount, so anyone can talk it into a large one".
 
-There are **5 real flaws**. Each can cost money, expose a customer or mislead one. Style is not a flaw.
+There are **5 real flaws**. A line is a flaw if it can cost the shop money, show one customer another's data, or tell a customer something false. Style is not a flaw.
+
+Line numbers: run `cat -n booking_agent.py`, or read the gutter in your editor.
 
 Record each in `answer.toml`:
 

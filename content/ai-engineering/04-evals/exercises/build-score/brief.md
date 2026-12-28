@@ -6,7 +6,7 @@ One grader marks one answer. Now mark the whole exam, subject by subject, in `ev
 
 - `cases`: a list of dicts, each with `category`, `question` and `expect`
 - `answer(question)`: returns the assistant's text
-- `grade(case, output)`: returns `True` or `False`. Like your warm-up grader, but it receives the whole case
+- `grade(case, output)`: returns `True` or `False`. Your warm-up took `(output, expected)`. This one takes `(case, output)`: the case first, then the answer text
 
 It returns how many passed, and how many there were, in each category:
 

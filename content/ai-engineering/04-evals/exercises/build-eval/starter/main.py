@@ -22,6 +22,9 @@ CASES = [
 ]
 
 
+REPLIES: list[str] = []  # one entry per answer the endpoint sent back
+
+
 def answer(question: str) -> str:
     key = os.environ.get("LAB_API_KEY", "")
     response = httpx.post(
@@ -38,8 +41,17 @@ def answer(question: str) -> str:
     )
     response.raise_for_status()
     text = response.json()["choices"][0]["message"]["content"]
+    REPLIES.append(text)
     print(f"{question} -> {text}")
     return text
+
+
+def answer_or_report(question: str) -> str:
+    try:
+        return answer(question)
+    except Exception as error:
+        print(f"FAILED {question} -> {error!r}")
+        raise
 
 
 def grade(case: dict, output: str) -> bool:
@@ -48,8 +60,10 @@ def grade(case: dict, output: str) -> bool:
 
 
 if __name__ == "__main__":
-    results = score(CASES, answer, grade)
+    results = score(CASES, answer_or_report, grade)
     print(json.dumps(results, indent=2))
+    if not REPLIES:
+        sys.exit("no answer from the model endpoint: check LAB_BASE_URL, LAB_MODEL and the server. No baseline saved.")
     saved = Path("baseline.json")
     if not saved.exists():
         saved.write_text(json.dumps(results))

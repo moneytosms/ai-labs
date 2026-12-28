@@ -11,6 +11,8 @@ In each case, return a string that starts with `error:` and says what happened. 
 | `arguments` names a parameter the tool does not take | that parameter's name |
 | the tool raises | the exception's message |
 
+The `arguments` key can be missing from the call altogether, not only hold a bad value. Handle that too.
+
 One guard, as an example of the shape:
 
 ```python
