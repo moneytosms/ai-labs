@@ -86,6 +86,8 @@ def verify_path(course: Course) -> list[str]:
     for n, lesson in enumerate(course.path):
         late = [need for need in lesson.needs if need in ids[n:]]
         problems += [f"{lesson.id}: needs {need}, which comes later" for need in late]
+        unknown = [need for need in lesson.needs if need not in ids]
+        problems += [f"{lesson.id}: needs {need}, which does not exist" for need in unknown]
     return problems
 
 

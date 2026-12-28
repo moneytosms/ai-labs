@@ -4,7 +4,7 @@ AI Labs is a local course for learning AI engineering, software engineering, sys
 
 It is written for someone who can write basic Python (functions, lists, dictionaries). Nothing else is assumed: no HTTP, no AI, and no system design.
 
-<!-- Screenshot of the course map will go here. -->
+![The course map: four stages of hand-drawn stops, one per lesson](docs/map.png)
 
 ## What a lesson is like
 
@@ -62,8 +62,6 @@ lab doctor
    - `system-design/02-designing-for-failure`
    - `forward-deployed/02-untrusted-input`
    - `forward-deployed/01-scoping`
-
-Not every lesson is in `content/` yet. The three `start-here` lessons plus `ai-engineering/01-llm-call` and `ai-engineering/02-retrieval` are still pending.
 
 ## Your workspace and syncing
 

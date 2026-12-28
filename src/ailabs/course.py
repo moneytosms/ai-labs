@@ -138,7 +138,7 @@ def load_course(root: Path | None = None) -> Course:
     known = {lesson.id: lesson for lesson in course.lessons}
     try:
         stages = [
-            Stage(s["title"], s["summary"], [known[i] for i in s["lessons"] if i in known])
+            Stage(s["title"], s["summary"], [known[i] for i in s["lessons"]])
             for s in _read(file)["stage"]
         ]
     except KeyError as e:

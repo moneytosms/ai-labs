@@ -357,13 +357,13 @@ def _next_step(course: Course, lesson: Lesson, exercise: Exercise) -> dict | Non
         return {"url": f"/exercise/{nxt.id}", "title": nxt.title}
     if lesson.quiz:
         return {"url": f"/lesson/{lesson.id}#quiz", "title": "Quiz"}
-    path = course.path
-    if lesson in path:
-        lesson_index = path.index(lesson)
-        if lesson_index + 1 < len(path):
-            nxt = path[lesson_index + 1]
-            return {"url": f"/lesson/{nxt.id}", "title": nxt.title}
-    return None
+    nxt = _next_lesson(course, lesson)
+    return {"url": f"/lesson/{nxt.id}", "title": nxt.title} if nxt else None
+
+
+def _next_lesson(course: Course, lesson: Lesson) -> Lesson | None:
+    after = course.path[course.path.index(lesson) + 1 :]
+    return after[0] if after else None
 
 
 def _wide_board(course: Course, events: list[dict], art: dict) -> dict:
@@ -604,6 +604,7 @@ def create_app(course: Course) -> FastAPI:
             if need in known and not progress.lesson_done(known[need], events)
         ]
         context = {"lesson": lesson, "line": line, "theory": theory, "missing": missing}
+        context["next_lesson"] = _next_lesson(course, lesson)
         return page(request, "lesson.html", **context)
 
     @app.get("/lesson/{track}/{name}/assets/{file:path}")

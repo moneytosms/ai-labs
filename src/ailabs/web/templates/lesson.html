@@ -22,6 +22,9 @@
     <h2 id="quiz">Quiz</h2>
     {{ parts.quiz(lesson.quiz) }}
     {% endif %}
+    {% if next_lesson %}
+    <p class="actions"><a class="button primary" href="/lesson/{{ next_lesson.id }}">Next lesson: {{ next_lesson.title }}</a></p>
+    {% endif %}
     {% if lesson.sources %}
     <h2>Sources</h2>
     <ul class="sources">{% for url in lesson.sources %}<li><a href="{{ url }}" rel="noreferrer">{{ url }}</a></li>{% endfor %}</ul>

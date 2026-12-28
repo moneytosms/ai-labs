@@ -566,3 +566,12 @@ def test_scene_captions_are_escaped(course, tmp_path):
     scene = {"steps": [{"say": "<b>bold</b>"}]}
     (tmp_path / "assets" / "x.scene.json").write_text(json.dumps(scene))
     assert "&lt;b&gt;" in server._scene(replace(lesson, path=tmp_path), "x")
+
+
+def test_lesson_page_links_to_the_next_lesson(course, ws):
+    first = course.lessons[0]
+    second = replace(first, id="demo/02-more", title="More adding")
+    longer = Course([replace(course.tracks[0], lessons=[first, second])])
+    client = TestClient(create_app(longer), base_url="http://127.0.0.1")
+    assert "Next lesson: More adding" in client.get(f"/lesson/{first.id}").text
+    assert "Next lesson:" not in client.get(f"/lesson/{second.id}").text
