@@ -1,7 +1,9 @@
 """The gate: prove that content is well formed and every exercise really works."""
 
 import json
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -25,6 +27,8 @@ MIN_VISUALS = 3
 MAX_WARMUP_MINUTES = 10
 TERMS = (3, 7)
 THEORY_WORDS = (500, 1100)
+RUN_BLOCK = re.compile(r"^```python run[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+RUN_TIMEOUT = 10
 
 
 def verify_lesson(lesson: Lesson) -> list[str]:
@@ -76,6 +80,33 @@ def verify_lesson(lesson: Lesson) -> list[str]:
     if not animated:
         problems.append("needs at least one scene with steps")
     return [f"{lesson.id}: {p}" for p in problems]
+
+
+def verify_run_blocks(lesson: Lesson) -> list[str]:
+    """Every ```python run block must run cleanly on its own, as a reader would run it."""
+    if not (lesson.path / "theory.md").is_file():
+        return []
+    problems = []
+    for n, code in enumerate(RUN_BLOCK.findall(lesson.theory), 1):
+        with tempfile.TemporaryDirectory(prefix="ailabs-run-") as tmp:
+            (Path(tmp) / "block.py").write_text(code)
+            try:
+                run = subprocess.run(
+                    [sys.executable, "block.py"],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                    timeout=RUN_TIMEOUT,
+                )
+            except subprocess.TimeoutExpired:
+                problems.append(
+                    f"{lesson.id}: python run block {n} runs longer than {RUN_TIMEOUT} seconds"
+                )
+                continue
+        if run.returncode:
+            error = "\n".join(run.stderr.strip().splitlines()[-5:])
+            problems.append(f"{lesson.id}: python run block {n} fails:\n{error}")
+    return problems
 
 
 def verify_path(course: Course) -> list[str]:
@@ -145,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     exercises = [ex for lesson in lessons for ex in lesson.exercises]
     problems = verify_path(course) + [p for lesson in lessons for p in verify_lesson(lesson)]
+    problems += [p for lesson in lessons for p in verify_run_blocks(lesson)]
     with ThreadPoolExecutor(max_workers=4) as pool:
         for found in pool.map(verify_exercise, exercises):
             problems += found

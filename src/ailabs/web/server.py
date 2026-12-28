@@ -95,6 +95,27 @@ def _highlight(code: str, lang: str, _attrs: str = "") -> str:
 
 
 MARKDOWN = MarkdownIt("commonmark", {"html": True, "highlight": _highlight}).enable("table")
+_default_fence = MARKDOWN.renderer.rules["fence"]
+
+
+def _fence(tokens, idx, options, env) -> str:
+    """A ```python run fence becomes an editable Python block, run in the browser by runner.js."""
+    if tokens[idx].info.split() != ["python", "run"]:
+        return _default_fence(tokens, idx, options, env)
+    code = str(escape(tokens[idx].content.rstrip("\n")))
+    return (
+        '<div class="runner" data-runner>'
+        f'<textarea aria-label="Python code" spellcheck="false">{code}</textarea>'
+        '<div class="runner-bar">'
+        '<button type="button" data-run>Run</button>'
+        '<button type="button" data-reset>Reset</button>'
+        "</div>"
+        '<pre class="runner-out" role="status" hidden></pre>'
+        "</div>\n"
+    )
+
+
+MARKDOWN.renderer.rules["fence"] = _fence
 
 
 def render_markdown(text: str) -> Markup:

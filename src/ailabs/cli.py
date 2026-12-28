@@ -199,6 +199,7 @@ _PREDICT_BLOCK = (
 )
 _BLOCK_RE = re.compile(rf"(?P<code>{_CODE_BLOCK})|(?P<predict>{_PREDICT_BLOCK})", re.M | re.S)
 _CODE_BLOCK_RE = re.compile(_CODE_BLOCK, re.M | re.S)
+_RUN_FENCE_RE = re.compile(r"^```python run[ \t]*$", re.M)
 _PREDICT_PREFIX_RE = re.compile(r"^\s*predict\s*:\s*", re.I)
 
 
@@ -234,7 +235,7 @@ def _expand(lesson: Lesson, text: str) -> str:
         pos = 0
         for match in _CODE_BLOCK_RE.finditer(part):
             pieces.append(expand_plain(part[pos : match.start()]))
-            pieces.append(match.group(0))
+            pieces.append(_RUN_FENCE_RE.sub("```python", match.group(0)))
             pos = match.end()
         pieces.append(expand_plain(part[pos:]))
         return "".join(pieces)
@@ -244,7 +245,7 @@ def _expand(lesson: Lesson, text: str) -> str:
     for match in _BLOCK_RE.finditer(text):
         parts.append(expand_plain(text[pos : match.start()]))
         if match.group("code") is not None:
-            parts.append(match.group("code"))
+            parts.append(_RUN_FENCE_RE.sub("```python", match.group("code")))
         else:
             question = html.unescape(match.group("summary")).strip()
             question = _PREDICT_PREFIX_RE.sub("", question)

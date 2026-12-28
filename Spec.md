@@ -200,6 +200,8 @@ Nobody should meet an idea before it has been explained.
   ```
 - Has a `## Where it breaks` section with real failure modes.
 
+A fence opened with ```` ```python run ```` is a runnable block: the reader edits the code and runs it, and the output shows under it. It runs in the browser with Pyodide on the web app and on the static site. Pyodide loads on the first Run click, each Run starts with fresh globals, and a run over 10 seconds is stopped. Every such block must run cleanly on its own; the gate checks this with the normal interpreter. Keep each one short and self-contained. Use plain ```` ```python ```` for code that should not run.
+
 ## Engine
 
 Python 3.11+, one package `ailabs` in `src/`, installed with uv. FastAPI, Jinja and plain JS with no frontend build step.
@@ -262,7 +264,7 @@ Motion explains or responds, never decorates: scenes play, strokes draw themselv
 
 The progress sidebar on lesson and exercise pages is hidden by default at all widths. Clicking "Progress" in the top bar slides in a drawer from the left with every stage and lesson, pastel icon tiles, thin progress bars, done/total counts, and the current lesson expanded to show its exercises and quiz.
 
-`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code and hints. Nothing runs there; "done" marks and sidebar/card counts stay in the browser (`localStorage` key `ai-labs-done`). No solutions.
+`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code and hints. No solutions. Exercise checks run only locally, but `python run` blocks run in the browser. "done" marks and sidebar/card counts stay in the browser (`localStorage` key `ai-labs-done`).
 
 Nothing is locked: the path suggests an order and never blocks. Game feel stops at the stage cards, completion states and the streak.
 
