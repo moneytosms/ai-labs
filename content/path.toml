@@ -1,0 +1,38 @@
+# The suggested order. Each lesson may rely only on lessons above it.
+
+[[stage]]
+title = "Find your feet"
+summary = "How the labs work, how a model writes, and how programs talk to each other."
+lessons = [
+    "start-here/01-your-first-lab",
+    "start-here/02-how-models-write",
+    "start-here/03-talking-to-services",
+]
+
+[[stage]]
+title = "Build an assistant"
+summary = "Give a model a memory, the right facts, and tools it can use."
+lessons = [
+    "ai-engineering/01-llm-call",
+    "ai-engineering/02-retrieval",
+    "ai-engineering/03-agent-loop",
+]
+
+[[stage]]
+title = "Make it trustworthy"
+summary = "Prove that it works, and spot what is wrong with code that looks right."
+lessons = [
+    "software-engineering/02-tests-that-catch",
+    "software-engineering/01-reading-ai-code",
+    "ai-engineering/04-evals",
+]
+
+[[stage]]
+title = "Run it for real"
+summary = "Handle crowds, outages, hostile input and a real customer."
+lessons = [
+    "system-design/01-capacity-and-cost",
+    "system-design/02-designing-for-failure",
+    "forward-deployed/02-untrusted-input",
+    "forward-deployed/01-scoping",
+]

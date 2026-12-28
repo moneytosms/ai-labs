@@ -13,6 +13,7 @@ from ailabs.course import (
     EXERCISE_MARK,
     SCENE_MARK,
     ContentError,
+    Course,
     Exercise,
     Lesson,
     load_course,
@@ -21,6 +22,8 @@ from ailabs.scenes import icon_problems, load_scene, scene_problems
 
 MIN_QUIZ = 3
 MIN_VISUALS = 3
+MAX_WARMUP_MINUTES = 10
+TERMS = (3, 7)
 THEORY_WORDS = (500, 1100)
 
 
@@ -36,8 +39,14 @@ def verify_lesson(lesson: Lesson) -> list[str]:
             problems.append(f"{q.id}: answer is not an option")
     if not lesson.objectives:
         problems.append("needs objectives")
+    if not TERMS[0] <= len(lesson.terms) <= TERMS[1]:
+        problems.append(f"needs {TERMS[0]} to {TERMS[1]} [[term]] entries")
     if not lesson.exercises:
         problems.append("needs exercises")
+    else:
+        first = lesson.exercises[0]
+        if first.kind not in ("build", "debug") or first.minutes > MAX_WARMUP_MINUTES:
+            problems.append(f"the first exercise must be a {MAX_WARMUP_MINUTES} minute warm-up")
     if not (lesson.path / "theory.md").is_file():
         return [f"{lesson.id}: {p}" for p in [*problems, "theory.md is missing"]]
     words = len(lesson.theory.split())
@@ -67,6 +76,17 @@ def verify_lesson(lesson: Lesson) -> list[str]:
     if not animated:
         problems.append("needs at least one scene with steps")
     return [f"{lesson.id}: {p}" for p in problems]
+
+
+def verify_path(course: Course) -> list[str]:
+    """Nobody may be asked to know something the path has not taught yet."""
+    ids = [lesson.id for lesson in course.path]
+    placed = {lesson.id for stage in course.stages for lesson in stage.lessons}
+    problems = [f"{i}: not placed in path.toml" for i in ids if i not in placed]
+    for n, lesson in enumerate(course.path):
+        late = [need for need in lesson.needs if need in ids[n:]]
+        problems += [f"{lesson.id}: needs {need}, which comes later" for need in late]
+    return problems
 
 
 def verify_exercise(exercise: Exercise) -> list[str]:
@@ -122,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No lesson {e}. Known: {', '.join(x.id for x in course.lessons) or 'none'}")
         return 1
     exercises = [ex for lesson in lessons for ex in lesson.exercises]
-    problems = [p for lesson in lessons for p in verify_lesson(lesson)]
+    problems = verify_path(course) + [p for lesson in lessons for p in verify_lesson(lesson)]
     with ThreadPoolExecutor(max_workers=4) as pool:
         for found in pool.map(verify_exercise, exercises):
             problems += found
