@@ -876,23 +876,6 @@ export async function mountScene(element, scene) {
     edges.map((e, i) => [e.id, buildEdge(edgeLayer, labelLayer, e, curves[i])]),
   );
 
-  // Track which frames enclose each node so active children keep their frame undimmed.
-  const frameContains = Object.fromEntries(
-    frames.map((f) => [
-      f.id,
-      scene.nodes
-        .filter(
-          (n) =>
-            n.id !== f.id &&
-            f.x <= n.x &&
-            n.x + n.w <= f.x + f.w &&
-            f.y <= n.y &&
-            n.y + n.h <= f.y + f.h,
-        )
-        .map((n) => n.id),
-    ]),
-  );
-
   // Labels may sit inside a frame, but not on its name or its border.
   const placed = [
     ...solids,
@@ -987,12 +970,6 @@ export async function mountScene(element, scene) {
   back.textContent = "Back";
   next.textContent = "Next";
   const stepCount = html("span", { class: "scene-step-count" }, controls);
-  const dotBar = html("div", { class: "scene-dots" }, controls);
-  const dots = steps.map((_, i) => {
-    const dot = button("scene-dot", dotBar, () => goTo(i));
-    dot.setAttribute("aria-label", `Step ${i + 1} of ${steps.length}`);
-    return dot;
-  });
   controls.append(expand.button);
 
   let current = 0;
@@ -1020,30 +997,12 @@ export async function mountScene(element, scene) {
     const present = (id) => !(shownAt[id] > i);
     const marked = (id) => step.highlight?.includes(id) ?? false;
 
-    const involved = new Set([
-      ...(step.show ?? []),
-      ...(step.highlight ?? []),
-      ...(step.flow ?? []),
-      ...Object.keys(step.label ?? {}),
-    ]);
-    for (const edge of edges) {
-      if (involved.has(edge.id)) {
-        involved.add(edge.from);
-        involved.add(edge.to);
-      }
-    }
-    for (const f of frames) {
-      if (frameContains[f.id].some((childId) => involved.has(childId))) involved.add(f.id);
-    }
-    const dimActive = involved.size > 0;
-
     for (const node of scene.nodes) {
       const view = nodeViews[node.id];
       const text = labelAt(node, i);
       const changed = i > 0 && text !== labelAt(node, i - 1);
       view.setLabel(text);
       view.g.classList.toggle("sk-off", !present(node.id));
-      view.g.classList.toggle("sk-dim", dimActive && present(node.id) && !involved.has(node.id));
       view.marker.classList.toggle("sk-off", !marked(node.id));
       view.underline.classList.toggle("sk-off", !changed);
       if (!moving) continue;
@@ -1060,11 +1019,8 @@ export async function mountScene(element, scene) {
     for (const edge of edges) {
       const view = edgeViews[edge.id];
       const flowing = step.flow?.includes(edge.id) ?? false;
-      const dim = dimActive && present(edge.id) && !involved.has(edge.id);
       view.g.classList.toggle("sk-off", !present(edge.id));
       view.label.classList.toggle("sk-off", !present(edge.id));
-      view.g.classList.toggle("sk-dim", dim);
-      view.label.classList.toggle("sk-dim", dim);
       view.marker.classList.toggle("sk-off", !marked(edge.id));
       view.dot.classList.toggle("sk-off", !flowing);
       if (!moving) continue;
@@ -1078,10 +1034,6 @@ export async function mountScene(element, scene) {
 
     if (caption.textContent !== step.say) caption.textContent = step.say;
     stepCount.textContent = `Step ${i + 1} of ${steps.length}`;
-    dots.forEach((dot, k) => {
-      if (k === i) dot.setAttribute("aria-current", "step");
-      else dot.removeAttribute("aria-current");
-    });
     back.setAttribute("aria-disabled", i === 0);
     next.setAttribute("aria-disabled", i === steps.length - 1);
     updateScrollState();

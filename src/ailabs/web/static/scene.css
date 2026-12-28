@@ -130,13 +130,6 @@
 .sk-edge-label rect { fill: var(--sketch-paper); }
 .sk-off { display: none; }
 
-.sk-node,
-.sk-edge,
-.sk-edge-label {
-  transition: opacity 0.25s ease;
-}
-.sk-dim { opacity: 0.55; }
-
 /* --- frameless scene player ----------------------------------------------- */
 
 body.scene-open { overflow: hidden; }
@@ -211,10 +204,8 @@ body.scene-open { overflow: hidden; }
 
 .scene-footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
+  flex-direction: column;
+  gap: 12px;
   padding: 14px 0 0;
   border-top: 1px solid var(--scene-line);
   background: transparent;
@@ -222,16 +213,15 @@ body.scene-open { overflow: hidden; }
 
 .scene-still-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
 }
 
 .scene-captions {
   display: grid;
-  flex: 1 1 340px;
+  width: 100%;
   min-width: 0;
 }
 .scene-captions p { grid-area: 1 / 1; }
@@ -241,10 +231,13 @@ body.scene-open { overflow: hidden; }
 .scene-captions p {
   margin: 0;
   color: var(--sketch-ink);
-  font: 600 1.08rem/1.45 var(--font-ui, system-ui);
+  font: 600 19px/1.45 var(--font-ui, system-ui);
 }
 .scene-still-bar .scene-caption {
-  flex: 1 1 340px;
+  width: 100%;
+}
+.scene-still-bar .scene-expand {
+  align-self: flex-end;
 }
 
 .scene-controls {
@@ -252,7 +245,7 @@ body.scene-open { overflow: hidden; }
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  flex: 0 1 auto;
+  width: 100%;
 }
 .scene-controls button,
 .scene-expand {
@@ -268,7 +261,7 @@ body.scene-open { overflow: hidden; }
   gap: 6px;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.scene-player .scene-controls button:hover:not([aria-disabled="true"]):not(.scene-dot),
+.scene-player .scene-controls button:hover:not([aria-disabled="true"]),
 .scene-player .scene-expand:hover {
   border-color: var(--sketch-green);
   color: var(--sketch-green);
@@ -298,47 +291,20 @@ body.scene-open { overflow: hidden; }
 }
 
 .scene-step-count {
-  font: 600 0.9rem/1 var(--font-ui, system-ui);
+  font: 600 0.92rem/1 var(--font-ui, system-ui);
   font-variant-numeric: tabular-nums;
   color: var(--scene-muted);
   white-space: nowrap;
-  padding: 0 4px;
-}
-
-.scene-dots {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0;
-}
-.scene-controls .scene-dot {
-  min-width: 20px;
-  height: 40px;
-  padding: 0 2px;
-  border: 0;
-  background: transparent;
-  border-radius: 6px;
-}
-.scene-dot::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: light-dark(rgba(34, 40, 42, 0.22), rgba(232, 236, 234, 0.26));
-  transition: width 0.15s ease, background-color 0.15s ease;
-}
-.scene-dot:hover::before {
-  background: light-dark(rgba(34, 40, 42, 0.45), rgba(232, 236, 234, 0.5));
-}
-.scene-dot[aria-current]::before {
-  width: 18px;
-  background: var(--sketch-green);
+  padding: 0 6px;
 }
 
 .scene-expand {
   min-height: 40px;
   padding: 0 12px;
   flex: none;
+}
+.scene-controls .scene-expand {
+  margin-left: auto;
 }
 .scene-expand svg { display: block; width: 15px; height: 15px; }
 .scene-player:not(.is-fullscreen) .icon-close { display: none; }
@@ -393,28 +359,22 @@ body.scene-open { overflow: hidden; }
 
 @media (max-width: 640px) {
   .scene-footer { gap: 10px; padding-top: 12px; }
-  .scene-caption,
-  .scene-captions p { font-size: 1.0625rem; }
-  .scene-controls { width: 100%; gap: 5px; }
+  .scene-controls { width: 100%; gap: 6px; }
   .scene-controls button,
   .scene-expand { font-size: 0.86rem; }
   .scene-back,
   .scene-play,
   .scene-next { min-width: 0; padding: 0 11px; }
   .scene-controls .scene-play { min-width: 66px; }
-  .scene-step-count { margin-left: auto; padding: 0 2px; font-size: 0.82rem; }
-  .scene-dots { display: none; }
+  .scene-step-count { margin-left: auto; padding: 0 2px; font-size: 0.84rem; }
+  .scene-controls .scene-expand { margin-left: 0; }
   .scene-expand { padding: 0 10px; min-width: 40px; }
   .scene-expand span { display: none; }
   .scene-player.is-fullscreen { padding: 12px 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sk-node,
-  .sk-edge,
-  .sk-edge-label,
   .scene-stage-wrap::before,
   .scene-stage-wrap::after,
   .scene-controls button,
-  .scene-expand,
-  .scene-dot::before { transition: none !important; }
+  .scene-expand { transition: none !important; }
 }
