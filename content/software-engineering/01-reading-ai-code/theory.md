@@ -1,105 +1,112 @@
 # Reading AI code
 
-An agent wrote the job that pulls Spoke's parts orders. Small functions, type hints, green
-tests. Merged the same day. Now a mechanic is waiting on brake pads that the supplier shipped
-against an order Spoke never recorded.
+An AI wrote the program that copies Spoke's parts orders from the supplier. It looked tidy and
+its tests passed. Weeks later a mechanic is waiting for brake pads that were shipped against
+an order Spoke never recorded.
 
-Clean style is what a model produces most reliably, so it tells you almost nothing. The bugs
-live in what the code assumes about the world.
+Tidy code is what a model produces most easily, so tidiness tells you little. Bugs live in
+what the code assumes: that things work, stay still and arrive as expected.
 
-## Five questions
+To **review** code is to question those assumptions, one at a time.
 
-Read once for what the code means to do. Then go over it five more times.
+## Start with failure
 
-[[scene: five-questions]]
+Python reports a failure by raising an **exception**. `try` and `except` catch it so the
+program can carry on. Carrying on is where trouble starts.
 
-## Failure: where does control go?
+<details class="predict"><summary>Predict: a nightly job saves each row of a stock file inside try/except, then marks the file as imported. What happens to a row that fails?</summary>
 
-<details class="predict"><summary>Predict: a stock import saves each row inside try/except, logs failures, then marks the file as imported. What happens to a row that fails?</summary>
-
-It is gone. The file is marked done, so nothing reads that row again, and the job reports
-success. The only trace is a warning that nobody reads on Sunday.
+It is gone. The file is marked done, so nothing reads that row again. The only trace is a
+message nobody reads.
 
 </details>
 
 [[scene: swept-under]]
 
-Follow each `except` to what happens next. A cursor, offset or "done" flag must move only
-after the work it stands for has succeeded.
+So follow every `except` and ask: what does the program claim afterwards? Is it still true?
 
-Some failures never raise. `httpx` returns a 503 as an ordinary response until you call
-`raise_for_status()`.
+[[exercise: first-fix]]
 
-## Time: which clock, which unit?
+One failure raises nothing at all. When a service answers 503, `httpx` hands you that answer
+like any other, until you call `raise_for_status()`.
 
-Python has naive datetimes (no zone) and aware ones.
+## Then: who else holds this?
 
-[[scene: lost-zone]]
+A **cache** saves an answer so it need not be fetched again. Each saved answer has a label,
+its **key**, and a lifetime, after which it is fetched afresh.
 
-Look also for seconds mixed with milliseconds, and timestamps used as if they were unique.
-
-## Concurrency: who else is running this?
-
-Slow cron jobs overlap themselves. Web servers run requests in parallel. For every "look,
-then act" pair, ask what happens if someone acts in between.
-
-```python
-if not db.execute("SELECT 1 FROM bookings WHERE slot = ?", (slot,)).fetchone():
-    db.execute("INSERT INTO bookings (slot) VALUES (?)", (slot,))  # two callers get here
-```
-
-[[scene: double-booking]]
-
-A unique index plus `ON CONFLICT` moves the check into the database, where it is atomic.
-
-## Trust: who can write this value?
-
-Supplier data is not yours.
-
-[[scene: paste-or-placeholder]]
-
-The same goes for shell commands and file paths.
-
-## Check the other side
-
-Generated code calls APIs from memory. A study of code-generating models found them
-recommending packages that were never published.
-
-[[scene: ghost-package]]
-
-More often the API exists and behaves differently: a page limit, an exclusive filter, a token
-you were meant to follow. Read the docs for every call that matters. A fake written from the
-same wrong assumption will pass.
-
-## Your turn
-
-Trace one record from where it enters to where it is stored. Note every place it can be
-dropped, duplicated or changed. Then do the same for one exception.
-
-[[exercise: review-sync]]
-
-## Shared state
-
-<details class="predict"><summary>Predict: a cache stores a dict and returns it. One caller applies a discount by editing that dict. What does the next caller see?</summary>
-
-The discounted price. Both hold the same object, so there is no "their copy".
-
-</details>
+A Python dict you return is not a copy. The caller gets the very same object.
 
 [[scene: shared-quote]]
 
-One wrong cache entry is repeated to everyone until it expires. Ask what is in the key, what
-gets stored, who can change it, and when it dies.
+`copy.deepcopy(price)` makes a separate copy, including the lists and dicts inside it.
+
+So ask of a cache: what is in the key, what gets saved, who can change it, when does it expire?
 
 [[exercise: debug-cache]]
 
+## Time: whose clock?
+
+UTC is the world's reference time. A Python time that carries its zone is called *aware*.
+One without a zone is *naive*: digits with no place attached.
+
+[[scene: lost-zone]]
+
+Check units too. Seconds and milliseconds look the same in code.
+
+## Two at once
+
+A **database** keeps tables of rows. You talk to it in SQL: `SELECT` looks rows up, `INSERT`
+adds one.
+
+Programs often run twice at the same moment: a timer starts a new run while the last is still
+going, or two requests arrive together. Look at this:
+
+```python
+if not db.execute("SELECT 1 FROM bookings WHERE slot = ?", (slot,)).fetchone():
+    db.execute("INSERT INTO bookings (slot) VALUES (?)", (slot,))
+```
+
+It reads "book the slot if it is free".
+
+[[scene: double-booking]]
+
+This is a **race**. The fix is to let the database do both in one step. A *unique index* tells
+it never to accept two rows with the same slot.
+
+## Trust: who wrote this value?
+
+The `?` above is a placeholder: the value travels separately from the SQL. Gluing text into
+the SQL instead lets whoever wrote that text write part of your command.
+
+[[scene: paste-or-placeholder]]
+
+## Check the other side
+
+A model writes calls from memory. It may expect a service to send everything at once when it
+sends one page at a time, or invent a package that does not exist.
+
+[[scene: ghost-package]]
+
+Open the documentation for every call that matters.
+
+## Put it together
+
+Read once to learn what the code means to do. Then follow one record, here one order, from
+arrival to storage, asking five questions.
+
+[[scene: five-questions]]
+
+Two words you will meet: a **bookmark** (or cursor) remembers how far a job got, and a
+**webhook** is a message the supplier sends when an order changes.
+
+[[exercise: review-sync]]
+
 ## Where it breaks
 
-- **The questions find assumptions, not wrong requirements.** Code can handle every failure
-  and still charge the wrong tax.
-- **Large diffs defeat review.** Ask for smaller changes rather than skimming big ones.
-- **Asking the author model to review itself** can repeat its assumptions. Verify each claim
-  against the code and the docs.
-- **Races rarely reproduce.** Passing a hundred times proves little. You find them by reading.
-- **False alarms cost trust.** A finding names the input or timing that breaks and what goes
-  wrong. Otherwise it is a question.
+- **Questions find bad assumptions, not wrong rules.** Code can handle every failure and still
+  charge the wrong tax.
+- **Huge changes defeat review.** Ask for smaller ones.
+- **A model reviewing its own code** can repeat its assumptions. Check what it claims.
+- **Races rarely show up in testing.** You find them by reading.
+- **False alarms cost trust.** Name the input or timing that breaks, and what goes wrong.

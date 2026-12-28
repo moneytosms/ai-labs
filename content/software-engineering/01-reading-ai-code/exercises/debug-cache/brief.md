@@ -13,5 +13,7 @@ Fix `PriceCache`. It must behave like this:
 - A failed supplier call raises (`httpx.HTTPStatusError` for a non-2xx status, or the
   transport error itself) and leaves nothing in the cache.
 
-Before you change anything, read `get` once and write down what it assumes about its inputs,
-about failure, about time and about who else holds the data.
+**Where to start.** Read `get` from top to bottom. Run the check before changing anything: each
+failing test is named after one behaviour in the list above. Fix one, run again.
+
+You are done when the check shows **11 passed**.

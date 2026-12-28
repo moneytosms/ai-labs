@@ -1,12 +1,13 @@
 title = "Reading AI code"
 summary = "Review code by what it assumes about the world, not by how clean it looks."
-minutes = 60
+minutes = 65
 objectives = [
     "Review a change by asking what it assumes about input, failure, time, concurrency and trust",
     "Trace a record and an exception through a job and find where data is lost",
     "Check that an API behaves the way the code assumes",
     "Fix a cache that returns wrong, stale or shared data",
 ]
+needs = ["start-here/01-your-first-lab", "start-here/03-talking-to-services", "software-engineering/02-tests-that-catch"]
 sources = [
     "https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders",
     "https://docs.python.org/3/library/datetime.html#aware-and-naive-objects",
@@ -16,6 +17,34 @@ sources = [
     "https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen",
     "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
 ]
+
+[[term]]
+name = "review"
+meaning = "Reading someone else's code to find what will go wrong, before it does."
+
+[[term]]
+name = "exception"
+meaning = "Python's alarm: a line fails and jumps to the nearest except, like pulling the cord on a bus."
+
+[[term]]
+name = "database"
+meaning = "A program that keeps tables of rows safe on disk, like a filing cabinet many people share."
+
+[[term]]
+name = "cache"
+meaning = "A saved copy of an answer, like a phone number on a sticky note so you need not look it up again."
+
+[[term]]
+name = "bookmark"
+meaning = "A saved position, such as the time of the last order seen, so a job knows where to continue. Also called a cursor."
+
+[[term]]
+name = "race"
+meaning = "Two things running at once, where the result depends on which one gets there first."
+
+[[term]]
+name = "webhook"
+meaning = "A message another service sends to your program the moment something changes."
 
 [[quiz]]
 id = "cursor"
@@ -78,10 +107,15 @@ answer = 2
 why = "Style and self-written tests come from the same source as the code and can share its assumptions."
 
 [[exercise]]
-slug = "review-sync"
-kind = "review"
-title = "Find why orders go missing"
-minutes = 25
+slug = "first-fix"
+kind = "debug"
+title = "Make the import tell the truth"
+minutes = 8
+hints = [
+    "Look at the last line of import_rows. When is it reached, and what does it always say?",
+    "The except block knows a row failed, but nothing remembers it after the loop moves on.",
+    "Keep a yes or no variable: start it as True, change it inside except, and return it at the end.",
+]
 
 [[exercise]]
 slug = "debug-cache"
@@ -92,4 +126,15 @@ hints = [
     "Ask four things of the cache: what is in the key, what gets stored, who else holds it, and when it expires.",
     "Read get line by line: how the key is built, how age is compared, what happens to a reply before it is stored, and what each return hands out.",
     "The key leaves out an input. The limit and the clock use different units. An error reply reaches the store. Both returns share the stored object, including what is nested inside it.",
+]
+
+[[exercise]]
+slug = "review-sync"
+kind = "review"
+title = "Find why orders go missing"
+minutes = 25
+hints = [
+    "Start at run, near the bottom. Follow one order: fetched, saved, then the bookmark moves. What if a step fails?",
+    "Compare fetch_orders with supplier_api.md, line by line. Then look at every place a time is read or compared.",
+    "Look in five places: the request for orders, the SQL that builds a shop lookup, the late-order date check, the look-then-insert in save_order, and the except in run.",
 ]
