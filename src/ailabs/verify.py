@@ -17,9 +17,10 @@ from ailabs.course import (
     Lesson,
     load_course,
 )
-from ailabs.scenes import load_scene, scene_problems
+from ailabs.scenes import icon_problems, load_scene, scene_problems
 
 MIN_QUIZ = 3
+MIN_VISUALS = 3
 THEORY_WORDS = (500, 1100)
 
 
@@ -50,14 +51,21 @@ def verify_lesson(lesson: Lesson) -> list[str]:
     if placed != sorted(ex.id.split("/")[-1] for ex in lesson.exercises):
         problems.append(f"theory.md must place every exercise exactly once, found {placed}")
     scenes = SCENE_MARK.findall(lesson.theory)
-    if not scenes:
-        problems.append("theory.md needs at least one [[scene: name]]")
+    if len(scenes) < MIN_VISUALS:
+        problems.append(f"theory.md needs at least {MIN_VISUALS} [[scene: name]] visuals")
+    animated = 0
+    briefs = [ex.path / "brief.md" for ex in lesson.exercises]
+    scenes += [n for b in briefs if b.is_file() for n in SCENE_MARK.findall(b.read_text())]
     for name in scenes:
         try:
-            found = scene_problems(load_scene(lesson.path, name))
+            scene = load_scene(lesson.path, name)
+            animated += "steps" in scene
+            found = scene_problems(scene) or icon_problems(scene, lesson.path)
         except (OSError, json.JSONDecodeError) as e:
             found = [str(e)]
         problems += [f"scene {name}: {p}" for p in found]
+    if not animated:
+        problems.append("needs at least one scene with steps")
     return [f"{lesson.id}: {p}" for p in problems]
 
 

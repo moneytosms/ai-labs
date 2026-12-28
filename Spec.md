@@ -56,7 +56,8 @@ content/<track>/track.toml                  id, title, summary, order
 content/<track>/<NN-slug>/
   lesson.toml                               metadata, quiz, exercise list
   theory.md
-  assets/<name>.scene.json                  animated diagrams
+  assets/<name>.scene.json                  hand-drawn visuals
+  assets/icons/<name>.svg                   lesson's own illustrations, optional
   exercises/<slug>/
     brief.md                                what to do and why
     starter/                                copied into the workspace
@@ -108,7 +109,14 @@ The model answer for a design is `solution/design.md`. It is shown only after th
 
 ### Scenes
 
-A scene is a hand-drawn diagram that plays step by step, like someone sketching on a whiteboard while explaining. Place it with a line on its own: `[[scene: agent-loop]]`. Every lesson has at least one, showing the mechanism that words explain badly. Show something happening (a request, a retry, a queue filling), not a list in boxes.
+A scene is a hand-drawn diagram in the style of Excalidraw and draw.io. It is either **animated**, playing step by step like someone sketching while they explain, or a **still** figure. Place it with a line on its own, in `theory.md` or in a `brief.md`: `[[scene: agent-loop]]`.
+
+Every lesson has at least 3 in its theory, and at least one is animated. A reader who only looks at the visuals and captions should still get the idea.
+
+- **Animate** what happens over time: a request, a retry, a queue filling, a breaker opening.
+- **Draw a still** for what has structure: an architecture, a comparison, where a budget goes, the parts of a request, a decision.
+- Put each visual right beside the text it explains, then cut the words it replaced. Not a list in boxes, and never decoration.
+- Briefs get one when a picture makes the task clearer, such as the data flow around the function to write. It must not give the answer away.
 
 `assets/agent-loop.scene.json`:
 
@@ -128,7 +136,10 @@ A scene is a hand-drawn diagram that plays step by step, like someone sketching 
 }
 ```
 
-- Shapes: box, ellipse, diamond (decision), cylinder (storage), note (sticky note), text. Colors: ink, blue, green, red, orange, teal. Red means something failed, green means it worked; label it too, never color alone.
+- A still has no `steps` and a `caption` of up to 180 characters instead.
+- Shapes: box, ellipse, diamond (decision), cylinder (storage), note (sticky note), text, person, cloud (someone else's service), document, frame (a dashed boundary that may hold other nodes below its label), meter (a bar filled to `value`, 0 to 1, for shares and limits). Colors: ink, blue, green, red, orange, teal. Red means something failed, green means it worked; label it too, never color alone.
+- **Use pictures first.** `{"shape": "icon", "icon": "robot", ...}` places a hand-drawn illustration with its label underneath. Draw the real thing (a mechanic, a manual, a server on fire, a queue of bikes) and keep plain shapes for what has no picture. A visual made only of boxes and cylinders is not done.
+- The library is the `ICONS` list in `scenes.py`. If your lesson needs something that isn't there, draw it: `assets/icons/<name>.svg`, viewBox `0 0 100 100`, only `<path>` elements with a simple bold outline, back to front. `fill="currentColor"` on a path means it gets the node's color as a sketched fill; every path gets an ink outline. The player adds the wobble, so draw it clean.
 - `show`: elements that first appear at this step, drawn on stroke by stroke, and then stay. Anything never listed in a `show` is there from the start.
 - `highlight`: emphasized for this step only. `flow`: a dot travels along these edges. `label`: replaces a node's text from this step on.
 - `bend`: curves an edge sideways by that many pixels. Give a request and its reply the same positive bend and they curve apart.
@@ -138,7 +149,7 @@ A scene is a hand-drawn diagram that plays step by step, like someone sketching 
 ### The gate
 
 
-`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block, a valid scene and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
+`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block, enough valid scenes and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
 
 ### Theory rules
 
@@ -196,7 +207,9 @@ Exercise and lesson arguments accept a full id or any unique part of one. Exit c
 
 ### Look
 
-A whiteboard, in the spirit of Excalidraw and draw.io: dotted-grid canvas, wobbly hand-drawn strokes, sketched arrows, sticky notes. The home page is one big board with each track as a sketched flow of connected nodes. The sketch style is for diagrams, the map, exercise cards, headings and small accents. Long text and code stay in clean, readable type.
+The site is clean: a calm whiteboard with plenty of space, crisp readable type and very little chrome. The visuals are hand-drawn: every diagram, figure, animation and the course map uses the same Excalidraw-like sketch style. That contrast is the look. Page furniture (navigation, buttons, cards, headings, forms, code) is never sketchy.
+
+A lesson reads top to bottom as a simple rhythm: a few short paragraphs, a visual, something to do.
 
 Motion explains or responds, never decorates: scenes play, strokes draw themselves on, a node gets scribbled in when you pass. Everything respects reduced motion.
 
