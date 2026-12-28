@@ -16,7 +16,13 @@ from ailabs.course import Exercise
 TIMEOUT_SECONDS = 60
 MAX_STRAY_FINDINGS = 2
 MIN_REASON_CHARS = 15
+MAX_OTHER_FAILURES = 8
 GRADES = ("met", "partial", "missed")
+_CHAIN_SEPARATOR = re.compile(
+    r"^(?:The above exception was the direct cause of the following exception:"
+    r"|During handling of the above exception, another exception occurred:)$",
+    re.MULTILINE,
+)
 
 
 @dataclass(frozen=True)
@@ -35,7 +41,9 @@ class CheckResult:
         if len(parts) < 2:
             return self.output.strip()
         report = re.split(r"^={3,} .* ={3,}$", parts[1], flags=re.MULTILINE)[0]
-        return re.split(r"^_{3,} .+ _{3,}$", report, flags=re.MULTILINE)[1].strip()
+        block = re.split(r"^_{3,} .+ _{3,}$", report, flags=re.MULTILINE)[1].strip()
+        links = [link.strip() for link in _CHAIN_SEPARATOR.split(block) if link.strip()]
+        return links[-1] if links else block
 
 
 def check(exercise: Exercise, work_dir: Path) -> CheckResult:
@@ -75,9 +83,39 @@ def _check_tests(exercise: Exercise, work_dir: Path) -> CheckResult:
             return CheckResult(
                 False, f"Stopped after {TIMEOUT_SECONDS}s. Is there an endless loop?", output
             )
+    passed = process.returncode == 0
     lines = output.strip().splitlines()
     summary = lines[-1].strip("= ") if lines else "The tests produced no output"
-    return CheckResult(process.returncode == 0, summary, output)
+    details = [] if passed else _other_failures(output)
+    return CheckResult(passed, summary, output, details=details)
+
+
+def _other_failures(output: str) -> list[str]:
+    summary_parts = re.split(r"^={3,} short test summary info ={3,}$", output, flags=re.MULTILINE)
+    if len(summary_parts) < 2:
+        return []
+    names = []
+    for line in summary_parts[1].splitlines():
+        if not line.startswith("FAILED "):
+            continue
+        node = line.removeprefix("FAILED ").split(" - ", 1)[0].strip()
+        if "::" not in node:
+            continue
+        names.append(_readable_test_name(node.rsplit("::", 1)[1]))
+    others = names[1:]
+    if not others:
+        return []
+    lines = [f"Also failing: {name}" for name in others[:MAX_OTHER_FAILURES]]
+    extra = len(others) - MAX_OTHER_FAILURES
+    if extra > 0:
+        lines.append(f"and {extra} more failing")
+    return lines
+
+
+def _readable_test_name(test_name: str) -> str:
+    base, sep, param = test_name.partition("[")
+    words = base.removeprefix("test_").replace("_", " ").strip()
+    return f"{words} [{param}" if sep else words
 
 
 def _check_review(exercise: Exercise, work_dir: Path) -> CheckResult:
@@ -89,25 +127,37 @@ def _check_review(exercise: Exercise, work_dir: Path) -> CheckResult:
     if not isinstance(findings, list) or not all(isinstance(f, dict) for f in findings):
         return CheckResult(False, "answer.toml: write each finding under a [[finding]] heading")
 
-    found, vague, stray = set(), 0, 0
+    found, vague, stray = set(), [], []
     for finding in findings:
         hits = [i for i, flaw in enumerate(flaws) if _hits(finding, flaw)]
         if not hits:
-            stray += 1
+            stray.append(_where(finding))
         elif len(str(finding.get("why", "")).strip()) < MIN_REASON_CHARS:
-            vague += 1
+            vague.append(_where(finding))
         else:
             found.update(hits)
 
     details = [f"Found: {flaws[i]['title']}. {flaws[i]['why']}" for i in sorted(found)]
     if vague:
-        details.append(f"{vague} finding(s) are in the right place but don't say why it is wrong.")
-    if stray:
+        places = ", ".join(vague)
         details.append(
-            f"{stray} finding(s) don't match a planted flaw. {MAX_STRAY_FINDINGS} allowed."
+            f"{len(vague)} finding(s) are in the right place but don't say why it is wrong"
+            f" ({places})."
         )
-    passed = len(found) == len(flaws) and stray <= MAX_STRAY_FINDINGS
+    if stray:
+        places = ", ".join(stray)
+        details.append(
+            f"{len(stray)} finding(s) don't match a planted flaw ({places})."
+            f" {MAX_STRAY_FINDINGS} allowed."
+        )
+    passed = len(found) == len(flaws) and len(stray) <= MAX_STRAY_FINDINGS
     return CheckResult(passed, f"{len(found)} of {len(flaws)} flaws found", details=details)
+
+
+def _where(finding: dict) -> str:
+    file = finding.get("file") or "?"
+    line = finding.get("line")
+    return f"{file}:{'?' if line is None else line}"
 
 
 def _hits(finding: dict, flaw: dict) -> bool:
