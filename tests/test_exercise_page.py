@@ -168,7 +168,9 @@ def test_hints_render_inline_code(tmp_path):
     course = load_course(FIXTURE)
     lesson = course.lessons[0]
     ex = replace(lesson.exercises[0], hints=["Call `add(1, 2)` first."])
-    track = replace(course.tracks[0], lessons=[replace(lesson, exercises=[ex, *lesson.exercises[1:]])])
+    track = replace(
+        course.tracks[0], lessons=[replace(lesson, exercises=[ex, *lesson.exercises[1:]])]
+    )
     out = tmp_path / "site"
     build(Course([track]), out)
     page = (out / "exercise" / ex.id / "index.html").read_text()
