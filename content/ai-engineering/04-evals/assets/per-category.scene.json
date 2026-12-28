@@ -1,26 +1,26 @@
 {
   "title": "The total rises while refunds get worse",
   "width": 840,
-  "height": 420,
+  "height": 470,
   "nodes": [
-    {"id": "prompt", "shape": "box", "x": 30, "y": 170, "w": 170, "h": 80, "label": "Live prompt", "color": "blue"},
-    {"id": "refunds", "shape": "box", "x": 320, "y": 40, "w": 200, "h": 80, "label": "refunds\n9 of 10"},
-    {"id": "stock", "shape": "box", "x": 320, "y": 300, "w": 200, "h": 80, "label": "stock\n14 of 20"},
-    {"id": "total", "shape": "note", "x": 320, "y": 180, "w": 200, "h": 60, "label": "total: 23 of 30", "color": "orange"},
-    {"id": "gate", "shape": "diamond", "x": 610, "y": 140, "w": 210, "h": 140, "label": "any\nworse?"}
+    {"id": "prompt", "shape": "icon", "icon": "prompt", "x": 10, "y": 180, "w": 160, "h": 110, "label": "Live prompt", "color": "blue"},
+    {"id": "refunds", "shape": "icon", "icon": "receipt", "x": 300, "y": 20, "w": 180, "h": 130, "label": "refunds\n9 of 10"},
+    {"id": "stock", "shape": "icon", "icon": "package", "x": 300, "y": 320, "w": 180, "h": 130, "label": "stock\n14 of 20"},
+    {"id": "total", "shape": "icon", "icon": "chart-up", "x": 300, "y": 180, "w": 180, "h": 110, "label": "total 23 of 30", "color": "orange"},
+    {"id": "gate", "shape": "icon", "icon": "gate", "x": 660, "y": 170, "w": 160, "h": 130, "label": "any worse?"}
   ],
   "edges": [
-    {"id": "ask-refunds", "from": "prompt", "to": "refunds", "label": "10 cases"},
-    {"id": "ask-stock", "from": "prompt", "to": "stock", "label": "20 cases"},
-    {"id": "check-refunds", "from": "refunds", "to": "gate"},
-    {"id": "check-stock", "from": "stock", "to": "gate"}
+    {"id": "ar", "from": "prompt", "to": "refunds", "label": "10 cases"},
+    {"id": "as", "from": "prompt", "to": "stock", "label": "20 cases"},
+    {"id": "cr", "from": "refunds", "to": "gate"},
+    {"id": "cs", "from": "stock", "to": "gate"}
   ],
   "steps": [
-    {"say": "The baseline: what the live prompt scores on 30 cases, per category.", "show": ["ask-refunds", "ask-stock"], "flow": ["ask-refunds", "ask-stock"]},
-    {"say": "A friendlier prompt runs against the same 30 cases.", "flow": ["ask-refunds", "ask-stock"], "highlight": ["prompt"], "label": {"prompt": "New prompt"}},
+    {"say": "The baseline: what the live prompt scores on 30 cases, per category.", "show": ["ar", "as"], "flow": ["ar", "as"]},
+    {"say": "A friendlier prompt runs against the same 30 cases.", "flow": ["ar", "as"], "highlight": ["prompt"], "label": {"prompt": "New prompt"}},
     {"say": "Every stock question passes now.", "highlight": ["stock"], "label": {"stock": "stock 20 of 20\nbetter"}},
     {"say": "Refunds fall from 9 to 6.", "highlight": ["refunds"], "label": {"refunds": "refunds 6 of 10\nworse"}},
-    {"say": "The total still rises, from 23 to 26. A gate that reads only the total would ship this.", "highlight": ["total"], "label": {"total": "total: 26 of 30"}},
-    {"say": "So compare category by category. One drop fails the run and names where to look.", "show": ["check-refunds", "check-stock"], "flow": ["check-refunds", "check-stock"], "label": {"gate": "FAIL:\nrefunds"}}
+    {"say": "The total still rises, from 23 to 26. A gate that reads only the total would ship this.", "highlight": ["total"], "label": {"total": "total 26 of 30"}},
+    {"say": "So compare category by category. One drop fails the run and names where to look.", "show": ["cr", "cs"], "flow": ["cr", "cs"], "label": {"gate": "FAIL: refunds"}}
   ]
 }

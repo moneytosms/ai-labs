@@ -2,6 +2,8 @@
 
 Spoke wants every prompt change checked before it ships. Write two functions in `evals.py`.
 
+[[scene: eval-flow]]
+
 `score(cases, answer, grade)`
 
 - Each case is a dict with at least `category`, `question` and `expect`.

@@ -27,8 +27,8 @@ def _run(tools: dict, call: dict) -> str:
     if name not in tools:
         return f"error: unknown tool {name}"
     try:
-        arguments = json.loads(call["function"]["arguments"])
-    except json.JSONDecodeError as e:
+        arguments = json.loads(call["function"].get("arguments"))
+    except (TypeError, json.JSONDecodeError) as e:
         return f"error: arguments are not valid JSON: {e}"
     if not isinstance(arguments, dict):
         return "error: arguments must be a JSON object"

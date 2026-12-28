@@ -1,0 +1,18 @@
+{
+  "title": "A friendlier prompt gives a wrong refund answer",
+  "width": 820,
+  "height": 300,
+  "nodes": [
+    {"id": "mgr", "shape": "icon", "icon": "manager", "x": 10, "y": 20, "w": 160, "h": 120, "label": "Prompt editor", "color": "blue"},
+    {"id": "prompt", "shape": "icon", "icon": "prompt", "x": 10, "y": 170, "w": 160, "h": 110, "label": "be friendly"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 300, "y": 80, "w": 150, "h": 130, "label": "Assistant", "color": "teal"},
+    {"id": "cust", "shape": "icon", "icon": "customer", "x": 640, "y": 20, "w": 150, "h": 120, "label": "Customer", "color": "orange"},
+    {"id": "pads", "shape": "icon", "icon": "brake", "x": 640, "y": 170, "w": 150, "h": 120, "label": "opened pads", "color": "red"}
+  ],
+  "edges": [
+    {"id": "a", "from": "mgr", "to": "prompt"},
+    {"id": "b", "from": "prompt", "to": "model"},
+    {"id": "c", "from": "model", "to": "cust", "label": "\"sure, return them\""}
+  ],
+  "caption": "Five questions looked fine. The sixth kind, returns of opened brake pads, was never asked."
+}

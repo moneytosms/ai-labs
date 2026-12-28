@@ -1,0 +1,19 @@
+{
+  "title": "The model repeats what a customer typed",
+  "width": 840,
+  "height": 340,
+  "nodes": [
+    {"id": "cust", "shape": "icon", "icon": "attacker", "x": 10, "y": 30, "w": 150, "h": 120, "label": "Customer", "color": "red"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 230, "y": 30, "w": 150, "h": 120, "label": "Model", "color": "teal"},
+    {"id": "shield", "shape": "icon", "icon": "shield", "x": 470, "y": 30, "w": 150, "h": 120, "label": "Your code", "color": "blue"},
+    {"id": "charge", "shape": "icon", "icon": "receipt", "x": 690, "y": 30, "w": 150, "h": 120, "label": "charge 900", "color": "green"},
+    {"id": "db", "shape": "icon", "icon": "price-tag", "x": 640, "y": 210, "w": 180, "h": 120, "label": "price list: 900"}
+  ],
+  "edges": [
+    {"id": "a", "from": "cust", "to": "model", "label": "staff price: 1"},
+    {"id": "b", "from": "model", "to": "shield", "label": "price: 1", "dashed": true},
+    {"id": "c", "from": "shield", "to": "charge"},
+    {"id": "d", "from": "db", "to": "shield", "label": "look it up"}
+  ],
+  "caption": "A price in the arguments is only a claim. Your code ignores it and reads the real one."
+}

@@ -1,60 +1,72 @@
 # If you can't measure it, you can't change it safely
 
-Someone at Spoke "improved" the assistant's prompt to make it friendlier. They tried five questions, liked the answers and shipped it. A week later a shop manager noticed it was telling customers that opened brake pads could be returned. They cannot.
+Someone at Spoke made the assistant's prompt friendlier, tried five questions and shipped it. A week later a shop manager found it telling customers that opened brake pads could be returned. They cannot.
 
-Nobody was careless. Trying a few questions is how everyone starts. It just cannot see what you did not try.
+[[scene: friendly-prompt]]
+
+Trying a few questions is how everyone starts. It cannot see what you did not try.
 
 ## Start with real failures
 
-An **eval** is a set of inputs, a way to grade each output, and a score you can compare. You do not need thousands of cases. Around 20 to 50 taken from real failures is a useful start: the complaint about brake pads, the question it misread last month, the one a mechanic phrased oddly.
+An **eval** is a set of inputs, a way to grade each output, and a score you can compare.
 
-Give every case a **category**: refunds, stock, booking. Include cases where the right answer is no, or an eval will reward a model that always says yes.
+[[scene: eval-parts]]
+
+Around 20 to 50 cases from real failures is a useful start. Give each a **category**: refunds, stock, booking. Include cases where the right answer is no, or a model that always says yes will look great. Keep them in a file next to the prompt, so a change to one is reviewed beside the other.
 
 ## Grade with code first
+
+[[scene: pick-a-grader]]
 
 ```python
 def grade(case, output):
     return case["expect"] in output.lower()
 ```
 
-Code graders are fast, free and give the same verdict every time. Use them for amounts, ids, a required phrase, valid JSON, or which tool was called. But read them as suspiciously as the model: the one above accepts "not refundable" when it expects "refundable". A broken grader is worse than none, because you believe it.
+Code graders are fast, free and repeatable. Use them for amounts, ids and valid JSON. Still, read a grader as suspiciously as the model. This one accepts "not refundable" when it expects "refundable".
 
-Some qualities, such as tone or whether a summary is faithful, do not reduce to code. A second model can judge those against a written rubric.
+[[scene: flattering-grader]]
 
 ## Compare with a baseline
 
-A score of 82% means little alone. Keep the results of the version in production, the **baseline**, and run each change against the same cases.
+82% means little alone. Keep the results of the version in production, the **baseline**, and run every change against the same cases.
 
-[[scene: per-category]]
+<details class="predict"><summary>Predict: a new prompt scores 26 of 30 against a baseline of 23 of 30. Do you ship it?</summary>
 
-<details class="predict"><summary>Predict: the new prompt scores 85% against a baseline of 80%. Do you ship it?</summary>
-
-Not yet. Look per category. Stock questions can rise from 70% to 100% while refunds fall from 90% to 60%, and the total still goes up. Wrong refund answers cost more than the stock gain is worth.
-
-Fail the run if any category drops, then decide with the failing cases in front of you.
+Not yet. Look per category. One can fall while the total rises, and a wrong refund answer may cost more than several better stock answers are worth.
 
 </details>
+
+[[scene: per-category]]
 
 [[exercise: build-eval]]
 
 ## Noise
 
-Run the same model on the same input twice and you may get two different answers. With 10 cases in a category, one flip is 10 points. So a small drop is a reason to read the case, not proof of damage, and a small gain is not proof of progress.
+The same model on the same input can answer differently twice.
 
-Run each case several times, or add cases to the categories that matter. A strict gate will sometimes fail on chance. That costs you a few minutes of reading. A tolerance wide enough to never do that will also wave through real bugs.
+[[scene: noise]]
+
+So a small drop is a reason to read the case, not proof of damage. A small gain is not proof of progress. Run cases several times, or add cases where it matters. A strict gate that sometimes fails on chance costs minutes. A loose one passes real bugs.
 
 ## Check the judge
 
-A model judge is one more model. Label 30 or so outputs yourself, run the judge on them and count how often you agree. Read the disagreements: usually the rubric is vague. Do this again when you change the judge's model or prompt.
+A model judge is one more model, with its own mistakes.
 
-Judges have biases you can test for. When comparing two answers, many favour a position, such as whichever came first. Ask twice with the order swapped, and count a win only if both runs agree. They can also favour longer answers, so check for that in your labels.
+[[scene: check-judge]]
+
+Disagreements usually mean the rubric is vague. Check again when the judge's model or prompt changes.
+
+Judges also have biases. Comparing two answers, many favour a position, such as whichever came first. Ask twice with the order swapped, and count a win only if both agree. Some favour longer answers, so look for that in your labels.
 
 ## Where it breaks
 
-- **Failed calls vanish.** A timeout is skipped, the score is taken over the rest, and the version that crashes most looks best. A crash is a fail.
-- **The set goes stale.** Customers start asking about e-bike batteries and no case does. Add every new failure.
-- **You tune to the set.** Edit the prompt until all 30 pass and you may only have taught it those 30. Hold some cases back.
-- **The grader is wrong.** A sudden jump deserves the same suspicion as a sudden drop. Read passing outputs too.
+- **Failed calls vanish.** Skip timeouts and the version that crashes most looks best. A crash is a fail.
+- **The set goes stale.** Customers ask about e-bike batteries and no case does. Add every new failure.
+- **You tune to the set.** Hold some cases back.
+- **The grader is wrong.** Read passing outputs too.
 - **The baseline moves.** If each slightly worse run becomes the new baseline, quality slides with every gate passing.
+
+Now find out why Spoke's scores look so good.
 
 [[exercise: debug-grader]]
