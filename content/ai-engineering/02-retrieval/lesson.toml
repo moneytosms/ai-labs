@@ -1,0 +1,75 @@
+title = "Retrieval: find the right page first"
+summary = "Answer from the manual you fetched, cite it, and measure the fetching on its own."
+minutes = 60
+objectives = [
+  "Rank manual chunks by term scoring and say what embeddings add",
+  "Measure retrieval with recall@k before changing any prompt",
+  "Chunk without losing text and keep every source id attached to its own text",
+]
+sources = [
+  "https://lucene.apache.org/core/10_0_0/core/org/apache/lucene/search/similarities/BM25Similarity.html",
+  "https://developers.openai.com/api/docs/guides/embeddings",
+  "https://www.anthropic.com/engineering/contextual-retrieval",
+]
+
+[[quiz]]
+id = "measure"
+prompt = "The assistant quotes the wrong bike's torque value. What do you check first?"
+options = [
+  "Whether the right chunk was among those retrieved",
+  "Whether the system prompt says 'be accurate' firmly enough",
+  "Whether a lower temperature helps",
+]
+answer = 0
+why = "If the right text never reached the model, no prompt or setting can put it there. Check retrieval before the answer."
+
+[[quiz]]
+id = "recall"
+prompt = "A question has two relevant chunks. One of them appears in the top 3. What is recall@3 for that question?"
+options = ["1.0, because something relevant was found", "0.5", "0.33, one of three slots"]
+answer = 1
+why = "Recall is the share of the relevant chunks you retrieved: 1 of 2. 'Found at least one' is hit rate, and one in three slots is precision."
+
+[[quiz]]
+id = "lexical"
+prompt = "Where does term scoring such as BM25 usually beat embeddings?"
+options = [
+  "When the question uses different words from the manual",
+  "When the question is in another language",
+  "When an exact part number or model name matters",
+]
+answer = 2
+why = "Term scoring matches the exact token. Embeddings are good at paraphrase, but can treat 'E3' and 'E5' as nearly the same thing."
+
+[[quiz]]
+id = "absent"
+prompt = "No chunk answers the question. What should happen?"
+options = [
+  "Send the closest chunks and let the model work it out",
+  "Say it is not in the manuals",
+  "Answer from the model's general knowledge without saying so",
+]
+answer = 1
+why = "A close but wrong chunk invites a confident wrong answer with a citation on it. 'Not in the manuals' is a correct result."
+
+[[exercise]]
+slug = "build-search"
+kind = "build"
+title = "Search the manuals and score the search"
+minutes = 20
+hints = [
+  "Score each chunk against the query one term at a time. Two things should shrink a term's value: appearing in many chunks, and sitting in a long chunk.",
+  "For each chunk, count its tokens with collections.Counter. idf needs the number of chunks containing the term. Drop chunks that score 0, sort the rest, keep k ids.",
+  "idf = log(1 + (N - df + 0.5) / (df + 0.5)); score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * len / avg_len)). recall: for each case, len(found & relevant) / len(relevant), then the mean.",
+]
+
+[[exercise]]
+slug = "debug-chunker"
+kind = "debug"
+title = "The chunker that loses the torque value"
+minutes = 15
+hints = [
+  "Chunk the numbers 1 to 10 with size 4 and overlap 1. Write down by hand what you expect, then run it.",
+  "Check three things separately: where the next window starts, when the loop stops, and which list each id in the prompt came from.",
+  "Start each window size - overlap words after the last one; stop after the first window that reaches the end of the text, short or not; sort (score, chunk) pairs so an id travels with its text.",
+]

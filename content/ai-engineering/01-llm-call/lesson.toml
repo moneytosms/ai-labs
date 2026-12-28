@@ -1,0 +1,82 @@
+title = "An LLM call is just HTTP"
+summary = "The server remembers nothing, so your code owns the conversation, the failures and the bill."
+minutes = 60
+objectives = [
+  "Explain why a chat model forgets, and keep history on the client",
+  "Detect a cut-off reply from finish_reason and track token usage",
+  "Retry only the requests that can succeed, waiting as long as the server asks",
+]
+sources = [
+  "https://developers.openai.com/api/reference/resources/chat",
+  "https://developers.openai.com/api/docs/guides/conversation-state",
+  "https://developers.openai.com/api/docs/guides/rate-limits",
+  "https://docs.ollama.com/api/openai-compatibility",
+  "https://www.rfc-editor.org/rfc/rfc9110#field.retry-after",
+  "https://www.rfc-editor.org/rfc/rfc6585#section-4",
+]
+
+[[quiz]]
+id = "stateless"
+prompt = "A customer says 'it's a Metro E3', then asks 'what tyres fit it?'. What lets the model answer the second question?"
+options = [
+  "The server keeps a session for your API key",
+  "Your second request includes the earlier messages",
+  "The model learned it from the first request",
+]
+answer = 1
+why = "Each chat completion request stands alone. The model sees only the messages in that request. Calls do not change its weights."
+
+[[quiz]]
+id = "length"
+prompt = "A reply arrives with HTTP 200 and finish_reason 'length'. What happened?"
+options = [
+  "The reply was cut off at a token limit",
+  "Your prompt was rejected as too long",
+  "The model finished a long answer normally",
+]
+answer = 0
+why = "'length' means generation hit a limit mid-answer. The status is still 200, so only finish_reason tells you. A normal end is 'stop'."
+
+[[quiz]]
+id = "cost"
+prompt = "You resend the full history each turn. How do the prompt tokens billed over a whole chat grow with the number of turns?"
+options = [
+  "Stay flat",
+  "Grow in step with the turns",
+  "Grow roughly with the square of the turns",
+]
+answer = 2
+why = "Turn n resends about n turns of text, and you pay for all of them again. Each request grows linearly, so the running total grows quadratically."
+
+[[quiz]]
+id = "retry"
+prompt = "Which response is worth retrying unchanged?"
+options = [
+  "400, the request body is invalid",
+  "401, the key is wrong",
+  "429, too many requests",
+]
+answer = 2
+why = "429 is about timing, so waiting can fix it. A 400 or 401 is about what you sent, and sending it again gets the same answer."
+
+[[exercise]]
+slug = "build-chat"
+kind = "build"
+title = "A conversation that remembers"
+minutes = 20
+hints = [
+  "The server only knows what is in `messages`. Decide what that list holds before the request, and what it holds after a failure.",
+  "Build the outgoing list as a new list (history plus the new user message). Only assign to `self.messages` once you know the turn succeeded.",
+  "Order: post, raise_for_status, parse, add usage, check finish_reason and raise TruncatedReply, then append the user message and the reply to history.",
+]
+
+[[exercise]]
+slug = "debug-retry"
+kind = "debug"
+title = "Retries that make things worse"
+minutes = 15
+hints = [
+  "Trace one call where the server answers 429 twice and then 200. Write down the messages in each request.",
+  "Ask of each line in the loop: should this happen once per call or once per attempt? Then ask which status codes can change if you wait.",
+  "Four things: 400 is not retryable; append the question outside the loop (and only keep it on success); prefer the Retry-After header over 2**attempt; raise when the attempts run out.",
+]

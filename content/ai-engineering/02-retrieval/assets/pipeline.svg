@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 190" font-family="sans-serif" font-size="14" role="img" aria-label="Manuals are cut into chunks, scored against the question, the top k go into the prompt, then the model answers">
+  <g fill="none" stroke="#7d8590" stroke-width="2">
+    <rect x="10" y="60" width="90" height="40" rx="6"/>
+    <rect x="140" y="60" width="90" height="40" rx="6"/>
+    <rect x="270" y="60" width="90" height="40" rx="6"/>
+    <rect x="530" y="60" width="110" height="40" rx="6"/>
+    <path d="M100 80h38m-8-5 8 5-8 5M230 80h38m-8-5 8 5-8 5M360 80h38m-8-5 8 5-8 5M490 80h38m-8-5 8 5-8 5M315 30v28m-5-8 5 8 5-8"/>
+  </g>
+  <rect x="400" y="60" width="90" height="40" rx="6" fill="none" stroke="#1f9e8a" stroke-width="3"/>
+  <g fill="#7d8590" text-anchor="middle">
+    <text x="55" y="85">manuals</text>
+    <text x="185" y="85">chunks</text>
+    <text x="315" y="85">score</text>
+    <text x="445" y="85">top k</text>
+    <text x="585" y="85">prompt, model</text>
+    <text x="315" y="22">question</text>
+    <text x="445" y="135">measure here</text>
+    <text x="445" y="155">recall@k</text>
+    <text x="585" y="135">answer cites ids</text>
+  </g>
+</svg>
