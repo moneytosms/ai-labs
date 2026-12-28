@@ -1,4 +1,10 @@
-"""Turn a messy ticket export into tidy tickets. The rules are in the brief."""
+"""Turn a messy ticket export into tidy tickets. The rules are in the brief.
+
+1. Duplicates: the last line with an id wins.
+2. Labels: tidy spaces and case, map through ALIASES, else "unlabelled".
+3. Dates: two formats; blank is None; anything else raises ValueError.
+4. Minutes: blank, not a number, or zero or less is missing; fill it with the category median.
+"""
 
 from dataclasses import dataclass
 from datetime import date, datetime

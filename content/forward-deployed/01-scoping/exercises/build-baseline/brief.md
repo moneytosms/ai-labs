@@ -23,7 +23,7 @@ for letter in "abba":
 # {"a": (2, 2), "b": (2, 2)}
 ```
 
-Whole-word search. `\b` means "a word starts or ends here":
+Whole-word search: `re.search(pattern, text, flags)` finds the pattern anywhere in `text`, or returns `None`; `\b` matches a word edge, so `\bbook\b` skips "Facebook":
 
 ```python
 import re
