@@ -8,6 +8,8 @@ from pathlib import Path
 KINDS = ("build", "debug", "review", "design")
 # A line like "[[exercise: build-chat]]" in theory.md places that exercise in the text.
 EXERCISE_MARK = re.compile(r"^\[\[exercise: ([a-z0-9-]+)\]\]$", re.MULTILINE)
+# "[[scene: agent-loop]]" plays assets/agent-loop.scene.json at that point.
+SCENE_MARK = re.compile(r"^\[\[scene: ([a-z0-9-]+)\]\]$", re.MULTILINE)
 
 
 class ContentError(Exception):
