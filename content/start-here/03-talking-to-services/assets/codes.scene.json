@@ -1,0 +1,72 @@
+{
+  "title": "What the first digit of a status code tells you",
+  "width": 800,
+  "height": 380,
+  "nodes": [
+    {
+      "id": "ok",
+      "shape": "icon",
+      "icon": "tick",
+      "x": 30,
+      "y": 20,
+      "w": 190,
+      "h": 110,
+      "label": "200s: it worked",
+      "color": "green"
+    },
+    {
+      "id": "okn",
+      "shape": "note",
+      "x": 270,
+      "y": 40,
+      "w": 500,
+      "h": 60,
+      "label": "read the body",
+      "color": "green"
+    },
+    {
+      "id": "you",
+      "shape": "icon",
+      "icon": "warning",
+      "x": 30,
+      "y": 140,
+      "w": 240,
+      "h": 110,
+      "label": "400s: you asked wrong",
+      "color": "orange"
+    },
+    {
+      "id": "youn",
+      "shape": "note",
+      "x": 290,
+      "y": 160,
+      "w": 480,
+      "h": 60,
+      "label": "fix the request: 401 key, 404 not found",
+      "color": "orange"
+    },
+    {
+      "id": "them",
+      "shape": "icon",
+      "icon": "fire",
+      "x": 30,
+      "y": 260,
+      "w": 200,
+      "h": 110,
+      "label": "500s: they broke",
+      "color": "red"
+    },
+    {
+      "id": "themn",
+      "shape": "note",
+      "x": 270,
+      "y": 280,
+      "w": 500,
+      "h": 60,
+      "label": "not your fault; try again later",
+      "color": "red"
+    }
+  ],
+  "edges": [],
+  "caption": "2xx: use the answer. 4xx: your request needs fixing. 5xx: the service failed."
+}

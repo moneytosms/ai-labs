@@ -1,0 +1,80 @@
+{
+  "title": "A model only knows your shop if your program tells it",
+  "width": 800,
+  "height": 320,
+  "nodes": [
+    {
+      "id": "shop",
+      "shape": "icon",
+      "icon": "shop",
+      "x": 20,
+      "y": 30,
+      "w": 200,
+      "h": 110,
+      "label": "Spoke price list",
+      "color": "blue"
+    },
+    {
+      "id": "app",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 325,
+      "y": 30,
+      "w": 150,
+      "h": 110,
+      "label": "Your program",
+      "color": "ink"
+    },
+    {
+      "id": "model",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 600,
+      "y": 30,
+      "w": 150,
+      "h": 110,
+      "label": "Model",
+      "color": "ink"
+    },
+    {
+      "id": "alone",
+      "shape": "icon",
+      "icon": "brain",
+      "x": 600,
+      "y": 190,
+      "w": 170,
+      "h": 110,
+      "label": "Learned text",
+      "color": "ink"
+    },
+    {
+      "id": "no",
+      "shape": "note",
+      "x": 60,
+      "y": 200,
+      "w": 380,
+      "h": 70,
+      "label": "Today's prices are not in it",
+      "color": "red"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "shop",
+      "to": "app"
+    },
+    {
+      "id": "b",
+      "from": "app",
+      "to": "model",
+      "label": "paste in"
+    },
+    {
+      "id": "c",
+      "from": "alone",
+      "to": "model"
+    }
+  ],
+  "caption": "The model has what it learned long ago, plus what you send now. Shop facts must be sent."
+}

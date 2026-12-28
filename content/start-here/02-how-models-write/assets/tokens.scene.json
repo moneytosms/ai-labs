@@ -1,0 +1,67 @@
+{
+  "title": "Text is cut into tokens before a model sees it",
+  "width": 800,
+  "height": 230,
+  "nodes": [
+    {
+      "id": "word",
+      "shape": "icon",
+      "icon": "speech",
+      "x": 20,
+      "y": 50,
+      "w": 150,
+      "h": 110,
+      "label": "derailleurs",
+      "color": "blue"
+    },
+    {
+      "id": "cut",
+      "shape": "icon",
+      "icon": "tokens",
+      "x": 250,
+      "y": 50,
+      "w": 150,
+      "h": 110,
+      "label": "Cut up",
+      "color": "ink"
+    },
+    {
+      "id": "t1",
+      "shape": "note",
+      "x": 470,
+      "y": 75,
+      "w": 80,
+      "h": 60,
+      "label": "der",
+      "color": "teal"
+    },
+    {
+      "id": "t2",
+      "shape": "note",
+      "x": 570,
+      "y": 75,
+      "w": 90,
+      "h": 60,
+      "label": "aill",
+      "color": "teal"
+    },
+    {
+      "id": "t3",
+      "shape": "note",
+      "x": 680,
+      "y": 75,
+      "w": 90,
+      "h": 60,
+      "label": "eurs",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "word",
+      "to": "cut"
+    }
+  ],
+  "caption": "A rare word may become several tokens. This split is only an example: each model has its own."
+}

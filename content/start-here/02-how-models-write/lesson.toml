@@ -1,0 +1,114 @@
+title = "How models write"
+summary = "A model guesses the next word again and again, so it can sound sure and be wrong."
+minutes = 45
+needs = ["start-here/01-your-first-lab"]
+objectives = [
+  "Build a tiny text generator from counted word pairs",
+  "Change how adventurous it is with a temperature",
+  "Explain why a model can be wrong and why it must be told about your shop",
+]
+sources = [
+  "https://arxiv.org/abs/1508.07909",
+  "https://arxiv.org/abs/1706.03762",
+  "https://arxiv.org/abs/1503.02531",
+  "https://arxiv.org/abs/2005.14165",
+  "https://arxiv.org/abs/2509.04664",
+  "https://docs.python.org/3/library/random.html#random.random",
+]
+
+[[term]]
+name = "model"
+meaning = "A program whose behaviour comes from numbers learned from examples, not from rules someone typed."
+
+[[term]]
+name = "token"
+meaning = "A chunk of text, often a word or part of one. Models read and write in these."
+
+[[term]]
+name = "chance"
+meaning = "How likely something is, from 0 (never) to 1 (always). 0.75 is three times in four."
+
+[[term]]
+name = "temperature"
+meaning = "A dial that makes a model play it safe (low) or take more surprising picks (high)."
+
+[[term]]
+name = "context"
+meaning = "The text the model can see while it guesses what comes next."
+
+[[quiz]]
+id = "one-step"
+prompt = "How does a model write a long reply?"
+options = [
+  "It finds a finished reply in a database",
+  "It picks one next token, adds it to the text, and repeats",
+  "It writes the whole reply in one step, then checks the facts",
+]
+answer = 1
+why = "The reply is built one token at a time, each guessed from the text so far. Nothing is looked up, and no separate fact check happens unless a program adds one."
+
+[[quiz]]
+id = "low-temperature"
+prompt = "You turn the temperature very low. What happens?"
+options = [
+  "The likeliest next token is picked almost every time",
+  "The model becomes more accurate about facts",
+  "All tokens get the same chance",
+]
+answer = 0
+why = "Low temperature sharpens the chances toward the favorite. If the favorite is wrong, you get the wrong answer very consistently. Equal chances is what a very high temperature moves toward."
+
+[[quiz]]
+id = "sure-and-wrong"
+prompt = "Why can a reply sound sure and still be false?"
+options = [
+  "The model lies when it is busy",
+  "It is built to produce likely text, and likely text is not the same as true text",
+  "Only very small models make mistakes",
+]
+answer = 1
+why = "A confident sentence is a common shape of text, whether or not the facts in it are right. Large models make fewer mistakes on many things, but they still make them."
+
+[[quiz]]
+id = "shop-facts"
+prompt = "How can a model tell a mechanic your shop's price for a tire change?"
+options = [
+  "It already knows, because it has read a lot",
+  "Your program puts the price into the text the model sees",
+  "You raise the temperature so it searches harder",
+]
+answer = 1
+why = "A price that was never in its training text is not in the model. Put it in the context. Temperature only changes how picks are made."
+
+[[exercise]]
+slug = "count-pairs"
+kind = "build"
+title = "Count what follows what"
+minutes = 8
+hints = [
+  "Go through the words of one note two neighbors at a time: word 0 with word 1, word 1 with word 2, and so on.",
+  "zip(words, words[1:]) gives you those neighbor pairs. For each pair you need a dictionary inside `counts`, and a number inside that.",
+  "For each first, second: followers = counts.setdefault(first, {}), then followers[second] = followers.get(second, 0) + 1. Return counts after both loops.",
+]
+
+[[exercise]]
+slug = "next-word"
+kind = "build"
+title = "Pick the next word"
+minutes = 15
+hints = [
+  "r says how far along a line you are, from 0 to 1. Each word owns a stretch of that line, as long as its share of the counts.",
+  "Add up all the counts. Walk through the followers, keeping a running sum, and return the first word where r * total is smaller than the running sum.",
+  "In write_sentence: keep a list of words starting with [start]. While it is shorter than max_words, call next_word(counts, words[-1], rand()), stop on None, else append. Join with spaces.",
+]
+
+[[exercise]]
+slug = "turn-the-dial"
+kind = "build"
+title = "Turn the temperature dial"
+minutes = 12
+hints = [
+  "Do it in two passes: first give every word a weight, then turn the weights into chances that add up to 1.",
+  "The weight is count ** (1 / temperature). A chance is one weight divided by the sum of all weights.",
+  "weights = {w: c ** (1 / temperature) for w, c in followers.items()}, total = sum(weights.values()), return {w: v / total for w, v in weights.items()}.",
+]

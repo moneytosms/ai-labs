@@ -1,0 +1,93 @@
+{
+  "title": "One request and one reply between two programs",
+  "width": 800,
+  "height": 260,
+  "nodes": [
+    {
+      "id": "desk",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 40,
+      "y": 75,
+      "w": 150,
+      "h": 110,
+      "label": "Front desk",
+      "color": "blue"
+    },
+    {
+      "id": "stock",
+      "shape": "icon",
+      "icon": "server",
+      "x": 610,
+      "y": 75,
+      "w": 150,
+      "h": 110,
+      "label": "Stock service",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ask",
+      "from": "desk",
+      "to": "stock",
+      "label": "how many tubes?",
+      "bend": 70
+    },
+    {
+      "id": "reply",
+      "from": "stock",
+      "to": "desk",
+      "label": "200: 14",
+      "bend": 70,
+      "dashed": true
+    }
+  ],
+  "steps": [
+    {
+      "say": "The front desk program needs a number it does not have.",
+      "highlight": [
+        "desk"
+      ]
+    },
+    {
+      "say": "It sends a request across the network.",
+      "show": [
+        "ask"
+      ],
+      "flow": [
+        "ask"
+      ]
+    },
+    {
+      "say": "The stock service looks it up.",
+      "highlight": [
+        "stock"
+      ],
+      "label": {
+        "stock": "Counting..."
+      }
+    },
+    {
+      "say": "It sends back a reply: how it went, and the data.",
+      "show": [
+        "reply"
+      ],
+      "flow": [
+        "reply"
+      ],
+      "label": {
+        "stock": "Stock service"
+      }
+    },
+    {
+      "say": "The desk reads the reply and updates the screen.",
+      "highlight": [
+        "desk"
+      ],
+      "label": {
+        "desk": "14 in stock"
+      }
+    }
+  ]
+}

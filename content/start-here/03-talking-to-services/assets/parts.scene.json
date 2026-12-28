@@ -1,0 +1,92 @@
+{
+  "title": "The parts of a request",
+  "width": 820,
+  "height": 340,
+  "nodes": [
+    {
+      "id": "env",
+      "shape": "icon",
+      "icon": "envelope",
+      "x": 20,
+      "y": 105,
+      "w": 150,
+      "h": 110,
+      "label": "A request",
+      "color": "blue"
+    },
+    {
+      "id": "f",
+      "shape": "frame",
+      "x": 230,
+      "y": 10,
+      "w": 570,
+      "h": 320,
+      "label": "sent to the stock service",
+      "color": "ink"
+    },
+    {
+      "id": "m",
+      "shape": "note",
+      "x": 250,
+      "y": 60,
+      "w": 150,
+      "h": 60,
+      "label": "GET",
+      "color": "teal"
+    },
+    {
+      "id": "a",
+      "shape": "note",
+      "x": 420,
+      "y": 60,
+      "w": 360,
+      "h": 60,
+      "label": "/stock?part=inner-tube",
+      "color": "teal"
+    },
+    {
+      "id": "k",
+      "shape": "icon",
+      "icon": "key",
+      "x": 250,
+      "y": 135,
+      "w": 110,
+      "h": 95,
+      "label": "Header",
+      "color": "ink"
+    },
+    {
+      "id": "h",
+      "shape": "note",
+      "x": 380,
+      "y": 160,
+      "w": 400,
+      "h": 60,
+      "label": "Authorization: Bearer ...",
+      "color": "ink"
+    },
+    {
+      "id": "p",
+      "shape": "icon",
+      "icon": "package",
+      "x": 250,
+      "y": 232,
+      "w": 110,
+      "h": 92,
+      "label": "Body",
+      "color": "ink"
+    },
+    {
+      "id": "b",
+      "shape": "note",
+      "x": 380,
+      "y": 248,
+      "w": 400,
+      "h": 60,
+      "label": "empty for this GET",
+      "color": "ink"
+    }
+  ],
+  "edges": [],
+  "caption": "Method and address say what you want. Headers say who is asking. The body carries data, if any."
+}

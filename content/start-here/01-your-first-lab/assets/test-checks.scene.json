@@ -1,0 +1,78 @@
+{
+  "title": "A test calls your code and compares the answer",
+  "width": 780,
+  "height": 250,
+  "nodes": [
+    {
+      "id": "test",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 20,
+      "y": 80,
+      "w": 150,
+      "h": 110,
+      "label": "The test",
+      "color": "blue"
+    },
+    {
+      "id": "code",
+      "shape": "icon",
+      "icon": "gear",
+      "x": 315,
+      "y": 80,
+      "w": 150,
+      "h": 110,
+      "label": "Your function",
+      "color": "ink"
+    },
+    {
+      "id": "ok",
+      "shape": "icon",
+      "icon": "tick",
+      "x": 610,
+      "y": 10,
+      "w": 150,
+      "h": 110,
+      "label": "Same: pass",
+      "color": "green"
+    },
+    {
+      "id": "no",
+      "shape": "icon",
+      "icon": "cross",
+      "x": 610,
+      "y": 135,
+      "w": 165,
+      "h": 110,
+      "label": "Different: fail",
+      "color": "red"
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "from": "test",
+      "to": "code",
+      "label": "4",
+      "bend": 45
+    },
+    {
+      "id": "out",
+      "from": "code",
+      "to": "test",
+      "label": "answer",
+      "bend": 45
+    },
+    {
+      "id": "y",
+      "from": "code",
+      "to": "ok"
+    },
+    {
+      "id": "n",
+      "from": "code",
+      "to": "no"
+    }
+  ],
+  "caption": "The test sends a known input, gets your answer back, and compares it with the right one."
+}

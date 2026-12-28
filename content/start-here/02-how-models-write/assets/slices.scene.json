@@ -1,0 +1,70 @@
+{
+  "title": "Each word owns a stretch of the line from 0 to 1",
+  "width": 700,
+  "height": 230,
+  "nodes": [
+    {
+      "id": "dice",
+      "shape": "icon",
+      "icon": "dice",
+      "x": 20,
+      "y": 60,
+      "w": 150,
+      "h": 110,
+      "label": "r = 0.8",
+      "color": "ink"
+    },
+    {
+      "id": "p",
+      "shape": "box",
+      "x": 230,
+      "y": 80,
+      "w": 300,
+      "h": 60,
+      "label": "pads",
+      "color": "green"
+    },
+    {
+      "id": "c",
+      "shape": "box",
+      "x": 540,
+      "y": 80,
+      "w": 100,
+      "h": 60,
+      "label": "cable",
+      "color": "orange"
+    },
+    {
+      "id": "z",
+      "shape": "text",
+      "x": 215,
+      "y": 160,
+      "w": 30,
+      "h": 40,
+      "label": "0",
+      "color": "ink"
+    },
+    {
+      "id": "m",
+      "shape": "text",
+      "x": 500,
+      "y": 160,
+      "w": 70,
+      "h": 40,
+      "label": "0.75",
+      "color": "ink"
+    },
+    {
+      "id": "o",
+      "shape": "text",
+      "x": 625,
+      "y": 160,
+      "w": 30,
+      "h": 40,
+      "label": "1",
+      "color": "ink"
+    }
+  ],
+  "edges": [],
+  "caption": "pads was seen 3 times and cable once, so pads owns three quarters of the line."
+}

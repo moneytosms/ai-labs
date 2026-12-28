@@ -1,0 +1,106 @@
+title = "Your first lab"
+summary = "Read, change, check, read the message, try again."
+minutes = 30
+objectives = [
+  "Change a small program and check it",
+  "Read a failed test to find where, what was expected and what came back",
+  "Add up a list, including an empty one",
+]
+sources = [
+  "https://docs.python.org/3/tutorial/errors.html",
+  "https://docs.python.org/3/library/exceptions.html#NotImplementedError",
+  "https://docs.pytest.org/en/stable/how-to/assert.html",
+]
+
+[[term]]
+name = "lab"
+meaning = "A small practice job: you get some code, change it, and see if it works."
+
+[[term]]
+name = "test"
+meaning = "A small program that runs your code and compares the answer with the right one."
+
+[[term]]
+name = "check"
+meaning = "Running all the tests for an exercise to see if it passes."
+
+[[term]]
+name = "error message"
+meaning = "The note a program leaves when something goes wrong, saying where and what."
+
+[[term]]
+name = "hint"
+meaning = "A nudge you can ask for when stuck, one step at a time."
+
+[[quiz]]
+id = "what-is-a-test"
+prompt = "What does a test do?"
+options = [
+  "Rewrites your code until it is correct",
+  "Runs your code and compares what comes back with what should come back",
+  "Looks for spelling mistakes in your file",
+]
+answer = 1
+why = "A test calls your code with known input and compares the answer. It never changes your code. Spelling only matters if it breaks the program."
+
+[[quiz]]
+id = "read-failure"
+prompt = "A failed check says `assert 32 == 40`, where 32 is what your function returned. What do you learn?"
+options = [
+  "The function returned 32 and the test wanted 40",
+  "The function returned 40 and the test wanted 32",
+  "Line 32 of the file has a mistake",
+]
+answer = 0
+why = "In these labs the call is on the left of == and the right answer is on the right. 32 and 40 are values, not line numbers."
+
+[[quiz]]
+id = "one-pass"
+prompt = "Your price is right for 1 tire. Is the function correct?"
+options = [
+  "Yes, one right answer proves it",
+  "Not necessarily: it can be right for 1 and wrong for 2",
+  "No, a function can never be checked",
+]
+answer = 1
+why = "Some mistakes hide at 1, because doing something once or once per tire looks the same. That is why tests try several inputs."
+
+[[quiz]]
+id = "empty"
+prompt = "A customer has no jobs on the bill. What should the total be?"
+options = ["An error", "0", "None"]
+answer = 1
+why = "Adding up nothing gives 0, and the front desk can print that. None or a crash would break whatever uses the total next."
+
+[[exercise]]
+slug = "say-hello"
+kind = "build"
+title = "Say hello"
+minutes = 5
+hints = [
+  "The function gets a name and has to give back a piece of text. `return` is how a function gives something back.",
+  "An f-string puts a value inside text: f\"Bike of {owner}\".",
+  "Replace the raise line with: return f\"Hello, {name}! Welcome to Spoke.\"",
+]
+
+[[exercise]]
+slug = "fix-the-price"
+kind = "debug"
+title = "Fix the price"
+minutes = 10
+hints = [
+  "Run the check and find the first line with two numbers in it. Which is the function's answer, and how far off is it?",
+  "Work out by hand what 2 tires should cost. Then work out what the line in the function does with 2.",
+  "Every tire needs its own tube. The labor and the tube should both be multiplied by the number of tires.",
+]
+
+[[exercise]]
+slug = "total-the-bill"
+kind = "build"
+title = "Total the bill"
+minutes = 10
+hints = [
+  "Start a running total before you look at any job. What should it be when there are no jobs?",
+  "Loop over the list with `for job in jobs:` and read each price with job[\"price\"].",
+  "total = 0, then in the loop total = total + job[\"price\"], then return total after the loop, not inside it.",
+]

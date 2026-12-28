@@ -1,0 +1,140 @@
+{
+  "title": "The loop every lab follows: read, change, check, repeat",
+  "width": 760,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "read",
+      "shape": "icon",
+      "icon": "page",
+      "x": 285,
+      "y": 20,
+      "w": 190,
+      "h": 110,
+      "label": "1. Read the brief",
+      "color": "ink"
+    },
+    {
+      "id": "change",
+      "shape": "icon",
+      "icon": "laptop",
+      "x": 540,
+      "y": 165,
+      "w": 200,
+      "h": 110,
+      "label": "2. Change the code",
+      "color": "ink"
+    },
+    {
+      "id": "check",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 305,
+      "y": 310,
+      "w": 150,
+      "h": 110,
+      "label": "3. Check it",
+      "color": "ink"
+    },
+    {
+      "id": "clue",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 40,
+      "y": 165,
+      "w": 190,
+      "h": 110,
+      "label": "Read the message",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "read",
+      "to": "change",
+      "bend": -30
+    },
+    {
+      "id": "b",
+      "from": "change",
+      "to": "check",
+      "bend": -30
+    },
+    {
+      "id": "c",
+      "from": "check",
+      "to": "clue",
+      "bend": -30
+    },
+    {
+      "id": "d",
+      "from": "clue",
+      "to": "change",
+      "label": "try again"
+    }
+  ],
+  "steps": [
+    {
+      "say": "Start by reading what the code should do.",
+      "highlight": [
+        "read"
+      ]
+    },
+    {
+      "say": "Change the file in your own editor.",
+      "show": [
+        "a"
+      ],
+      "highlight": [
+        "change"
+      ],
+      "flow": [
+        "a"
+      ]
+    },
+    {
+      "say": "Check it. Tests run your code.",
+      "show": [
+        "b"
+      ],
+      "highlight": [
+        "check"
+      ],
+      "flow": [
+        "b"
+      ]
+    },
+    {
+      "say": "Not yet? The message is your clue. This is normal.",
+      "show": [
+        "c"
+      ],
+      "highlight": [
+        "clue"
+      ],
+      "flow": [
+        "c"
+      ],
+      "label": {
+        "check": "Not yet"
+      }
+    },
+    {
+      "say": "Change and check again until it passes.",
+      "show": [
+        "d"
+      ],
+      "highlight": [
+        "change"
+      ],
+      "flow": [
+        "d",
+        "b"
+      ],
+      "label": {
+        "check": "Passed!"
+      }
+    }
+  ]
+}

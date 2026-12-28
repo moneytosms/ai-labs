@@ -1,0 +1,72 @@
+{
+  "title": "The three things to find in a failed check",
+  "width": 780,
+  "height": 270,
+  "nodes": [
+    {
+      "id": "where",
+      "shape": "icon",
+      "icon": "magnifier",
+      "x": 20,
+      "y": 20,
+      "w": 150,
+      "h": 110,
+      "label": "Where",
+      "color": "ink"
+    },
+    {
+      "id": "wt",
+      "shape": "note",
+      "x": 200,
+      "y": 35,
+      "w": 540,
+      "h": 70,
+      "label": "test_two_tires, line 9",
+      "color": "ink"
+    },
+    {
+      "id": "want",
+      "shape": "icon",
+      "icon": "target",
+      "x": 20,
+      "y": 140,
+      "w": 150,
+      "h": 110,
+      "label": "Expected",
+      "color": "green"
+    },
+    {
+      "id": "wv",
+      "shape": "note",
+      "x": 200,
+      "y": 155,
+      "w": 200,
+      "h": 70,
+      "label": "40",
+      "color": "green"
+    },
+    {
+      "id": "got",
+      "shape": "icon",
+      "icon": "bug",
+      "x": 420,
+      "y": 140,
+      "w": 150,
+      "h": 110,
+      "label": "Got",
+      "color": "red"
+    },
+    {
+      "id": "gv",
+      "shape": "note",
+      "x": 600,
+      "y": 155,
+      "w": 140,
+      "h": 70,
+      "label": "32",
+      "color": "red"
+    }
+  ],
+  "edges": [],
+  "caption": "Look for three things: where it failed, what was expected, and what your code gave back."
+}
