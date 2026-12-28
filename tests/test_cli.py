@@ -497,3 +497,10 @@ def test_init_warns_about_automatic_commits_and_uncommitted_files(course_fixture
     assert f"Workspace ready at {repo.absolute()}" in out
     assert "Everything in this repo is committed automatically." in out
     assert "2 uncommitted files will be committed on the next save" in out
+
+
+def test_read_prints_run_blocks_as_plain_python(course_fixture, capsys):
+    assert run("read", "01-adding") == 0
+    out = capsys.readouterr().out
+    assert "```python\nprint(2 + 3)\n```" in out
+    assert "python run" not in out

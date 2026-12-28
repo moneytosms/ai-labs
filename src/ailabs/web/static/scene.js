@@ -15,6 +15,119 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const fontReady = document.fonts.load(FONT).catch(() => {});
 const measurer = document.createElement("canvas").getContext("2d");
 
+// Per-icon sketchnote marker palette.
+// `base` gives neutral ("ink") nodes a lively main wash; colored nodes keep their own color on
+// main paths while `fills` adds 2nd/3rd marker colors by path index (back to front).
+const ICON_PALETTE = {
+  api: { base: "teal" },
+  attacker: { base: "red" },
+  bike: { base: "teal", fills: { 5: "orange", 7: "blue" } },
+  "bike-stand": { base: "teal", fills: { 3: "orange", 4: "blue", 5: "green" } },
+  book: { base: "green" },
+  brain: { base: "teal", fills: { 1: "blue", 2: "orange" } },
+  brake: { base: "blue", fills: { 0: "orange", 3: "red", 4: "teal", 6: "orange" } },
+  "breaker-closed": { base: "green", fills: { 2: "teal", 3: "teal" } },
+  "breaker-open": { base: "red", fills: { 2: "orange", 3: "orange" } },
+  browser: { base: "teal", fills: { 2: "red", 3: "orange", 4: "green" } },
+  bug: { base: "red", fills: { 4: "orange", 6: "ink", 7: "ink" } },
+  cable: { base: "teal", fills: { 1: "orange", 3: "blue" } },
+  calendar: { base: "blue", fills: { 1: "red", 2: "orange", 3: "orange", 12: "green" } },
+  chain: { base: "teal", fills: { 1: "blue", 2: "orange" } },
+  "chart-down": { base: "red", fills: { 1: "orange", 2: "red", 3: "red" } },
+  "chart-up": { base: "green", fills: { 1: "blue", 2: "teal", 3: "green" } },
+  chat: { base: "teal", fills: { 2: "orange", 3: "blue", 4: "green" } },
+  checklist: { base: "green", fills: { 0: "teal", 1: "orange" } },
+  clerk: {
+    base: "blue",
+    fills: { 2: "ink", 3: "ink", 6: "red", 7: "teal", 8: "orange", 9: "orange", 10: "red" },
+  },
+  clock: { base: "blue", fills: { 0: "blue", 3: "orange" } },
+  coins: { base: "orange", fills: { 6: "green" } },
+  cross: { base: "red" },
+  crowd: {
+    base: "blue",
+    fills: { 0: "teal", 2: "ink", 3: "ink", 4: "orange", 6: "ink", 7: "ink", 8: "blue", 10: "ink", 11: "ink" },
+  },
+  customer: { base: "blue", fills: { 2: "ink", 3: "ink", 6: "orange" } },
+  database: { base: "teal", fills: { 1: "blue" } },
+  dice: {
+    base: "orange",
+    fills: { 0: "paper", 1: "red", 2: "red", 3: "red", 4: "teal", 5: "blue", 6: "blue" },
+  },
+  envelope: { base: "blue" },
+  fire: { base: "red", fills: { 1: "orange" } },
+  flag: { base: "green", fills: { 0: "ink", 2: "orange" } },
+  funnel: { base: "teal", fills: { 1: "blue" } },
+  gate: { base: "orange", fills: { 1: "blue", 2: "orange", 4: "red" } },
+  gear: { base: "blue", fills: { 1: "paper" } },
+  hourglass: { base: "orange", fills: { 1: "orange", 2: "teal", 3: "blue", 4: "blue" } },
+  inbox: { base: "blue", fills: { 2: "teal" } },
+  key: { base: "orange", fills: { 1: "red" } },
+  laptop: { base: "blue", fills: { 2: "teal" } },
+  lock: { base: "orange", fills: { 2: "ink" } },
+  "loop-arrow": { base: "green" },
+  magnifier: { base: "teal", fills: { 0: "orange", 1: "blue" } },
+  manager: {
+    base: "blue",
+    fills: { 2: "ink", 3: "ink", 5: "red", 6: "teal", 7: "orange" },
+  },
+  mechanic: {
+    base: "teal",
+    fills: { 1: "blue", 3: "ink", 4: "ink", 6: "ink", 7: "ink", 9: "orange", 10: "blue" },
+  },
+  package: { base: "orange", fills: { 2: "teal" } },
+  page: { base: "blue", fills: { 1: "orange" } },
+  "pages-stack": { base: "blue", fills: { 3: "orange" } },
+  phone: { base: "blue", fills: { 3: "orange" } },
+  "price-tag": { base: "teal", fills: { 1: "paper" } },
+  prompt: { base: "blue" },
+  queue: {
+    base: "orange",
+    fills: { 0: "blue", 2: "teal", 4: "orange", 6: "ink", 7: "ink", 8: "ink", 9: "ink", 10: "ink", 11: "ink" },
+  },
+  receipt: { base: "teal" },
+  robot: {
+    base: "teal",
+    fills: { 1: "orange", 2: "orange", 3: "orange", 5: "blue", 6: "blue", 8: "blue" },
+  },
+  rocket: { base: "blue", fills: { 0: "red", 1: "red", 3: "teal", 4: "orange" } },
+  ruler: { base: "teal" },
+  scale: { base: "blue", fills: { 1: "teal", 2: "orange", 4: "orange", 5: "teal" } },
+  server: { base: "teal", fills: { 2: "green", 3: "orange", 4: "red" } },
+  "server-rack": {
+    base: "teal",
+    fills: { 1: "blue", 2: "teal", 3: "blue", 4: "green", 5: "orange", 6: "green", 7: "red", 8: "green", 9: "orange" },
+  },
+  shield: { base: "green" },
+  shop: { base: "teal", fills: { 0: "blue", 1: "orange" } },
+  speech: { base: "blue" },
+  spreadsheet: { base: "green", fills: { 1: "green", 2: "teal" } },
+  stamp: { base: "red", fills: { 0: "orange", 2: "ink" } },
+  stopwatch: { base: "green", fills: { 0: "orange", 4: "red" } },
+  target: { base: "green", fills: { 0: "teal", 2: "red", 4: "orange" } },
+  tick: { base: "green" },
+  tokens: { base: "blue", fills: { 0: "blue", 1: "teal", 2: "orange", 3: "green" } },
+  "tool-call": { base: "orange", fills: { 2: "blue" } },
+  toolbox: { base: "red", fills: { 3: "orange" } },
+  vectors: { base: "teal", fills: { 3: "orange", 4: "blue" } },
+  wallet: { base: "orange", fills: { 0: "green", 2: "teal", 3: "ink" } },
+  warning: { base: "orange", fills: { 1: "ink", 2: "ink" } },
+  wheel: { base: "blue", fills: { 3: "teal", 4: "orange" } },
+  wrench: { base: "blue" },
+  // Lesson icons
+  goldfish: { base: "orange", fills: { 0: "red", 1: "red" } },
+  scissors: { base: "orange", fills: { 0: "blue", 1: "teal" } },
+  "double-booking": { base: "red", fills: { 1: "orange", 3: "blue", 4: "red" } },
+  "rose-glasses": { base: "red", fills: { 1: "red", 2: "red" } },
+  "pickup-rack": { base: "green", fills: { 0: "teal" } },
+  "poisoned-page": { base: "orange", fills: { 3: "red" } },
+  broom: { base: "orange", fills: { 1: "orange" } },
+  ghost: { base: "blue", fills: { 0: "blue" } },
+  mutant: { base: "orange", fills: { 2: "red" } },
+  bottleneck: { base: "teal", fills: { 2: "blue" } },
+  "lost-letter": { base: "red", fills: { 0: "blue", 1: "orange" } },
+};
+
 // --- drawing -----------------------------------------------------------------
 
 function addStylesheet() {
@@ -54,12 +167,12 @@ let clips = 0; // clip path ids must be unique on the page
 
 // Adds one rough.js drawable to a group. Each pen stroke becomes its own path,
 // so strokes can draw themselves one after another.
-function ink(group, drawable, className = "sk-stroke") {
+function ink(group, drawable, className = "sk-stroke", hatchClass = "sk-hatch") {
   for (const info of generator.toPaths(drawable)) {
     if (info.stroke === "none") {
       el("path", { d: info.d, class: "sk-fill" }, group);
     } else if (info.stroke === HATCH) {
-      el("path", { d: info.d, class: "sk-hatch" }, group);
+      el("path", { d: info.d, class: hatchClass }, group);
     } else {
       for (const d of info.d.split(/(?=M)/)) {
         if (d.trim()) el("path", { d, class: className }, group);
@@ -114,6 +227,8 @@ export function sketch(
   if (shape === "text" || shape === "icon") return g; // icons come from mountIcon()
   if (shape === "meter") g.classList.add("sk-meter");
   if (shape === "note") g.classList.add("sk-note");
+  if (shape === "person") g.classList.add("sk-person");
+  if (shape === "frame") g.classList.add("sk-frame");
   if (typeof fill === "string") g.classList.add(`sk-fill-${fill}`);
   else if (fill) g.classList.add("sk-tinted");
 
@@ -187,38 +302,80 @@ export function sketch(
   return g;
 }
 
+function pathBounds(localPoints) {
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [px, py] of localPoints) {
+    if (px < minX) minX = px;
+    if (py < minY) minY = py;
+    if (px > maxX) maxX = px;
+    if (py > maxY) maxY = py;
+  }
+  return { w: maxX - minX, h: maxY - minY, area: (maxX - minX) * (maxY - minY) };
+}
+
+function isClosedPath(d) {
+  return /Z\s*$/i.test(d.trim());
+}
+
 // Draws icon artwork (a 100x100 box) with its top left at x, y. Paths are back to front.
-function drawIcon(group, paths, { x, y, size, seed }) {
+function drawIcon(group, paths, { x, y, size, seed, name, color = "ink" }) {
   const scale = size / 100;
   const art = el("g", { class: "sk-art", transform: `translate(${x} ${y}) scale(${scale})` }, group);
   art.style.setProperty("--pen", 1 / scale); // keeps line widths the same at any size
+  const palette = name ? ICON_PALETTE[name] : null;
+  const primary = color === "ink" && palette?.base ? palette.base : color;
   const points = [];
   paths.forEach(({ d, fill }, i) => {
-    const options = pen(seed + i, {
-      roughness: 0.8,
-      maxRandomnessOffset: 1.3 / scale,
-      disableMultiStroke: true,
-    });
-    if (fill) {
-      el("path", { d, class: "sk-base" }, art); // hides whatever is behind
-      Object.assign(options, { fill: HATCH, hachureGap: 4.5 / scale, fillWeight: 1.4 / scale });
-    }
-    ink(art, generator.path(d, options));
     const outline = el("path", { d });
     const length = outline.getTotalLength();
+    const localPoints = [];
     for (let at = 0; at <= length + 3; at += 3) {
       const p = outline.getPointAtLength(Math.min(at, length));
+      localPoints.push([p.x, p.y]);
       points.push([x + p.x * scale, y + p.y * scale]);
+    }
+    const closed = isClosedPath(d);
+    const bounds = pathBounds(localPoints);
+    const options = pen(seed + i, {
+      roughness: 0.78,
+      maxRandomnessOffset: 1.25 / scale,
+      disableMultiStroke: true,
+    });
+
+    if (fill) {
+      const pathColor = palette?.fills?.[i] ?? primary;
+      const small = Math.max(bounds.w, bounds.h) < 24 || bounds.area < 340;
+      const hatch = !small && pathColor !== "paper" && (bounds.area >= 950 || i === 0);
+      el("path", { d, class: "sk-base" }, art); // hides whatever is behind
+      el("path", { d, class: `sk-wash sk-${pathColor}${small ? " sk-accent" : ""}` }, art);
+      if (hatch) {
+        Object.assign(options, { fill: HATCH, hachureGap: 5.5 / scale, fillWeight: 1.3 / scale });
+      }
+      ink(art, generator.path(d, options), "sk-stroke", `sk-hatch sk-${pathColor}`);
+    } else {
+      // Closed unpainted paths (heads, screens, calendar/browser sheets) get a crisp paper backing.
+      if (closed && bounds.area > 300) el("path", { d, class: "sk-base" }, art);
+      ink(art, generator.path(d, options));
     }
   });
   return { art, outline: hull(points) };
 }
 
-/** Puts one illustration into `element`. `paths` is one entry of a resolved scene's "icons". */
-export function mountIcon(element, paths, color = "ink") {
+/**
+ * Puts one illustration into `element`. `paths` is one entry of a resolved scene's "icons".
+ * Pass the icon's `name` to get its own marker colours (the second and third pens).
+ */
+export function mountIcon(element, paths, color = "ink", name = null) {
   const svg = el("svg", { viewBox: "-4 -4 108 108", class: "sk-icon", "aria-hidden": "true" });
   const g = el("g", { class: `sk sk-${color}` }, svg);
-  drawIcon(g, paths, { x: 0, y: 0, size: 100, seed: hash(paths.map((p) => p.d).join("")) });
+  drawIcon(g, paths, {
+    x: 0,
+    y: 0,
+    size: 100,
+    seed: hash(paths.map((p) => p.d).join("")),
+    color,
+    name,
+  });
   element.replaceChildren(svg);
   return svg;
 }
@@ -380,9 +537,17 @@ function placeLabel(label, curve, scene, placed, others) {
 
 // --- building one scene ------------------------------------------------------
 
-// A zigzag of marker across the inside of a shape.
+// A zigzag of marker across the inside of a shape, or a straight swipe for short text.
 function scribble(parent, node, seed) {
   const [cx, cy] = centre(node);
+  const g = el("g", { class: "sk-marker" }, parent);
+  if (node.shape === "text" && node.h <= 60) {
+    ink(
+      g,
+      generator.line(node.x + 8, cy, node.x + node.w - 8, cy, pen(seed, { disableMultiStroke: true, roughness: 0.9 })),
+    );
+    return g;
+  }
   const points = [];
   const rows = Math.max(2, Math.round(node.h / 16));
   for (let i = 0; i <= rows; i++) {
@@ -394,7 +559,6 @@ function scribble(parent, node, seed) {
     const half = Math.max(4, (node.w / 2) * reach - 9);
     points.push([cx + (i % 2 ? half : -half), y]);
   }
-  const g = el("g", { class: "sk-marker" }, parent);
   ink(g, generator.linearPath(points, pen(seed, { disableMultiStroke: true, roughness: 1.6 })));
   return g;
 }
@@ -418,7 +582,7 @@ function buildNode(layer, node, scene) {
     if (!paths) throw new Error(`no artwork for icon "${node.icon}": resolve the scene first`);
     const size = Math.min(node.w, node.h - (node.label ? rows * LINE + 6 : 0));
     const [x, y] = [node.x + (node.w - size) / 2, node.y];
-    const icon = drawIcon(g, paths, { x, y, size, seed });
+    const icon = drawIcon(g, paths, { x, y, size, seed, name: node.icon, color });
     art = icon.art;
     drawing = [icon.outline];
     picture = { ...node, x, y, w: size, h: size };
@@ -524,6 +688,12 @@ function buildEdge(layer, labelLayer, edge, curve) {
   ink(marker, generator.path(quad(curve), pen(seed + 2, soft)));
 
   const stroke = el("g", {}, g);
+  const [, control, end] = curve;
+  const angle = Math.atan2(end[1] - control[1], end[0] - control[0]);
+  const tip = 14;
+  const barb = (turn) => [end[0] - tip * Math.cos(angle + turn), end[1] - tip * Math.sin(angle + turn)];
+  const back = [end[0] - (tip - 4) * Math.cos(angle), end[1] - (tip - 4) * Math.sin(angle)];
+  const shaft = edge.dashed ? curve : [curve[0], curve[1], back];
   if (edge.dashed) {
     const points = Array.from({ length: 21 }, (_, i) => blossom(curve, i / 20));
     const length = points.slice(1).reduce((sum, p, i) => {
@@ -531,13 +701,14 @@ function buildEdge(layer, labelLayer, edge, curve) {
     }, 0);
     dashed(stroke, (t, u) => quad(piece(curve, t, u)), length, seed);
   } else {
-    ink(stroke, generator.path(quad(curve), pen(seed, { roughness: 0.7 })));
+    ink(stroke, generator.path(quad(shaft), pen(seed, { roughness: 0.7 })));
   }
 
-  const [, control, end] = curve;
-  const angle = Math.atan2(end[1] - control[1], end[0] - control[0]);
-  const barb = (turn) => [end[0] - 13 * Math.cos(angle + turn), end[1] - 13 * Math.sin(angle + turn)];
-  ink(stroke, generator.linearPath([barb(0.45), end, barb(-0.45)], pen(seed + 1)));
+  // Clear filled hand-drawn arrowhead.
+  const arrow = el("g", { class: "sk-arrow" }, stroke);
+  const headPoints = [barb(0.46), end, barb(-0.46)];
+  const headD = `M${headPoints[0]}L${headPoints[1]}L${headPoints[2]}Z`;
+  el("path", { d: headD, class: "sk-arrow-fill" }, arrow);
 
   const dot = el("circle", { class: "sk-dot", r: 6 }, g);
   const rest = blossom(curve, 0.84);
@@ -572,7 +743,7 @@ function drawOn(group, running, delay = 0) {
     );
     at += duration;
   });
-  for (const part of group.querySelectorAll(".sk-fill, .sk-base, .sk-hatch, text")) {
+  for (const part of group.querySelectorAll(".sk-fill, .sk-wash, .sk-base, .sk-hatch, .sk-arrow-fill, text")) {
     fadeIn(part, running, delay + DRAW_MS * 0.5);
   }
 }
@@ -628,7 +799,7 @@ function makeExpandButton(onToggle) {
   return { button: b, text };
 }
 
-function attachFullscreen(element, player, expandBtn, labelNode) {
+function attachFullscreen(element, player, expandBtn, labelNode, onResize) {
   let open = false;
   let lastFocus = null;
 
@@ -651,6 +822,7 @@ function attachFullscreen(element, player, expandBtn, labelNode) {
     if (!document.querySelector(".scene-player.is-fullscreen")) {
       document.body.classList.remove("scene-open");
     }
+    onResize?.();
     if (lastFocus && lastFocus.isConnected) lastFocus.focus();
     else expandBtn.focus();
   }
@@ -669,6 +841,7 @@ function attachFullscreen(element, player, expandBtn, labelNode) {
     expandBtn.setAttribute("aria-label", "Close expanded diagram");
     labelNode.textContent = "Close";
     document.addEventListener("keydown", onKey);
+    onResize?.();
     expandBtn.focus();
   }
 
@@ -690,7 +863,10 @@ export async function mountScene(element, scene) {
   });
 
   const player = html("div", { class: "scene-player" });
-  const stage = html("div", { class: "scene-stage" }, player);
+  const stageWrap = html("div", { class: "scene-stage-wrap" }, player);
+  const stage = html("div", { class: "scene-stage" }, stageWrap);
+  const scrollHint = html("p", { class: "scene-scroll-hint", "aria-hidden": "true" }, player);
+  scrollHint.textContent = "Scroll sideways to see the whole diagram";
   const svg = el("svg", { role: "img" }, stage);
   svg.setAttribute("aria-label", scene.title);
   const frameLayer = el("g", {}, svg);
@@ -747,10 +923,24 @@ export async function mountScene(element, scene) {
   svg.setAttribute("viewBox", `${area.left - MARGIN} ${area.top - MARGIN} ${width} ${height}`);
   svg.style.setProperty("--w", width);
 
+  const updateScrollState = () => {
+    const scrollable = stage.scrollWidth > stage.clientWidth + 2;
+    stageWrap.classList.toggle("can-scroll", scrollable);
+    stageWrap.classList.toggle("can-scroll-left", scrollable && stage.scrollLeft > 2);
+    stageWrap.classList.toggle(
+      "can-scroll-right",
+      scrollable && stage.scrollLeft + stage.clientWidth < stage.scrollWidth - 2,
+    );
+  };
+  stage.addEventListener("scroll", updateScrollState, { passive: true });
+  new ResizeObserver(updateScrollState).observe(stage);
+
   const footer = html("div", { class: "scene-footer" }, player);
   let toggleFullscreen = () => {};
   const expand = makeExpandButton(() => toggleFullscreen());
-  toggleFullscreen = attachFullscreen(element, player, expand.button, expand.text);
+  toggleFullscreen = attachFullscreen(element, player, expand.button, expand.text, () =>
+    requestAnimationFrame(updateScrollState),
+  );
 
   if (still) {
     const bar = html("div", { class: "scene-still-bar" }, footer);
@@ -767,14 +957,20 @@ export async function mountScene(element, scene) {
     }
     for (const child of element.children) child.hidden = true;
     element.append(player);
+    requestAnimationFrame(updateScrollState);
     return;
   }
 
   // All captions share one grid cell, so the controls never jump.
   const captions = html("div", { class: "scene-captions" }, footer);
   const caption = html("p", { class: "scene-caption", "aria-live": "polite" }, captions);
+  html("p", { class: "scene-ghost", "aria-hidden": "true" }, captions).textContent = scene.title;
   for (const step of steps) {
     html("p", { class: "scene-ghost", "aria-hidden": "true" }, captions).textContent = step.say;
+  }
+  const srCaptions = html("ol", { class: "sr-only" }, player);
+  for (const step of steps) {
+    html("li", {}, srCaptions).textContent = step.say;
   }
 
   const controls = html("div", { class: "scene-controls" }, footer);
@@ -785,21 +981,15 @@ export async function mountScene(element, scene) {
   };
   const back = button("scene-back", controls, () => goTo(current - 1));
   const play = button("scene-play", controls, () => (auto ? stop() : start()));
-  const next = button("scene-next", controls, () => goTo(current + 1));
+  const next = button("scene-next", controls, () => goTo(current === -1 ? 0 : current + 1));
   back.textContent = "Back";
   next.textContent = "Next";
-  const dotBar = html("div", { class: "scene-dots" }, controls);
-  const dots = steps.map((_, i) => {
-    const dot = button("scene-dot", dotBar, () => goTo(i));
-    dot.setAttribute("aria-label", `Step ${i + 1} of ${steps.length}`);
-    return dot;
-  });
+  const stepCount = html("span", { class: "scene-step-count" }, controls);
   controls.append(expand.button);
 
-  let current = 0;
-  let auto = false; // autoplay is wanted
+  let current = -1; // -1 = finished overview shown before Play or Next
+  let auto = false;
   let visible = false;
-  let autoStarted = false;
   let timer = null;
   let running = [];
 
@@ -809,6 +999,36 @@ export async function mountScene(element, scene) {
   function settle() {
     for (const animation of running) animation.cancel();
     running = [];
+  }
+
+  // Before Play or Next, show the complete finished drawing with the scene title.
+  function renderOverview() {
+    settle();
+    current = -1;
+    const last = steps.length - 1;
+    for (const node of scene.nodes) {
+      const view = nodeViews[node.id];
+      view.setLabel(labelAt(node, last));
+      view.g.classList.remove("sk-off");
+      view.marker.classList.add("sk-off");
+      view.underline.classList.add("sk-off");
+    }
+    for (const edge of edges) {
+      const view = edgeViews[edge.id];
+      view.g.classList.remove("sk-off");
+      view.label.classList.remove("sk-off");
+      view.marker.classList.add("sk-off");
+      view.dot.classList.add("sk-off");
+    }
+    caption.textContent = scene.title;
+    stepCount.textContent = steps.length === 1 ? "1 step" : `${steps.length} steps`;
+    back.setAttribute("aria-disabled", true);
+    next.setAttribute("aria-disabled", steps.length === 0);
+    if (stage.scrollWidth > stage.clientWidth) {
+      stage.scrollTo({ left: 0, behavior: "instant" });
+    }
+    updateScrollState();
+    showPlayState();
   }
 
   // The picture depends only on `i`. Animation is decoration on top of it.
@@ -857,32 +1077,41 @@ export async function mountScene(element, scene) {
     }
 
     if (caption.textContent !== step.say) caption.textContent = step.say;
-    dots.forEach((dot, k) => {
-      if (k === i) dot.setAttribute("aria-current", "step");
-      else dot.removeAttribute("aria-current");
-    });
+    stepCount.textContent = `Step ${i + 1} of ${steps.length}`;
     back.setAttribute("aria-disabled", i === 0);
     next.setAttribute("aria-disabled", i === steps.length - 1);
+    updateScrollState();
     reveal(step, moving);
     showPlayState();
   }
 
-  // On narrow screens the stage scrolls sideways: keep this step's action in view.
+  // On narrow screens the stage scrolls sideways: start at the left edge unless
+  // the current step's highlighted part is off screen.
   function reveal(step, smooth) {
     if (stage.scrollWidth <= stage.clientWidth) return;
-    const ids = [...(step.show ?? []), ...(step.flow ?? []), ...(step.highlight ?? [])];
+    if (current === 0) {
+      stage.scrollTo({ left: 0, behavior: "instant" });
+      return;
+    }
+    const ids = step.highlight ?? [];
+    if (!ids.length) {
+      stage.scrollTo({ left: 0, behavior: smooth ? "smooth" : "instant" });
+      return;
+    }
     const boxes = ids
       .map((id) => (nodeViews[id] ?? edgeViews[id])?.g.getBoundingClientRect())
       .filter(Boolean);
-    let left = 0;
-    if (boxes.length) {
-      const min = Math.min(...boxes.map((b) => b.left));
-      const max = Math.max(...boxes.map((b) => b.right));
-      const frame = stage.getBoundingClientRect();
-      const middle = (min + max) / 2 - frame.left + stage.scrollLeft;
-      // When the action is wider than the screen, show where it starts.
-      left = Math.min(middle - frame.width / 2, min - frame.left + stage.scrollLeft - 12);
+    if (!boxes.length) {
+      stage.scrollTo({ left: 0, behavior: smooth ? "smooth" : "instant" });
+      return;
     }
+    const frame = stage.getBoundingClientRect();
+    const min = Math.min(...boxes.map((b) => b.left));
+    const max = Math.max(...boxes.map((b) => b.right));
+    // Already completely visible? Leave scroll where it is (starting at left edge).
+    if (min >= frame.left + 4 && max <= frame.right - 4) return;
+    const middle = (min + max) / 2 - frame.left + stage.scrollLeft;
+    const left = Math.max(0, Math.min(middle - frame.width / 2, min - frame.left + stage.scrollLeft - 12));
     stage.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
   }
 
@@ -913,30 +1142,29 @@ export async function mountScene(element, scene) {
 
   function start() {
     auto = true;
-    autoStarted = true;
-    render(current === steps.length - 1 ? 0 : current, true);
+    render(current === -1 || current === steps.length - 1 ? 0 : current, true);
     schedule();
   }
 
   function stop() {
     auto = false;
-    autoStarted = true;
     clearTimer();
     settle();
     showPlayState();
   }
 
   function goTo(i) {
-    if (i < 0 || i >= steps.length) return;
+    if (i < -1 || i >= steps.length) return;
     stop();
-    render(i, true);
+    if (i === -1) renderOverview();
+    else render(i, true);
   }
 
   player.addEventListener("keydown", (event) => {
     const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!move || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    goTo(current + move);
+    goTo(current === -1 && move === 1 ? 0 : current + move);
   });
   player.tabIndex = 0;
   player.setAttribute("role", "group");
@@ -944,7 +1172,7 @@ export async function mountScene(element, scene) {
 
   for (const child of element.children) child.hidden = true; // the no-JavaScript captions
   element.append(player);
-  render(0, false);
+  renderOverview();
 
   function visibilityChanged(nowVisible) {
     if (nowVisible === visible) return;
@@ -961,20 +1189,17 @@ export async function mountScene(element, scene) {
   let onScreen = false;
   new IntersectionObserver(
     ([entry]) => {
-      // Half the drawing, or half the window if the drawing is taller than that.
       const enough =
         entry.intersectionRatio >= 0.5 ||
         entry.intersectionRect.height >= window.innerHeight * 0.5;
       if (!entry.isIntersecting) onScreen = false;
       else if (enough) onScreen = true;
       visibilityChanged(onScreen && !document.hidden);
-      if (visible && !autoStarted && !reducedMotion.matches) start();
     },
     { threshold: [0, 0.25, 0.5, 0.75, 1] },
   ).observe(stage);
   document.addEventListener("visibilitychange", () => {
     visibilityChanged(onScreen && !document.hidden);
-    if (visible && !autoStarted && !reducedMotion.matches) start();
   });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) stop();

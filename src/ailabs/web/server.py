@@ -13,6 +13,7 @@ import threading
 import tomllib
 import webbrowser
 from datetime import UTC, date, datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 import uvicorn
@@ -29,13 +30,27 @@ from pygments.lexers import TextLexer, get_lexer_by_name, get_lexer_for_filename
 from pygments.util import ClassNotFound
 
 from ailabs import checks, config, progress, sync
-from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson, Stage
+from ailabs.course import EXERCISE_MARK, SCENE_MARK, Course, Exercise, Lesson, Stage, Term
 from ailabs.scenes import icon_file, load_scene, read_icon, resolve_scene
 from ailabs.workspace import Workspace, WorkspaceError, files_lock
 
 HERE = Path(__file__).parent
 ALLOWED_HOST = re.compile(r"(127\.0\.0\.1|localhost)(:\d+)?", re.IGNORECASE)
-CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+CSP = (
+    "default-src 'self'; "
+    "img-src 'self' data:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "worker-src 'self' blob: https://cdn.jsdelivr.net/pyodide/; "
+    "script-src 'self' https://cdn.jsdelivr.net/pyodide/ 'wasm-unsafe-eval'; "
+    "connect-src 'self' https://cdn.jsdelivr.net/pyodide/"
+)
+KIND_ICONS = {"build": "wrench", "debug": "bug", "review": "magnifier", "design": "ruler"}
+BRUSH_PATHS = (
+    "M2 9.5 Q48 5.2 104 8.6 T198 6.4",
+    "M2 7.2 Q55 11.4 112 7.0 T198 9.2",
+    "M3 8.8 Q42 4.6 92 9.4 Q148 11.8 197 5.8",
+    "M2 6.8 Q64 9.8 128 6.2 T198 8.4",
+)
 GRAPHICAL_EDITORS = {"code", "code-insiders", "codium", "cursor", "zed", "zeditor", "windsurf"}
 GRAPHICAL_EDITORS |= {"subl", "mate", "gedit", "kate", "gvim", "mvim", "idea", "pycharm"}
 SCENE_FILE = re.compile(r"([a-z0-9-]+)\.scene\.json")
@@ -95,11 +110,82 @@ def _highlight(code: str, lang: str, _attrs: str = "") -> str:
 
 
 MARKDOWN = MarkdownIt("commonmark", {"html": True, "highlight": _highlight}).enable("table")
+_default_fence = MARKDOWN.renderer.rules["fence"]
+
+
+def _fence(tokens, idx, options, env) -> str:
+    """A ```python run fence becomes an editable Python block, run in the browser by runner.js."""
+    if tokens[idx].info.split() != ["python", "run"]:
+        return _default_fence(tokens, idx, options, env)
+    code = str(escape(tokens[idx].content.rstrip("\n")))
+    return (
+        '<div class="runner" data-runner>'
+        f'<textarea aria-label="Python code" spellcheck="false">{code}</textarea>'
+        '<div class="runner-bar">'
+        '<button type="button" data-run>Run</button>'
+        '<button type="button" data-reset>Reset</button>'
+        "</div>"
+        '<pre class="runner-out" role="status" hidden></pre>'
+        "</div>\n"
+    )
+
+
+MARKDOWN.renderer.rules["fence"] = _fence
 
 
 def render_markdown(text: str) -> Markup:
     """Course markdown to HTML. Course content is trusted; learner text never goes through here."""
     return Markup(MARKDOWN.render(text))
+
+
+def render_inline_markdown(text: str) -> Markup:
+    """Inline markdown (e.g. backtick code inside hints)."""
+    return Markup(MARKDOWN.renderInline(text))
+
+
+def _short_exercise_id(course: Course, exercise: Exercise) -> str:
+    """Shortest part of exercise.id that uniquely matches one exercise in the CLI."""
+    all_ids = [ex.id for ex in course.exercises]
+    parts = exercise.id.split("/")
+    for cand in (parts[-1], "/".join(parts[-2:]), exercise.id):
+        if sum(1 for eid in all_ids if cand in eid) == 1:
+            return cand
+    return exercise.id
+
+
+def _exercise_context(
+    course: Course,
+    exercise: Exercise,
+    lesson: Lesson,
+    events: list[dict],
+    folder: Path | None = None,
+    *,
+    static_mode: bool = False,
+) -> dict:
+    opened = bool(folder and folder.is_dir())
+    brief_source = re.sub(r"\A\s*# .*", "", exercise.brief)
+    ctx = {
+        "exercise": exercise,
+        "short_id": _short_exercise_id(course, exercise),
+        "brief": _render_course_text(lesson, brief_source),
+        "lesson": lesson,
+        "line": _lesson_line(course, lesson, events, exercise.id),
+        "nav": _nav(course, events, lesson.id, exercise.id),
+        "prev_step": _prev_step(lesson, exercise),
+        "next_step": _next_step(course, lesson, exercise),
+    }
+    if static_mode:
+        ctx["files"] = _review_files(exercise, exercise.starter)
+    else:
+        ctx["folder"] = folder
+        ctx["opened"] = opened
+        ctx["has_editor"] = find_editor() is not None
+        if opened and exercise.kind == "review":
+            ctx["files"] = _review_files(exercise, folder)
+            ctx["state"] = _findings_state(folder)
+        if opened and exercise.kind == "design":
+            ctx["state"] = _design_state(exercise, folder)
+    return ctx
 
 
 def find_editor() -> list[str] | None:
@@ -259,6 +345,430 @@ def _stages(course: Course) -> list[Stage]:
     return stages
 
 
+def _kind_icon(lesson: Lesson, kind: str) -> list[dict]:
+    name = KIND_ICONS.get(kind, "wrench")
+    try:
+        return read_icon(icon_file(lesson.path, name))
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+_ACTION_SENTENCE = re.compile(
+    r"^(?:Now\s+|In\s+`[^`]+`,?\s+)?(?:Write|Fix|Open|Read|Run|Finish|Fill|Build|Design|Review|Make|Return|Ask|Find)\b",
+    re.IGNORECASE,
+)
+
+
+def _exercise_blurb(exercise: Exercise) -> Markup:
+    """One crisp sentence saying what to do, or empty if the brief doesn't state it cleanly."""
+    try:
+        raw = exercise.brief
+    except OSError:
+        return Markup("")
+    text = re.sub(r"\A\s*# .*\n?", "", raw)
+    in_fence = False
+    paras: list[str] = []
+    cur: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if not stripped:
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
+            continue
+        if stripped.startswith("#") or stripped.startswith("|") or SCENE_MARK.fullmatch(stripped):
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
+            continue
+        cur.append(stripped)
+    if cur:
+        paras.append(" ".join(cur))
+    for para in paras[:3]:
+        for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z`\"'])", para):
+            sent = sent.strip()
+            if (
+                not sent.endswith(":")
+                and "`" in sent
+                and _ACTION_SENTENCE.match(sent)
+                and 18 <= len(sent) <= 130
+            ):
+                if sent.startswith("Now "):
+                    sent = sent[4].upper() + sent[5:]
+                return Markup(MARKDOWN.renderInline(sent))
+    return Markup("")
+
+
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "section"
+
+
+def _brush_svg(idx: int) -> str:
+    d = BRUSH_PATHS[idx % len(BRUSH_PATHS)]
+    return (
+        '<svg class="brush-line" viewBox="0 0 200 14" preserveAspectRatio="none" '
+        f'aria-hidden="true"><path d="{d}"/></svg>'
+    )
+
+
+def brush_heading(text: str, idx: int = 0) -> Markup:
+    """Wrap the first words of a heading with a hand-drawn brush underline SVG."""
+    words = text.split()
+    if not words:
+        return Markup("")
+    lead_count = len(words) if len(words) <= 2 else 2
+    if len(words) >= 4 and len(" ".join(words[:2])) < 11:
+        lead_count = 3
+    lead = escape(" ".join(words[:lead_count]))
+    rest = escape(" ".join(words[lead_count:]))
+    tail = f" {rest}" if rest else ""
+    return Markup(f'<span class="h2-under">{lead}{_brush_svg(idx)}</span>{tail}')
+
+
+def _term_pattern(terms: list[Term]) -> re.Pattern[str] | None:
+    if not terms:
+        return None
+    ordered = sorted(terms, key=lambda t: len(t.name), reverse=True)
+    alt = "|".join(re.escape(t.name) for t in ordered)
+    return re.compile(rf"(?<![\w-])({alt})(?:s|es)?(?![\w-])", re.IGNORECASE)
+
+
+def _plain_text(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html)).strip()
+
+
+def _format_h2(inner_html: str, idx: int) -> str:
+    plain = _plain_text(inner_html)
+    # If the heading is plain text (no inline tags), underline just its first words.
+    if "<" not in inner_html and "&" not in inner_html:
+        return str(brush_heading(plain, idx))
+    return f'<span class="h2-under">{inner_html}{_brush_svg(idx)}</span>'
+
+
+class _TheoryAnnotator(HTMLParser):
+    """Marks each term where it first appears in prose and adds brush underlines to h2 headings."""
+
+    SKIP_TAGS = {
+        "code",
+        "pre",
+        "a",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "summary",
+        "script",
+        "style",
+        "svg",
+    }
+    VOID_TAGS = {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "source",
+        "track",
+        "wbr",
+    }
+
+    def __init__(self, terms: list[Term]) -> None:
+        super().__init__(convert_charrefs=False)
+        self.terms = terms
+        self.by_lower = {t.name.lower(): t for t in terms}
+        self.seen: list[Term] = []
+        self.seen_keys: set[str] = set()
+        self.pattern = _term_pattern(terms)
+        self.out: list[str] = []
+        self.stack: list[tuple[str, bool]] = []  # (tag, skip_terms)
+        self.block_buf: list[str] | None = None
+        self.block_tag: str | None = None
+        self.block_notes: list[Term] = []
+        self.h2_buf: list[str] | None = None
+        self.h2_idx = 0
+        self.used_ids: set[str] = set()
+        self.headings: list[dict] = []
+
+    def _skip_active(self) -> bool:
+        return any(skip for _, skip in self.stack)
+
+    def _emit(self, chunk: str) -> None:
+        if self.h2_buf is not None:
+            self.h2_buf.append(chunk)
+        elif self.block_buf is not None:
+            self.block_buf.append(chunk)
+        else:
+            self.out.append(chunk)
+
+    def _unique_id(self, base: str) -> str:
+        candidate = base
+        n = 2
+        while candidate in self.used_ids:
+            candidate = f"{base}-{n}"
+            n += 1
+        self.used_ids.add(candidate)
+        return candidate
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        raw = self.get_starttag_text() or f"<{tag}>"
+        attr_map = {k: (v or "") for k, v in attrs}
+        classes = set(attr_map.get("class", "").split())
+        depth = len(self.stack)
+
+        # Start buffering top-level prose blocks (p, ul, ol) outside skipped containers.
+        if depth == 0 and tag in ("p", "ul", "ol"):
+            self.block_tag = tag
+            self.block_buf = [raw]
+            self.block_notes = []
+        elif depth == 0 and tag == "h2":
+            self.h2_buf = []
+        else:
+            self._emit(raw)
+
+        if tag not in self.VOID_TAGS:
+            skip = tag in self.SKIP_TAGS or (
+                (tag == "details" and "predict" in classes)
+                or (tag == "div" and bool(classes & {"runner", "scene"}))
+                or (tag == "section" and "card" in classes)
+            )
+            self.stack.append((tag, skip))
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._emit(self.get_starttag_text() or f"<{tag}/>")
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.stack:
+            for i in range(len(self.stack) - 1, -1, -1):
+                if self.stack[i][0] == tag:
+                    self.stack.pop(i)
+                    break
+
+        if self.h2_buf is not None and tag == "h2" and not self.stack:
+            inner = "".join(self.h2_buf)
+            self.h2_buf = None
+            title = _plain_text(inner)
+            sec_id = self._unique_id(f"sec-{_slugify(title)}")
+            self.headings.append({"id": sec_id, "title": title})
+            rendered = _format_h2(inner, self.h2_idx)
+            self.h2_idx += 1
+            self.out.append(f'<h2 id="{sec_id}">{rendered}</h2>')
+            return
+
+        if self.block_buf is not None and tag == self.block_tag and not self.stack:
+            self.block_buf.append(f"</{tag}>")
+            block_html = "".join(self.block_buf)
+            notes = self.block_notes
+            self.block_buf = None
+            self.block_tag = None
+            self.block_notes = []
+            if notes:
+                items = "".join(
+                    '<div class="margin-note" '
+                    f'data-term="term-{_slugify(t.name)}">'
+                    f'<span class="margin-term">{escape(t.name)}</span> '
+                    f'<span class="margin-meaning">{escape(t.meaning)}</span>'
+                    "</div>"
+                    for t in notes
+                )
+                self.out.append(
+                    f'<div class="prose-row has-note">{block_html}'
+                    f'<aside class="term-notes" aria-label="Word definitions">{items}</aside>'
+                    "</div>"
+                )
+            else:
+                self.out.append(block_html)
+            return
+
+        self._emit(f"</{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        if (
+            self.block_buf is None
+            or self.h2_buf is not None
+            or self._skip_active()
+            or not self.pattern
+            or len(self.seen_keys) == len(self.by_lower)
+        ):
+            self._emit(data)
+            return
+
+        def replace(match: re.Match[str]) -> str:
+            key = match.group(1).lower()
+            term = self.by_lower.get(key)
+            if not term or key in self.seen_keys:
+                return match.group(0)
+            self.seen_keys.add(key)
+            self.seen.append(term)
+            self.block_notes.append(term)
+            slug = _slugify(term.name)
+            return f'<mark class="term-mark" id="term-{slug}">{match.group(0)}</mark>'
+
+        self._emit(self.pattern.sub(replace, data))
+
+    def handle_entityref(self, name: str) -> None:
+        self._emit(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self._emit(f"&#{name};")
+
+    def handle_comment(self, data: str) -> None:
+        self._emit(f"<!--{data}-->")
+
+    def result(self) -> tuple[str, list[Term], list[dict]]:
+        if self.block_buf is not None:
+            self.out.extend(self.block_buf)
+        if self.h2_buf is not None:
+            self.out.extend(self.h2_buf)
+        return "".join(self.out), self.seen, self.headings
+
+
+def _annotate_lesson_html(html: str, terms: list[Term]) -> tuple[str, list[Term], list[dict]]:
+    """Mark first term occurrences with margin notes and add brush underlines to h2 headings."""
+    parser = _TheoryAnnotator(terms)
+    parser.feed(html)
+    parser.close()
+    return parser.result()
+
+
+def _lesson_outline(
+    html: str,
+    headings: list[dict],
+    stops: list[dict],
+    has_quiz: bool,
+) -> list[dict]:
+    """Ordered lesson parts for the left sidebar: headings, exercises, and quiz."""
+    by_slug = {s["slug"]: s for s in stops}
+    by_heading = {h["id"]: h for h in headings}
+    outline: list[dict] = []
+    for match in re.finditer(r'id="(sec-[^"]+|ex-[^"]+)"', html):
+        token = match.group(1)
+        if token in by_heading:
+            h = by_heading[token]
+            outline.append({"id": h["id"], "title": h["title"], "kind": "read"})
+        elif token.startswith("ex-"):
+            slug = token.removeprefix("ex-")
+            if stop := by_slug.get(slug):
+                outline.append(
+                    {
+                        "id": token,
+                        "title": stop["title"],
+                        "kind": stop["kind"],
+                        "exercise_id": stop["id"],
+                        "state": stop["state"],
+                    }
+                )
+    if has_quiz:
+        outline.append({"id": "quiz", "title": "Quiz", "kind": "quiz"})
+    return outline
+
+
+def _enhance_predict(html: str) -> str:
+    """Wrap the summary text in predict blocks with a marker label and reveal cue."""
+
+    def repl(match: re.Match[str]) -> str:
+        inner = match.group(1)
+        question = re.sub(r"^\s*Predict:\s*", "", inner, flags=re.IGNORECASE)
+        if question and question[0].islower() and not question.startswith("<code>"):
+            question = question[0].upper() + question[1:]
+        return (
+            '<summary class="predict-summary">'
+            '<span class="predict-mark" aria-hidden="true">'
+            '<svg viewBox="0 0 48 62" width="50" height="64" fill="none">'
+            '<path d="M12 19 C11 8, 36 6, 36 20 C36 30, 24 31, 24 42" '
+            'stroke="currentColor" stroke-width="6.2" stroke-linecap="round"/>'
+            '<circle cx="24" cy="54" r="4.2" fill="currentColor"/>'
+            "</svg>"
+            "</span>"
+            '<span class="predict-head">'
+            '<span class="predict-kicker">pause &amp; predict</span>'
+            f'<span class="predict-q">{question}</span>'
+            '<span class="predict-toggle">'
+            '<span class="when-closed">Show answer</span>'
+            '<span class="when-open">Hide answer</span>'
+            "</span>"
+            "</span>"
+            "</summary>"
+        )
+
+    return re.sub(
+        r'(<details class="predict">\s*)<summary>(.*?)</summary>',
+        lambda m: (
+            m.group(1)
+            + repl(re.match(r"<summary>(.*?)</summary>", f"<summary>{m.group(2)}</summary>", re.S))
+        ),
+        html,
+        flags=re.DOTALL,
+    )
+
+
+def _lesson_context(
+    course: Course,
+    lesson: Lesson,
+    events: list[dict],
+    card_macro,
+    *,
+    static_mode: bool = False,
+) -> dict:
+    """Build the full template context for lesson.html (shared by server and static site)."""
+    line = _lesson_line(course, lesson, events)
+    cards = {stop["slug"]: str(card_macro(stop, line["color"])) for stop in line["stops"]}
+    body = re.sub(r"\A\s*# .*", "", lesson.theory)
+    marked = EXERCISE_MARK.sub(lambda m: f"<!--exercise:{m[1]}-->", body)
+    marked = SCENE_MARK.sub(lambda m: f"<!--scene:{m[1]}-->", marked)
+    raw_html = str(render_markdown(marked))
+    annotated_html, seen_terms, headings = _annotate_lesson_html(raw_html, lesson.terms)
+    annotated_html = _enhance_predict(annotated_html)
+    replaced = re.sub(
+        r"<!--(exercise|scene):([a-z0-9-]+)-->",
+        lambda m: cards.get(m[2], "") if m[1] == "exercise" else _scene(lesson, m[2]),
+        annotated_html,
+    )
+    assets = rf"\1=\2/lesson/{lesson.id}/assets/"
+    theory = Markup(re.sub(r"""(src|href)=(["'])(?:\./)?assets/""", assets, replaced))
+    outline = _lesson_outline(replaced, headings, line["stops"], bool(lesson.quiz))
+    seen_names = {t.name.lower() for t in seen_terms}
+    recap_terms = [t for t in lesson.terms if t.name.lower() in seen_names][:5]
+    known = {other.id: other for other in course.lessons}
+    if static_mode:
+        missing = [other for other in course.path if other.id in lesson.needs]
+    else:
+        missing = [
+            known[need]
+            for need in lesson.needs
+            if need in known and not progress.lesson_done(known[need], events)
+        ]
+    next_h2_idx = len(headings)
+    return {
+        "lesson": lesson,
+        "line": line,
+        "nav": _nav(course, events, lesson.id),
+        "theory": theory,
+        "outline": outline,
+        "recap_terms": recap_terms,
+        "missing": missing,
+        "prev_lesson": _prev_lesson(course, lesson),
+        "next_lesson": _next_lesson(course, lesson),
+        "quiz_h2_idx": next_h2_idx,
+        "sources_h2_idx": next_h2_idx + (1 if lesson.quiz else 0),
+    }
+
+
 def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: str = "") -> dict:
     """The flow down the side of a lesson or exercise page: exercises as nodes."""
     track = next(t for t in course.tracks if lesson in t.lessons)
@@ -271,6 +781,8 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
             "slug": ex.id.rsplit("/", 1)[1],
             "title": ex.title,
             "kind": ex.kind,
+            "icon": _kind_icon(lesson, ex.kind),
+            "blurb": _exercise_blurb(ex),
             "minutes": ex.minutes,
             "warmup": n == 0,
             "state": "Passed"
@@ -286,8 +798,8 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
     return {"color": color, "stage": stage.title, "track": track.title, "stops": stops}
 
 
-def _art(lesson: Lesson, used: set[str]) -> list[dict]:
-    """The illustration for a lesson's stop: the first one from its scenes that is still unused."""
+def _art(lesson: Lesson, used: set[str]) -> tuple[str, list[dict]]:
+    """The illustration for a lesson stop: its name and paths, from the first unused icon."""
     names = []
     for scene in SCENE_MARK.findall(lesson.theory):
         try:
@@ -301,8 +813,8 @@ def _art(lesson: Lesson, used: set[str]) -> list[dict]:
         except (OSError, ValueError, KeyError):
             continue
         used.add(name)
-        return paths
-    return []
+        return name, paths
+    return "", []
 
 
 def _next_step(course: Course, lesson: Lesson, exercise: Exercise) -> dict | None:
@@ -364,12 +876,13 @@ def _nav(
                 }
                 for ex in lesson.exercises
             ]
+            _, art = _art(lesson, used)
             items.append(
                 {
                     "id": lesson.id,
                     "number": number,
                     "title": lesson.title,
-                    "art": _art(lesson, used),
+                    "art": art,
                     "total": len(exercises),
                     "done_count": sum(ex["state"] == "Passed" for ex in exercises),
                     "done": progress.lesson_done(lesson, events),
@@ -402,6 +915,7 @@ def _map(course: Course, events: list[dict]) -> dict:
         for lesson in stage.lessons:
             number += 1
             ex_ids = [ex.id for ex in lesson.exercises]
+            art_name, art = _art(lesson, used)
             cards.append(
                 {
                     "id": lesson.id,
@@ -410,7 +924,8 @@ def _map(course: Course, events: list[dict]) -> dict:
                     "summary": lesson.summary,
                     "minutes": lesson.minutes,
                     "track": next(t.title for t in course.tracks if lesson in t.lessons),
-                    "art": _art(lesson, used),
+                    "art_name": art_name,
+                    "art": art,
                     "exercises": ex_ids,
                     "total": len(ex_ids),
                     "done_count": sum(ex_id in passed for ex_id in ex_ids),
@@ -473,6 +988,8 @@ def create_app(course: Course) -> FastAPI:
     app.state.sync_problem = ""
     templates = Jinja2Templates(HERE / "templates")
     templates.env.filters["markdown"] = render_markdown
+    templates.env.filters["inline_markdown"] = render_inline_markdown
+    templates.env.filters["brush"] = brush_heading
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
     # Routes that touch files, git or checks are plain `def`, so they run outside the event loop.
@@ -585,26 +1102,8 @@ def create_app(course: Course) -> FastAPI:
     def lesson_page(request: Request, track: str, name: str):
         lesson = find_lesson(f"{track}/{name}")
         events = _workspace().events()
-        line = _lesson_line(course, lesson, events)
         card = templates.env.get_template("_parts.html").module.card
-        cards = {stop["slug"]: str(card(stop, line["color"])) for stop in line["stops"]}
-        # The page has its own title, so drop the theory's first heading.
-        theory = _render_course_text(lesson, re.sub(r"\A\s*# .*", "", lesson.theory), cards)
-        known = {other.id: other for other in course.lessons}
-        missing = [
-            known[need]
-            for need in lesson.needs
-            if need in known and not progress.lesson_done(known[need], events)
-        ]
-        context = {
-            "lesson": lesson,
-            "line": line,
-            "nav": _nav(course, events, lesson.id),
-            "theory": theory,
-            "missing": missing,
-        }
-        context["next_lesson"] = _next_lesson(course, lesson)
-        context["prev_lesson"] = _prev_lesson(course, lesson)
+        context = _lesson_context(course, lesson, events, card, static_mode=False)
         return page(request, "lesson.html", **context)
 
     @app.get("/lesson/{track}/{name}/assets/{file:path}")
@@ -628,24 +1127,7 @@ def create_app(course: Course) -> FastAPI:
         events = ws.events()
         lesson = course.lesson(f"{track}/{name}")
         folder = ws.exercise_dir(exercise)
-        context = {
-            "exercise": exercise,
-            # The page has its own title, so a brief's first heading would repeat it.
-            "brief": _render_course_text(lesson, re.sub(r"\A\s*# .*", "", exercise.brief)),
-            "lesson": lesson,
-            "line": _lesson_line(course, lesson, events, exercise.id),
-            "nav": _nav(course, events, lesson.id, exercise.id),
-            "folder": folder,
-            "opened": folder.is_dir(),
-            "has_editor": find_editor() is not None,
-            "prev_step": _prev_step(lesson, exercise),
-            "next_step": _next_step(course, lesson, exercise),
-        }
-        if folder.is_dir() and exercise.kind == "review":
-            context["files"] = _review_files(exercise, folder)
-            context["state"] = _findings_state(folder)
-        if folder.is_dir() and exercise.kind == "design":
-            context["state"] = _design_state(exercise, folder)
+        context = _exercise_context(course, exercise, lesson, events, folder, static_mode=False)
         return page(request, "exercise.html", **context)
 
     @app.post("/api/open")

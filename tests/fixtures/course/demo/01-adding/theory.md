@@ -12,6 +12,10 @@ It is **2**.
 print(1 + 1)
 ```
 
+```python run
+print(2 + 3)
+```
+
 [[scene: adding]]
 
 [[scene: parts]]

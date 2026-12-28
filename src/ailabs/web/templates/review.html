@@ -1,16 +1,31 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% block title %}Review · AI Labs{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/pages.css">
+{% endblock %}
+{% block body_class %} page-review{% endblock %}
 {% block main %}
-<article class="article-card narrow-page">
-  <div class="prose">
-    <h1>Review</h1>
+<article class="page-col">
+  <header class="page-head">
+    <h1>{{ "Review"|brush(0) }}</h1>
     {% if questions %}
-    <p class="lead">{{ questions|length }} {{ "question" if questions|length == 1 else "questions" }} due.</p>
-    {{ parts.quiz(questions) }}
+    <p class="lead"><strong class="count">{{ questions|length }}</strong> {% if questions|length == 1 %}question due now. Answer it here; it is checked as you go.{% else %}questions due now. Answer them here; each one is checked as you go.{% endif %}</p>
     {% else %}
-    <p>No questions due. <a href="/">Back to the map</a></p>
+    <p class="lead">Questions you have answered come back here on a schedule.</p>
     {% endif %}
-  </div>
+  </header>
+
+  {% if questions %}
+  <section class="page-section" aria-label="Due questions">
+    {{ parts.quiz(questions) }}
+  </section>
+  {% else %}
+  <section class="empty-state" aria-labelledby="empty-heading">
+    <h2 id="empty-heading">No questions due</h2>
+    <p>Nothing is waiting for you right now. A question you answer right comes back after 1 day, then 3, 7, 21 and 60 days. A wrong answer comes back straight away.</p>
+    <p class="actions"><a class="button primary" href="/">Back to the map</a></p>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}

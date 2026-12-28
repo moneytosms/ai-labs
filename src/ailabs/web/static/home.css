@@ -1,0 +1,117 @@
+/* Home page layout (body.home-page). Tokens and base live in style.css. */
+
+body.home-page main#main {
+  width: 100%;
+  padding: 28px 48px 96px;
+}
+
+@media (min-width: 641px) {
+  body.home-page .top { padding: 0 48px; }
+}
+
+.hero { max-width: 60rem; }
+.hero h1 { font-size: 2.25rem; margin: 0 0 10px; }
+.hero .lead { margin: 0; color: var(--ink); font-size: 20px; line-height: 1.55; }
+.hero .actions { margin: 16px 0 0; }
+.hint, .hero-next, .hero-progress { margin: 0; font-size: 18px; color: var(--muted); }
+.status { margin: 14px 0 0; font-size: 18px; color: var(--muted); }
+.status > span + span::before { content: "\00B7"; margin: 0 10px; }
+.status strong { color: var(--ink); }
+
+.stages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  margin-top: 56px;
+}
+@media (min-width: 1200px) {
+  .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+.stage { min-width: 0; }
+.stage-head { margin: 0 0 8px; }
+.stage-kicker { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.stage-head h2 { font-size: 28px; line-height: 1.2; margin: 0; }
+.stage-summary { margin: 10px 0 0; font-size: 20px; line-height: 1.4; color: var(--muted); }
+
+.lesson-list { border-bottom: 1px solid var(--line); }
+.lesson-card {
+  display: grid;
+  grid-template-columns: 28px 56px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  padding: 10px 6px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.lesson-card:hover .row-title {
+  color: var(--marker-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+.row-num { font: 700 20px/1 var(--font-head); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.row-icon { display: block; width: 56px; height: 56px; }
+.row-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.row-text { display: flex; flex-direction: column; min-width: 0; }
+.row-title { font: 800 20px/1.3 var(--font-head); color: var(--ink); }
+.row-summary { font-size: 20px; line-height: 1.45; color: var(--muted); }
+.row-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 2px; }
+.row-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 15px; line-height: 1.4; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.marker-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 18px/1.2 var(--font-marker);
+  color: var(--marker-green);
+  white-space: nowrap;
+}
+.marker-arrow { width: 44px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.badge.done {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  color: transparent;
+  text-indent: 100%;
+  white-space: nowrap;
+}
+.badge.done::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--marker-green);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.8 L9.6 17.6 L19.8 6.4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.8 L9.6 17.6 L19.8 6.4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.run-section { margin-top: 56px; max-width: 60rem; }
+.run-section .stage-head { margin-bottom: 16px; }
+.run-card pre {
+  margin: 0;
+  padding: 18px 22px;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--font-mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+.run-card code { font: inherit; background: none; padding: 0; }
+
+@media (max-width: 640px) {
+  body.home-page main#main { padding: 24px 18px 72px; }
+  body.home-page .top { overflow: visible; }
+  body.home-page .top-nav a:not(:first-child) { display: inline; }
+  .hero h1 { font-size: 2rem; }
+  .lesson-card { align-items: start; grid-template-columns: 28px 44px minmax(0, 1fr); }
+  .row-num { padding-top: 3px; }
+  .row-icon { width: 44px; height: 44px; }
+  .run-card pre { font-size: 15px; padding: 14px 16px; }
+}

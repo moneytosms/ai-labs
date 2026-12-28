@@ -40,110 +40,67 @@ function showSync(message) {
 
 function setState(id, state) {
   for (const node of $$(`[data-exercise="${id}"] .state, [data-stop="${id}"]`)) {
-    node.classList.toggle("just-passed", state === "Passed" && node.dataset.state !== "Passed");
     node.dataset.state = state;
     if (node.classList.contains("state")) node.textContent = state;
     else $(".stop-state", node).textContent = state + ($("[aria-current]", node) ? ", you are here" : "");
-    const navLesson = node.closest(".nav-lesson");
-    if (navLesson) {
-      const stops = $$("[data-stop]", navLesson);
-      const count = stops.filter((s) => s.dataset.state === "Passed").length;
-      const counter = $(".nav-count", navLesson);
-      if (counter) counter.textContent = `${count}/${stops.length}`;
-      const bar = $("progress.bar", navLesson);
-      if (bar) {
-        bar.value = count;
-        bar.max = stops.length || 1;
-        bar.setAttribute("aria-label", `${count} of ${stops.length} exercises done`);
-      }
-    }
   }
 }
 
-/* Slide-in progress drawer. */
-const drawer = $("#progress-drawer");
-const drawerTrigger = $("[data-drawer-open]");
-const drawerScrim = $(".drawer-scrim");
-if (drawer && drawerTrigger && drawerScrim) {
-  let lastFocused = null;
-  const focusable = () =>
-    $$('a[href], button:not([disabled]), summary, input, textarea, [tabindex]:not([tabindex="-1"])', drawer)
-      .filter((el) => el.offsetParent !== null);
+function cleanSummary(summary) {
+  return String(summary || "").replace(/\s+in\s+\d+(?:\.\d+)?s\s*$/, "").trim();
+}
 
-  function closeDrawer() {
-    if (!drawer.classList.contains("is-open")) return;
-    drawer.classList.remove("is-open");
-    drawerScrim.classList.remove("is-open");
-    drawer.setAttribute("aria-hidden", "true");
-    drawer.inert = true;
-    drawerTrigger.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("drawer-open");
-    document.removeEventListener("keydown", onDrawerKey);
-    if (lastFocused && lastFocused.isConnected) lastFocused.focus();
-    else drawerTrigger.focus();
-  }
-
-  function onDrawerKey(event) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeDrawer();
-      return;
-    }
-    if (event.key === "Tab") {
-      const items = focusable();
-      if (!items.length) return;
-      const [first, last] = [items[0], items[items.length - 1]];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-  }
-
-  drawerTrigger.addEventListener("click", () => {
-    lastFocused = document.activeElement;
-    drawer.inert = false;
-    drawer.setAttribute("aria-hidden", "false");
-    drawer.classList.add("is-open");
-    drawerScrim.classList.add("is-open");
-    drawerTrigger.setAttribute("aria-expanded", "true");
-    document.body.classList.add("drawer-open");
-    document.addEventListener("keydown", onDrawerKey);
-    $(".drawer-close", drawer)?.focus();
-  });
-
-  for (const node of $$("[data-drawer-close]")) {
-    node.addEventListener("click", closeDrawer);
-  }
-  for (const link of $$('a[href^="#"]', drawer)) {
-    link.addEventListener("click", closeDrawer);
-  }
+function failurePre(text) {
+  const lines = String(text || "").replace(/\n+$/, "").split("\n");
+  const last = lines.pop() ?? "";
+  const pre = el("pre", { className: "ex-error-pre", tabIndex: 0 });
+  if (lines.length) pre.append(lines.join("\n") + "\n");
+  pre.append(el("span", { className: "ex-error-last" }, last));
+  return pre;
 }
 
 async function check(container) {
   const id = container.dataset.exercise;
   const box = $(".result", container);
+  const errorBox = container.matches("article.work") ? $("#check-error") : null;
   const button = $("[data-check]", container);
   button.disabled = true;
   say(box, "Checking…");
   try {
     const result = await api("/api/check", { id });
-    const parts = [el("p", { className: "verdict " + (result.passed ? "pass" : "fail") },
-      (result.passed ? "✓ Passed. " : "✗ Not yet. ") + result.summary)];
-    if (result.details.length) {
-      parts.push(el("ul", {}, ...result.details.map((line) => el("li", {}, line))));
-    }
+    const summary = cleanSummary(result.summary);
+    const verdict = el("p", { className: "verdict " + (result.passed ? "pass" : "fail") },
+      result.passed ? "Passed" : "Not yet");
+    const panelParts = [verdict];
+    if (summary) panelParts.push(el("p", { className: "ex-panel-summary" }, summary));
+
+    const detailParts = [];
     if (result.first_failure) {
-      parts.push(el("pre", { className: "first-failure", tabIndex: 0 }, result.first_failure));
+      detailParts.push(failurePre(result.first_failure));
+    }
+    if (result.details.length) {
+      detailParts.push(el("ul", {}, ...result.details.map((line) => el("li", {}, line))));
     }
     if (result.output && result.output.trim() !== result.first_failure) {
-      parts.push(el("details", {}, el("summary", {}, "Show all output"),
+      detailParts.push(el("details", {}, el("summary", {}, "Show all output"),
         el("pre", { tabIndex: 0 }, result.output)));
     }
-    say(box, ...parts);
+
+    if (errorBox) {
+      say(box, ...panelParts);
+      if (result.passed || !detailParts.length) {
+        errorBox.hidden = true;
+        errorBox.replaceChildren();
+      } else {
+        say(errorBox, ...detailParts);
+        errorBox.hidden = false;
+        const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        errorBox.scrollIntoView({ behavior: instant ? "instant" : "smooth", block: "nearest" });
+      }
+    } else {
+      say(box, ...panelParts, ...detailParts);
+    }
+
     if (result.passed) {
       setState(id, "Passed");
       if (container.matches("article.work") && result.next) {
@@ -197,13 +154,14 @@ for (const form of $$("form[data-question]")) {
       const result = await api("/api/quiz", { id: form.dataset.question, answer: picked });
       $$("label", form).forEach((label, index) => {
         const right = index === result.answer;
-        label.className = right ? "right" : index === picked ? "wrong" : "";
-        $(".mark", label).textContent = right ? "✓ correct" : index === picked ? "✗ your answer" : "";
+        label.classList.toggle("right", right);
+        label.classList.toggle("wrong", !right && index === picked);
+        $(".mark", label).textContent = right ? "Right" : index === picked ? "Not quite" : "";
       });
       const why = el("div");
       why.innerHTML = result.why; // course content, rendered by the server
       say(box, el("p", { className: "verdict " + (result.correct ? "pass" : "fail") },
-        result.correct ? "✓ Correct." : "✗ Not quite."), why);
+        result.correct ? "Right." : "Not quite."), why);
     } catch (error) {
       say(box, el("p", { className: "verdict fail" }, error.message));
     }
@@ -213,24 +171,35 @@ for (const form of $$("form[data-question]")) {
 /* Setup. */
 const setup = $("#setup");
 if (setup) {
+  const sourceError = $("#source-error", setup);
+  const pathBox = $(".result", setup);
   setup.addEventListener("change", () => {
     $("#source-row").hidden = new FormData(setup).get("mode") === "new";
+    if (sourceError) sourceError.replaceChildren();
+    pathBox.replaceChildren();
   });
   setup.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(setup);
-    const source = data.get("mode") === "existing" ? data.get("source") : "";
-    const box = $(".result", setup);
-    if (data.get("mode") === "existing" && !source.trim()) {
-      say(box, el("p", { className: "verdict fail" }, "Enter the repo URL or path."));
+    const existing = data.get("mode") === "existing";
+    const source = existing ? data.get("source") : "";
+    if (sourceError) sourceError.replaceChildren();
+    pathBox.replaceChildren();
+    if (existing && !source.trim()) {
+      say(sourceError || pathBox, el("p", { className: "verdict fail" }, "Enter the repo URL or path."));
+      $("#source", setup)?.focus();
       return;
     }
-    say(box, "Setting up…");
+    say(pathBox, "Setting up…");
     try {
       await api("/api/setup", { source, path: data.get("path") });
       location.href = "/";
     } catch (error) {
-      say(box, el("p", { className: "verdict fail" }, error.message));
+      const target = existing && sourceError && /repo|clone|url|source|fetch/i.test(error.message)
+        ? sourceError
+        : pathBox;
+      if (target !== pathBox) pathBox.replaceChildren();
+      say(target, el("p", { className: "verdict fail" }, error.message));
     }
   });
 }
@@ -263,7 +232,7 @@ function exercisePage(work) {
   $("[data-copy]").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     try {
-      await navigator.clipboard.writeText($("#path").textContent);
+      await navigator.clipboard.writeText($("#path").dataset.full);
       button.textContent = "Copied";
     } catch {
       getSelection().selectAllChildren($("#path"));
@@ -393,9 +362,11 @@ function designView(id) {
             fileError(error.message);
           }
         });
-        return el("label", {}, input, " ", grade);
+        const label = grade[0].toUpperCase() + grade.slice(1);
+        return el("label", {}, input, " ", label);
       });
-      return el("fieldset", {}, el("legend", {}, c.text), el("p", { className: "hint" }, c.look_for), ...choices);
+      return el("fieldset", {}, el("legend", {}, c.text), el("p", { className: "hint" }, c.look_for),
+        el("div", { className: "grade-options" }, ...choices));
     }));
     $("#model").innerHTML = state.model; // course content, rendered by the server
   }

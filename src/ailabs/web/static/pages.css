@@ -1,0 +1,58 @@
+/* Review and setup pages. Tokens and base live in style.css. */
+
+.page-col {
+  max-width: 46rem;
+  margin: 0;
+  padding: 28px 48px 96px;
+}
+
+.page-head h1 { font-size: 2.4rem; margin: 0 0 12px; }
+.page-head .lead { margin: 0; font-size: 22px; line-height: 1.55; color: var(--muted); }
+.count { color: var(--marker-green); font-family: var(--font-head); font-weight: 800; }
+.page-section { margin-top: 40px; }
+
+.empty-state { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.empty-state h2 { margin: 0 0 12px; font-size: 1.6rem; }
+.empty-state p { margin: 0 0 16px; max-width: 40em; }
+
+/* Setup form */
+.setup-form { margin-top: 32px; }
+fieldset.choices { margin: 0; padding: 0; border: 0; min-width: 0; }
+.choices-legend { display: block; width: 100%; margin: 0 0 16px; padding: 0; font: 800 1.2rem/1.3 var(--font-head); }
+
+.choice { position: relative; margin: 0 0 24px; padding: 22px 26px 24px; }
+.choice-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.frame-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.choice:has(input:checked) .frame-line { stroke: var(--marker-green); stroke-width: 3; }
+.choice-body { position: relative; }
+.choice-title { display: flex; align-items: center; gap: 12px; margin: 0; font: 800 1.35rem/1.25 var(--font-head); cursor: pointer; }
+.choice-title input[type="radio"] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--marker-green); }
+.choice-text { margin: 8px 0 0 34px; font-size: 19px; line-height: 1.5; color: var(--muted); }
+.choice-field { margin: 16px 0 0 34px; }
+.choice-field label, .field > label { display: block; margin: 0 0 6px; font: 700 18px/1.3 var(--font-head); color: var(--ink); }
+
+body.page-setup input[type="text"] {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font: 19px/1.4 var(--font-body);
+  color: var(--ink);
+  background: var(--page);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+}
+body.page-setup input[type="text"]:focus { border-color: var(--ink); outline: none; }
+.field { margin: 0; }
+.field .hint { display: block; margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.setup-actions { margin-top: 28px; }
+.setup-error { margin-top: 10px; font-size: 17px; line-height: 1.45; }
+.setup-error:empty { display: none; }
+.now-using { font-size: 19px; margin: 20px 0 0; }
+body.page-setup .notice { margin: 20px 0 0; border: 1px solid var(--marker-red); border-radius: 6px; }
+
+@media (max-width: 640px) {
+  .page-col { padding: 24px 18px 72px; }
+  .page-head h1 { font-size: 2rem; }
+  .choice { padding: 18px; }
+  .choice-text, .choice-field { margin-left: 0; }
+}

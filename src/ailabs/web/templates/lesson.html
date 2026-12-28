@@ -1,46 +1,106 @@
 {% extends "base.html" %}
 {% import "_parts.html" as parts %}
 {% block title %}{{ lesson.title }} · AI Labs{% endblock %}
+{% block head %}
+  <script type="module" src="/static/whiteboard.js"></script>
+{% endblock %}
+{% block body_class %}{% endblock %}
 {% block top_left %}
-{{ parts.drawer_button() }}
+{{ parts.lesson_sidebar_button() }}
 <nav class="crumbs" aria-label="Breadcrumb">
   <a href="/">AI Labs</a>
   <span class="crumb-sep" aria-hidden="true">/</span>
+  <span class="crumb-stage">{{ line.stage }}</span>
+  <span class="crumb-sep crumb-stage" aria-hidden="true">/</span>
   <span aria-current="page">{{ lesson.title }}</span>
 </nav>
 {% endblock %}
-{% block main %}
-<article class="article-card">
-  <div class="prose">
-    <h1>{{ lesson.title }}</h1>
-    <p class="lead">{{ lesson.summary }} About {{ lesson.minutes }} minutes.</p>
-    {% if missing %}
-    <p class="note">This lesson builds on {% for other in missing %}<a href="/lesson/{{ other.id }}">{{ other.title }}</a>{{ " and " if loop.revindex == 2 else (", " if not loop.last) }}{% endfor %}. It will feel easier after {{ "that one" if missing|length == 1 else "those" }}, but you are welcome to read on.</p>
-    {% endif %}
-    <ul>{% for objective in lesson.objectives %}<li>{{ objective }}</li>{% endfor %}</ul>
-    {% if lesson.terms %}
-    <section class="terms">
-      <h2>New words</h2>
-      <dl>{% for term in lesson.terms %}<dt>{{ term.name }}</dt><dd>{{ term.meaning }}</dd>{% endfor %}</dl>
-    </section>
-    {% endif %}
-    {{ theory }}
-    {% if lesson.quiz %}
-    <h2 id="quiz">Quiz</h2>
-    {{ parts.quiz(lesson.quiz) }}
-    {% endif %}
-    {% if static %}
-    <p class="actions"><button type="button" class="done-toggle" data-done="{{ lesson.id }}" aria-pressed="false">Mark lesson as done</button></p>
-    {% endif %}
-    <nav class="pager" aria-label="Lessons">
-      {% if prev_lesson %}<a class="button" href="/lesson/{{ prev_lesson.id }}">Previous: {{ prev_lesson.title }}</a>{% endif %}
-      {% if next_lesson %}<a class="button primary next" href="/lesson/{{ next_lesson.id }}">Next lesson: {{ next_lesson.title }}</a>{% endif %}
-    </nav>
-    {% if lesson.sources %}
-    <h2>Sources</h2>
-    <ul class="sources">{% for url in lesson.sources %}<li><a href="{{ url }}" rel="noreferrer">{{ url }}</a></li>{% endfor %}</ul>
-    {% endif %}
+{% block layout %}
+<div class="lesson-shell" data-lesson-shell>
+  {{ parts.lesson_sidebar(nav, outline, lesson.id) }}
+  <div class="lesson-workspace">
+    <main id="main" class="lesson-main">
+      <div class="lesson-content">
+        <header class="lesson-head">
+          <h1>{{ lesson.title }}</h1>
+          <p class="lead">{{ lesson.summary }} About {{ lesson.minutes }} minutes.</p>
+          {% if missing %}
+          <p class="builds-on">This lesson builds on {% for other in missing %}<a href="/lesson/{{ other.id }}">{{ other.title }}</a>{{ " and " if loop.revindex == 2 else (", " if not loop.last) }}{% endfor %}.</p>
+          {% endif %}
+        </header>
+
+        <div class="lesson-flow prose">
+          {{ theory }}
+
+          {% if recap_terms %}
+          <section class="recap-section span-full" aria-labelledby="recap-heading">
+            <div class="recap-head">
+              <h2 id="recap-heading">{{ "Quick recap"|brush(quiz_h2_idx) }}</h2>
+              <p class="recap-hint">Click a note or press Enter to flip it.</p>
+            </div>
+            <div class="sticky-grid">
+              {% for term in recap_terms %}
+              <button type="button" class="sticky-note sticky-{{ loop.index }}" aria-pressed="false" data-sticky>
+                <span class="sticky-front">
+                  <span class="sticky-word">{{ term.name }}</span>
+                  <span class="sticky-cue">click to flip</span>
+                </span>
+                <span class="sticky-back">
+                  <span class="sticky-back-word">{{ term.name }}</span>
+                  <span class="sticky-meaning">{{ term.meaning }}</span>
+                </span>
+              </button>
+              {% endfor %}
+            </div>
+          </section>
+          {% endif %}
+
+          {% if lesson.quiz %}
+          <section class="quiz-section span-full" id="quiz" aria-labelledby="quiz-heading">
+            <div class="quiz-rule" aria-hidden="true"></div>
+            <h2 id="quiz-heading" class="quiz-heading">Quiz</h2>
+            {{ parts.quiz(lesson.quiz, numbered=True) }}
+          </section>
+          {% endif %}
+
+          {% if static %}
+          <p class="actions span-full lesson-done-row"><button type="button" class="done-toggle" data-done="{{ lesson.id }}" aria-pressed="false">Mark lesson as done</button></p>
+          {% endif %}
+
+          <nav class="pager span-full" aria-label="Lessons">
+            {% if prev_lesson %}
+            <a class="pager-link pager-prev" href="/lesson/{{ prev_lesson.id }}">
+              <svg class="pager-arrow" viewBox="0 0 36 20" width="32" height="18" fill="none" aria-hidden="true">
+                <path d="M33 10.4 C24 9.6, 14 10.8, 4 10.1 M11.5 3.8 L3.6 10.1 L12.2 16.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="pager-text">
+                <span class="pager-label">Previous: </span>
+                <strong class="pager-title">{{ prev_lesson.title }}</strong>
+              </span>
+            </a>
+            {% endif %}
+            {% if next_lesson %}
+            <a class="pager-link pager-next" href="/lesson/{{ next_lesson.id }}">
+              <span class="pager-text">
+                <span class="pager-label">Next lesson: </span><strong class="pager-title">{{ next_lesson.title }}</strong>
+              </span>
+              <svg class="pager-arrow" viewBox="0 0 36 20" width="32" height="18" fill="none" aria-hidden="true">
+                <path d="M3 10.2 C12 9.5, 22 10.7, 32 9.9 M24.4 3.6 L32.4 9.9 L23.9 16.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            {% endif %}
+          </nav>
+
+          {% if lesson.sources %}
+          <section class="sources-section span-full">
+            <h2>{{ "Sources"|brush(sources_h2_idx) }}</h2>
+            <ul class="sources">{% for url in lesson.sources %}<li><a href="{{ url }}" rel="noreferrer">{{ url }}</a></li>{% endfor %}</ul>
+          </section>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+    {% if static %}<footer class="site-footer lesson-footer">AI Labs. Free and open source, MIT licensed. <a href="https://github.com/moneytosms/ai-labs">Source on GitHub</a></footer>{% endif %}
   </div>
-</article>
+</div>
 {% endblock %}
-{% block drawer %}{{ parts.drawer(nav, "lesson") }}{% endblock %}

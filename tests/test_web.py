@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import socket
 import tomllib
@@ -92,8 +93,14 @@ def test_unknown_id_in_a_post_is_rejected(client, ws):
     assert post(client, "/api/quiz", id="nope#q", answer=0).status_code == 404
 
 
-def test_pages_allow_no_network(client, ws):
-    assert "default-src 'self'" in client.get("/").headers["content-security-policy"]
+def test_pages_allow_only_required_runner_csp(client, ws):
+    csp = client.get("/").headers["content-security-policy"]
+    assert "default-src 'self'" in csp
+    assert "worker-src 'self' blob: https://cdn.jsdelivr.net/pyodide/" in csp
+    assert "script-src 'self' https://cdn.jsdelivr.net/pyodide/ 'wasm-unsafe-eval'" in csp
+    assert "connect-src 'self' https://cdn.jsdelivr.net/pyodide/" in csp
+    assert "'unsafe-eval'" not in csp
+    assert "*" not in csp
 
 
 # Setup
@@ -144,7 +151,7 @@ def test_setup_failures_say_what_to_do(client, tmp_path):
 
 def test_new_learner_is_led_to_the_first_exercise(client, ws):
     page = client.get("/").text
-    assert 'Welcome. <span class="hl">Start here.</span>' in page
+    assert 'Welcome. <span class="h2-under">Start here.<svg class="brush-line"' in page
     assert f'href="/exercise/{BUILD}">Start the first exercise' in page
     assert page.count(f'href="/lesson/{LESSON}"') == 2  # the lesson card and "read it first"
     assert "start here" in page and "Streak" not in page
@@ -161,13 +168,13 @@ def test_map_follows_the_stages_with_an_illustration_per_lesson(course, ws):
     assert [(c["number"], c["id"]) for c in cards] == [(1, second.id), (2, first.id)]
     assert all(c["art"] and c["track"] == "Demo" for c in cards)
     page = client_for(Course([track], stages)).get("/").text
-    assert "Later things" in page and "Then these." in page and 'class="art"' in page
+    assert "Later things" in page and "Then these." in page and "data-icon=" in page
 
 
 def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
     ws.record("check", BUILD, False)
     page = client.get("/").text
-    assert 'Your <span class="hl">path</span>' in page
+    assert 'Your <span class="h2-under">path<svg class="brush-line"' in page
     assert "0 of 1 lesson passed." in page and "you are here" in page
     assert "Streak: <strong>1</strong>" in page and "No questions due" in page
     for exercise in course.exercises:
@@ -175,7 +182,7 @@ def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
     for question in course.lessons[0].quiz:
         ws.record("quiz", question.id, True)
     page = client.get("/").text
-    assert "✓ Passed" in page and "you are here" not in page
+    assert ">Passed</span>" in page and "you are here" not in page
     assert "Every exercise is passed." in page
 
 
@@ -183,14 +190,58 @@ def test_map_with_no_lessons(ws):
     assert "No lessons yet." in client_for(Course([])).get("/").text
 
 
-def test_lesson_opens_with_its_words_and_marks_the_warm_up(client, ws):
+def test_lesson_opens_without_new_words_box_and_marks_the_warm_up(client, ws):
     page = client.get(f"/lesson/{LESSON}").text
-    assert "New words" in page and "What you get when you add." in page
-    assert page.index("New words") < page.index('class="scene"')
-    assert page.count(">Warm-up<") == 1
+    assert "New words" not in page
+    # Fixture theory does not mention "sum", so no margin note is shown for it.
+    assert "What you get when you add." not in page
+    main = page.split("<main", 1)[1]
+    assert main.count(">Warm-up<") == 1
     assert (
-        page.index('id="ex-build-add"') < page.index(">Warm-up<") < page.index('id="ex-debug-add"')
+        main.index('id="ex-build-add"') < main.index(">Warm-up<") < main.index('id="ex-debug-add"')
     )
+
+
+def test_lesson_marks_first_term_occurrence_in_prose_and_skips_code_links_headings():
+    from ailabs.course import Term
+
+    terms = [
+        Term("tool", "A Python function the model can ask for."),
+        Term("tool call", "A request to run a tool."),
+        Term("unused", "Never appears in the text."),
+        Term("secret", "Only inside predict."),
+    ]
+    raw = (
+        "<h2>About tools</h2>"
+        "<p>See <code>tool</code> and <a href='/x'>tool</a>. "
+        "Then use tools and a tool call. Tools again.</p>"
+        '<details class="predict"><summary>Predict: what is a secret?</summary>'
+        "<p>A secret stays hidden.</p></details>"
+    )
+    html, seen, headings = server._annotate_lesson_html(raw, terms)
+    assert [t.name for t in seen] == ["tool", "tool call"]
+    assert html.count('class="term-mark"') == 2
+    assert 'id="term-tool">tools</mark>' in html
+    assert 'id="term-tool-call">tool call</mark>' in html
+    assert "unused" not in html and "Never appears" not in html
+    assert "Only inside predict." not in html
+    assert headings == [{"id": "sec-about-tools", "title": "About tools"}]
+    assert "brush-line" in html
+
+
+def test_lesson_sidebar_outline_follows_page_order(course, ws):
+    client = client_for(course)
+    page = client.get(f"/lesson/{LESSON}").text
+    toc = page.split('class="toc-parts"', 1)[1].split("</ol>", 1)[0]
+    order = [
+        toc.index('href="#sec-where-it-breaks"'),
+        toc.index('href="#ex-review-add"'),
+        toc.index('href="#ex-design-add"'),
+        toc.index('href="#quiz"'),
+    ]
+    assert order == sorted(order)
+    assert ">Review<" in toc and ">Design<" in toc
+    assert toc.count("Quiz") == 1
 
 
 def test_unmet_needs_are_mentioned_and_never_block(course, ws):
@@ -212,13 +263,16 @@ def test_unmet_needs_are_mentioned_and_never_block(course, ws):
 def test_lesson_places_cards_scene_and_quiz_inline(client, ws):
     page = client.get(f"/lesson/{LESSON}").text
     assert "[[" not in page
-    positions = [page.index(x) for x in ('class="scene"', 'id="ex-build-add"', "Where it breaks")]
+    main = page.split("<main", 1)[1]
+    positions = [
+        main.index(x) for x in ('class="scene"', 'id="ex-build-add"', 'id="sec-where-it-breaks"')
+    ]
     assert positions == sorted(positions)
-    assert f'data-scene="/lesson/{LESSON}/assets/adding.scene.json"' in page
-    assert "<li>The sum comes back.</li>" in page
+    assert f'data-scene="/lesson/{LESSON}/assets/adding.scene.json"' in main
+    assert "<li>The sum comes back.</li>" in main
     for slug in ("build-add", "debug-add", "review-add", "design-add"):
-        assert f'id="ex-{slug}"' in page
-    assert "Not started" in page and 'class="predict"' in page
+        assert f'id="ex-{slug}"' in main
+    assert "Not started" in main and 'class="predict"' in main
     assert "Because 1 + 1 is 2." not in page  # answers only after answering
 
 
@@ -393,6 +447,30 @@ def test_quiz_answers_are_recorded_and_explained(client, ws):
     assert post(client, "/api/quiz", id=f"{LESSON}#q1", answer=1).json()["correct"]
     assert [e["passed"] for e in events(ws, "quiz")] == [False, True]
     assert "No questions due" in client.get("/review").text
+
+
+def test_review_counts_questions_due(client, ws):
+    post(client, "/api/quiz", id=f"{LESSON}#q1", answer=0)
+    assert '<strong class="count">1</strong> question due' in client.get("/review").text
+
+
+# Fonts
+
+
+def test_pages_load_fonts_from_this_server(client, ws):
+    for url in ("/setup", "/review", f"/lesson/{LESSON}"):
+        text = client.get(url).text
+        assert "/static/fonts.css" in text, url
+        assert "fonts.googleapis.com" not in text and "fonts.gstatic.com" not in text, url
+
+
+def test_self_hosted_font_files_exist():
+    static = server.HERE / "static"
+    css = (static / "fonts.css").read_text()
+    urls = re.findall(r'url\("([^"]+)"\)', css)
+    assert len(urls) == 6 and "http" not in css
+    for url in urls:
+        assert (static / url).is_file(), url
 
 
 # Review exercises
@@ -574,5 +652,6 @@ def test_lesson_page_links_to_the_next_lesson(course, ws):
     second = replace(first, id="demo/02-more", title="More adding")
     longer = Course([replace(course.tracks[0], lessons=[first, second])])
     client = TestClient(create_app(longer), base_url="http://127.0.0.1")
-    assert "Next lesson: More adding" in client.get(f"/lesson/{first.id}").text
+    first_html = client.get(f"/lesson/{first.id}").text
+    assert "Next lesson:" in first_html and "More adding" in first_html
     assert "Next lesson:" not in client.get(f"/lesson/{second.id}").text

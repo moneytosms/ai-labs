@@ -178,7 +178,7 @@ Every lesson has at least 3 in its theory, and at least one is animated. A reade
 Nobody should meet an idea before it has been explained.
 
 - `needs` in `lesson.toml` lists the lessons this one builds on. They must come earlier on the path. Anything else the reader must know gets explained here.
-- 3 to 7 `[[term]]` entries (`name`, `meaning`) explain the lesson's new words in one plain sentence each, before the theory. Use something familiar: "a token is a chunk of text, often part of a word".
+- 3 to 7 `[[term]]` entries (`name`, `meaning`) explain the lesson's new words in one plain sentence each. The meaning shows beside the word's first use in the theory, so the theory must explain the word right there. Use something familiar: "a token is a chunk of text, often part of a word".
 - Order inside a lesson: a problem anyone can picture, the simplest version of the idea, the warm-up, then one complication at a time. Each paragraph may use only words already explained.
 - The first exercise is a **warm-up**: one tiny function or fix, 10 minutes at most, almost impossible to fail, and really part of the topic. Then one step up at a time. If a later exercise needs two new ideas, teach and practice them separately.
 - Show the smallest working code before asking for any. Say what the reader will see when it works.
@@ -187,7 +187,7 @@ Nobody should meet an idea before it has been explained.
 ### Theory rules
 
 - Written originally. Link to sources, never copy them.
-- 500 to 1100 words. Starts from a concrete problem at Spoke, not a definition.
+- 500 to 2200 words, counting code. Starts from a concrete problem at Spoke, not a definition.
 - Lab first: each exercise appears where the reader is ready for it, as a line on its own: `[[exercise: slug]]`. Never put all of them at the end. Every exercise in `lesson.toml` appears exactly once.
 - At least one predict block before the explanation it relates to:
 
@@ -199,6 +199,8 @@ Nobody should meet an idea before it has been explained.
   </details>
   ```
 - Has a `## Where it breaks` section with real failure modes.
+
+A fence opened with ```` ```python run ```` is a runnable block: the reader edits the code and runs it, and the output shows under it. It runs in the browser with Pyodide on the web app and on the static site. Pyodide loads on the first Run click, each Run starts with fresh globals, and a run over 10 seconds is stopped. Every such block must run cleanly on its own; the gate checks this with the normal interpreter. Keep each one short and self-contained. Use plain ```` ```python ```` for code that should not run.
 
 ## Engine
 
@@ -240,31 +242,31 @@ Exercise and lesson arguments accept a full id or any unique part of one. Exit c
 
 ### Look
 
-The site feels like a calm, warm reading desk: off-white pages, white rounded cards with soft hairline borders and gentle layered shadows, deep green accent (`#17634e` in light mode, `#5fd0a8` in dark mode), and pastel stage tints in green, rose, sand and lime. All UI text uses self-hosted `Nunito`. Hand-drawn style (`Excalifont` and sketched strokes) lives only inside diagrams (`.scene svg`).
+The site has a plain whiteboard look: `#fcfdfc` background, `#22282a` ink, `#525b5e` muted text, `#e0e6e3` hairlines, and no gradients or drop shadows. Four marker colors act as pens: green `#1b7a55` (exercises, run, done), blue `#1f6b96` (terms, links), red `#bf3f2b` (predict, wrong answers), and black ink (quiz and rules).
 
-Light mode is always the default, ignoring the system preference. Dark mode uses a calm warm charcoal palette and turns on only after the user clicks the theme icon toggle.
+All fonts are self-hosted in `static/`: `Atkinson Hyperlegible Next` (`20px`, line-height `1.65`) for reading, `Nunito` 800 for headings, `Atkinson Hyperlegible Mono` for code, and `Excalifont` (18px or larger) only for short marker notes and drawings.
 
-Every diagram sits in its own framed white figure card, clearly separated from prose, with captions and modern pill controls below the drawing. Every scene (animated or still) has an expand button that opens a full-viewport CSS overlay with a solid backdrop, scaled diagram, usable controls, body scroll lock, Escape to close, and focus restoration.
+Light mode is the default, ignoring the system preference. Dark mode uses a blackboard palette (`#1e2422` background with chalk-toned markers) and turns on only after the user clicks the theme toggle.
 
-A lesson reads top to bottom inside a white article card (`18px`, line-height `1.7`, `68ch` measure) with soft filled code blocks and a simple rhythm: a few short paragraphs, a visual, something to do.
+Diagrams sit directly on the page at full content width with captions in the body font and controls underneath; on narrow screens they start at the left edge and scroll sideways only when needed. Every scene has an Expand button that opens a full-viewport overlay with Escape to close and focus restoration.
 
-Motion explains or responds, never decorates: scenes play, strokes draw themselves on, and a drawer slides in smoothly. Everything respects reduced motion.
+On desktop, lesson pages use a reading column (`740px`) plus a side column for blue margin notes aligned with the paragraph where each term first appears. Code, runnable Python blocks, diagrams, exercises, recap sticky notes, and the quiz span both columns. Motion explains or responds and respects reduced motion.
 
 ### Web app
 
 | Page | Shows |
 |---|---|
-| `/setup` | first run: start fresh, or use an existing repo |
-| `/` | transparent top bar, centered hero with a soft green-to-sand wash, next exercise, streak, due questions, and stage sections with responsive lesson cards |
-| `/lesson/<id>` | breadcrumb and slide-in Progress drawer toggle, new words, theory with exercise cards placed inline, quiz, prev/next bar |
-| `/exercise/<id>` | breadcrumb and slide-in Progress drawer toggle, brief, file path, open in editor, check, hints one at a time; for review a line-numbered code view to mark findings; for design the text and grading; prev/next bar |
-| `/review` | due questions |
+| `/setup` | left-aligned workspace setup with two drawn choice frames (start fresh or existing repo), inline URL error under the URL field, green Save button |
+| `/` | full-width left-aligned hero, status line, and stage sections with unboxed lesson rows (number, two-color drawn icon, title, summary, marker note for start/current lesson, drawn tick when done) |
+| `/lesson/<id>` | docked left sidebar, title and summary, inline term marks with margin notes, theory with compact single-row exercise frames, runnable Python blocks, predict questions, up to 5 flip sticky notes, numbered quiz with drawn circles, prev/next links |
+| `/exercise/<id>` | docked left sidebar, brief, sticky green-framed work panel (path, editor button, Check, compact verdict, hints), full-width error panel under the brief on failed checks; line-numbered findings for review; writing area and grading rows for design |
+| `/review` | left-aligned due quiz questions with singular/plural count wording |
 
-The progress sidebar on lesson and exercise pages is hidden by default at all widths. Clicking "Progress" in the top bar slides in a drawer from the left with every stage and lesson, pastel icon tiles, thin progress bars, done/total counts, and the current lesson expanded to show its exercises and quiz.
+From `1100px` up, lesson and exercise pages keep a `290px` left sidebar open by default (toggled from the top bar and saved in `localStorage`). Below `1100px`, the same toggle opens it as an overlay drawer. The current lesson expands in page order with capitalized kind labels (`Build`, `Debug`, `Review`, `Design`) and a single `Quiz` row.
 
-`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code and hints. Nothing runs there; "done" marks and sidebar/card counts stay in the browser (`localStorage` key `ai-labs-done`). No solutions.
+`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code, and hints. No solutions and no exercise checks. `python run` blocks run in the browser with Pyodide on both the local app and the static site (loading from `cdn.jsdelivr.net` only after Run is pressed). Done marks stay in `localStorage` (`ai-labs-done`).
 
-Nothing is locked: the path suggests an order and never blocks. Game feel stops at the stage cards, completion states and the streak.
+Nothing is locked: the path suggests an order and never blocks. Game feel stops at completion ticks and the streak.
 
 ### Workspace
 
