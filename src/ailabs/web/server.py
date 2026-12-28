@@ -41,9 +41,8 @@ CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline
 GRAPHICAL_EDITORS = {"code", "code-insiders", "codium", "cursor", "zed", "zeditor", "windsurf"}
 GRAPHICAL_EDITORS |= {"subl", "mate", "gedit", "kate", "gvim", "mvim", "idea", "pycharm"}
 ANSWER_FILES = {"answer.toml", "grades.toml"}
-# One sketch color and node shape per track, repeating. Green and red are kept for pass and fail.
+# One sketch color per track, repeating. Green and red are kept for pass and fail.
 TRACK_COLORS = ("blue", "orange", "teal", "ink")
-TRACK_SHAPES = ("box", "ellipse", "note", "box")
 BOARD_SLOTS, SLOT, NODE_WIDTH = 4, 280, 204  # the wide board: nodes per row and their spacing
 WAVE = (0, 44, 8, 56)  # how far each node of a flow drops, so it reads as drawn by hand
 
@@ -376,7 +375,6 @@ def _narrow_board(tracks: list, events: list[dict], here: str) -> dict:
 def _flow(index: int, title: str, x: float, y: float, nodes: list, arrows: list) -> dict:
     return {
         "color": TRACK_COLORS[index % len(TRACK_COLORS)],
-        "shape": TRACK_SHAPES[index % len(TRACK_SHAPES)],
         "title": title,
         "x": x,
         "y": y,
