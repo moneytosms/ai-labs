@@ -333,6 +333,7 @@ def _stop(course: Course, lesson: Lesson, number: int, events: list[dict], wrap:
         "label": textwrap.wrap(f"{number}. {lesson.title}", wrap),
         "track": next(t.title for t in course.tracks if lesson in t.lessons),
         "done": progress.lesson_done(lesson, events),
+        "exercises": [ex.id for ex in lesson.exercises],
         "seed": int(_version(lesson.id)[:6], 16) + 1,
     }
 
@@ -364,6 +365,20 @@ def _next_step(course: Course, lesson: Lesson, exercise: Exercise) -> dict | Non
 def _next_lesson(course: Course, lesson: Lesson) -> Lesson | None:
     after = course.path[course.path.index(lesson) + 1 :]
     return after[0] if after else None
+
+
+def _prev_lesson(course: Course, lesson: Lesson) -> Lesson | None:
+    index = course.path.index(lesson)
+    return course.path[index - 1] if index else None
+
+
+def _prev_step(lesson: Lesson, exercise: Exercise) -> dict:
+    """What came right before an exercise: the one before it, or the lesson itself."""
+    index = lesson.exercises.index(exercise)
+    if not index:
+        return {"url": f"/lesson/{lesson.id}", "title": lesson.title}
+    before = lesson.exercises[index - 1]
+    return {"url": f"/exercise/{before.id}", "title": before.title}
 
 
 def _wide_board(course: Course, events: list[dict], art: dict) -> dict:
@@ -596,7 +611,8 @@ def create_app(course: Course) -> FastAPI:
         line = _lesson_line(course, lesson, events)
         card = templates.env.get_template("_parts.html").module.card
         cards = {stop["slug"]: str(card(stop, line["color"])) for stop in line["stops"]}
-        theory = _render_course_text(lesson, lesson.theory, cards)
+        # The page has its own title, so drop the theory's first heading.
+        theory = _render_course_text(lesson, re.sub(r"\A\s*# .*", "", lesson.theory), cards)
         known = {other.id: other for other in course.lessons}
         missing = [
             known[need]
@@ -605,6 +621,7 @@ def create_app(course: Course) -> FastAPI:
         ]
         context = {"lesson": lesson, "line": line, "theory": theory, "missing": missing}
         context["next_lesson"] = _next_lesson(course, lesson)
+        context["prev_lesson"] = _prev_lesson(course, lesson)
         return page(request, "lesson.html", **context)
 
     @app.get("/lesson/{track}/{name}/assets/{file:path}")
@@ -636,6 +653,8 @@ def create_app(course: Course) -> FastAPI:
             "folder": folder,
             "opened": folder.is_dir(),
             "has_editor": find_editor() is not None,
+            "prev_step": _prev_step(lesson, exercise),
+            "next_step": _next_step(course, lesson, exercise),
         }
         if folder.is_dir() and exercise.kind == "review":
             context["files"] = _review_files(exercise, folder)

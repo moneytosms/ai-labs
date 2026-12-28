@@ -3,14 +3,25 @@
 
 {% block main %}
 <script type="module" src="/static/sketched.js"></script>
+{% if static %}<div class="hero">{% endif %}
 <section class="welcome">
   {% if not map.boards %}
   <h1>Map</h1>
   <p>No lessons yet.</p>
   {% elif map.new %}
+  {% if static %}
+  <h1>Learn AI engineering by fixing real code</h1>
+  <p class="lead">A course for AI engineering, software engineering, system design and forward-deployed engineering. You predict, build, debug, review and design.</p>
+  {% else %}
   <h1>Welcome. Start here.</h1>
+  {% endif %}
   <p class="lead">You need basic Python. Everything else is explained as you go: {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }}, {{ map.stages }} {{ "stage" if map.stages == 1 else "stages" }}, about {{ map.hours }} {{ "hour" if map.hours == 1 else "hours" }}.</p>
-  {% if map.next %}
+  {% if static %}
+  <p class="actions"><a class="button primary big" data-start href="/lesson/{{ map.here }}">Start reading</a> <span data-progress></span></p>
+  <p>Read the theory and take the quizzes here. To write and check code, run it on your machine:</p>
+  <pre id="run"><code>uv tool install git+https://github.com/moneytosms/ai-labs
+lab start</code></pre>
+  {% elif map.next %}
   <p class="actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Start the first exercise</a> <a href="/lesson/{{ map.here }}">or read the lesson first</a></p>
   <p class="hint">{{ map.next.title }}, {{ map.next.minutes }} minutes.</p>
   {% endif %}
@@ -28,6 +39,7 @@
   </p>
   {% endif %}
 </section>
+{% if static %}<div>{{ hero }}</div></div>{% endif %}
 
 {% for size, board in map.boards.items() %}
 <svg class="map {{ size }}" viewBox="0 0 {{ board.width }} {{ board.height }}" role="group" aria-label="Course map">
@@ -39,7 +51,7 @@
     {% for d in stage.arrows %}<path class="arrow draw" pathLength="1" d="{{ d }}"/>{% endfor %}
     {% for n in stage.stops %}
     {% set here = n.id == map.here %}
-    <a class="node{% if n.done %} done{% endif %}" href="/lesson/{{ n.id }}" aria-label="Lesson {{ n.number }}: {{ n.title }}{% if n.done %}, passed{% endif %}{% if here %}, {{ "start here" if map.new else "you are here" }}{% endif %}">
+    <a class="node{% if n.done %} done{% endif %}" data-lesson="{{ n.id }}" {% if static %}data-exercises="{{ n.exercises|join(' ') }}"{% endif %} href="/lesson/{{ n.id }}" aria-label="Lesson {{ n.number }}: {{ n.title }}{% if n.done %}, passed{% endif %}{% if here %}, {{ "start here" if map.new else "you are here" }}{% endif %}">
       <g data-sketch="ellipse" data-x="{{ n.x - 50 }}" data-y="{{ n.y - 50 }}" data-w="100" data-h="100" data-color="{{ stage.color }}" data-seed="{{ n.seed }}" {% if n.done %}data-fill{% endif %}>
         <ellipse class="plain" cx="{{ n.x }}" cy="{{ n.y }}" rx="50" ry="50"/>
       </g>

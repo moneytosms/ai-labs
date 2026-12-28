@@ -6,18 +6,21 @@
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}AI Labs{% endblock %}</title>
   <link rel="icon" href="data:,">
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/scene.css">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
+  {% if static %}<script src="/static/site.js" defer></script>{% endif %}
   <script type="module" src="/static/scene.js"></script>
 </head>
 <body{% block body %}{% endblock %}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <a class="brand" href="/">AI Labs</a>
-    <nav aria-label="Main"><a href="/">Map</a> <a href="/review">Review</a> <a href="/setup">Setup</a></nav>
+    <nav aria-label="Main"><a href="/">Map</a> {% if static %}<a href="/#run">Run it locally</a> <a href="https://github.com/moneytosms/ai-labs">GitHub</a>{% else %}<a href="/review">Review</a> <a href="/setup">Setup</a>{% endif %} <button type="button" data-theme-toggle>Theme</button></nav>
   </header>
   <p class="notice" id="sync" role="status" {% if not sync_problem %}hidden{% endif %}><strong>Sync problem:</strong> <span>{{ sync_problem }}</span> Your work is saved on this machine; you can keep going.</p>
   <main id="main">{% block main %}{% endblock %}</main>
+  {% if static %}<footer class="site-footer">AI Labs. Free and open source, MIT licensed. <a href="https://github.com/moneytosms/ai-labs">Source on GitHub</a></footer>{% endif %}
 </body>
 </html>

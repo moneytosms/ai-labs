@@ -6,28 +6,18 @@
 
 /* Marker colors on a whiteboard. Each one is at least 4.5:1 against the paper. */
 :root {
-  --sketch-paper: #fbfbf8;
-  --sketch-grid: #cfd2cb;
-  --sketch-ink: #23272b;
-  --sketch-blue: #0f67a8;
-  --sketch-green: #2c7a3f;
-  --sketch-red: #b92f45;
-  --sketch-orange: #a84b12;
-  --sketch-teal: #07776f;
+  color-scheme: light dark;
+  --sketch-paper: light-dark(#fdfdfb, #1d2321);
+  --sketch-grid: light-dark(#d5d8d2, #3d4744);
+  --sketch-ink: light-dark(#1f2326, #e9ece4);
+  --sketch-blue: light-dark(#0f67a8, #7cc4f2);
+  --sketch-green: light-dark(#2c7a3f, #8bd898);
+  --sketch-red: light-dark(#b92f45, #ff97a2);
+  --sketch-orange: light-dark(#a84b12, #f6aa6e);
+  --sketch-teal: light-dark(#07776f, #5fd6c7);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sketch-paper: #1a1d1c;
-    --sketch-grid: #3a403e;
-    --sketch-ink: #e6e8e3;
-    --sketch-blue: #6fbaf0;
-    --sketch-green: #7fd08c;
-    --sketch-red: #ff8f9b;
-    --sketch-orange: #f4a062;
-    --sketch-teal: #52cfc0;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* --- shapes, shared with anything drawn by sketch() ----------------------- */
 
@@ -109,10 +99,9 @@
 
 .scene-stage {
   overflow-x: auto;
-  border: 1px solid var(--sketch-grid);
-  border-radius: 10px;
-  background: var(--sketch-paper) radial-gradient(var(--sketch-grid) 1px, transparent 1.4px) 0 0 /
-    20px 20px;
+  border: 2px solid var(--sketch-grid);
+  border-radius: 14px 9px 16px 8px / 9px 15px 8px 16px;
+  background: var(--sketch-paper);
 }
 /* Never shrink text below about 12px: scroll sideways instead. */
 .scene-stage svg {

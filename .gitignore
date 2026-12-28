@@ -8,3 +8,4 @@ dist/
 .pid
 .remember/
 .DS_Store
+_site/

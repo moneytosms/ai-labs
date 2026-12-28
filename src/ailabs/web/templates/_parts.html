@@ -1,8 +1,8 @@
 {% macro card(stop, color) -%}
 <section class="card flow-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}">
-<p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}">{{ stop.state }}</span></p>
+<p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}" {% if static %}hidden{% endif %}>{{ stop.state }}</span></p>
 <p class="card-title">{{ stop.title }}</p>
-<p class="actions"><a class="button primary" href="/exercise/{{ stop.id }}">Open</a> <button type="button" data-check>Check</button></p>
+<p class="actions"><a class="button primary" href="/exercise/{{ stop.id }}">Open</a> {% if not static %}<button type="button" data-check>Check</button>{% endif %}</p>
 <div class="result" role="status"></div>
 </section>
 {%- endmacro %}
@@ -15,7 +15,7 @@
     {% for stop in line.stops %}
     <li class="stop" data-state="{{ stop.state }}" data-stop="{{ stop.id }}">
       <a href="{% if here == 'lesson' %}#ex-{{ stop.slug }}{% else %}/exercise/{{ stop.id }}{% endif %}" {% if stop.current %}aria-current="page"{% endif %}>{{ stop.title }}</a>
-      <span class="stop-state">{{ stop.state }}{% if stop.current %}, you are here{% endif %}</span>
+      <span class="stop-state">{% if not static %}{{ stop.state }}{% if stop.current %}, you are here{% endif %}{% endif %}</span>
     </li>
     {% endfor %}
     {% if lesson.quiz %}<li class="stop end"><a href="{% if here != 'lesson' %}/lesson/{{ lesson.id }}{% endif %}#quiz">Quiz</a></li>{% endif %}
@@ -25,7 +25,8 @@
 
 {% macro quiz(questions) %}
 {% for q in questions %}
-<form class="question" data-question="{{ q.id }}">
+<form class="question" data-question="{{ q.id }}" {% if static %}data-answer="{{ q.answer }}"{% endif %}>
+  {% if static %}<template>{{ q.why|markdown }}</template>{% endif %}
   <fieldset>
     <legend>{{ q.prompt|markdown }}</legend>
     {% for option in q.options %}
