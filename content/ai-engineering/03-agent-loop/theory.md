@@ -21,7 +21,7 @@ Nothing has happened yet. This is a request. Your code runs the function and app
 
 Then you send the whole history again. The model reads the result and either asks for more or answers. That repetition is the whole agent.
 
-![The model asks for a tool, your code runs it, the result goes back, until the model answers with text](assets/loop.svg)
+[[scene: agent-loop]]
 
 One reply can hold several calls. Each id needs exactly one result before the next request.
 

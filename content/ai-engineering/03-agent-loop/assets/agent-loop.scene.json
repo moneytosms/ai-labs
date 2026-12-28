@@ -1,0 +1,28 @@
+{
+  "title": "A booking fails, the model recovers, and the loop ends",
+  "width": 800,
+  "height": 420,
+  "nodes": [
+    {"id": "model", "shape": "ellipse", "x": 30, "y": 100, "w": 180, "h": 110, "label": "Model", "color": "teal"},
+    {"id": "code", "shape": "box", "x": 320, "y": 115, "w": 160, "h": 80, "label": "Your code", "color": "blue"},
+    {"id": "service", "shape": "cylinder", "x": 610, "y": 100, "w": 170, "h": 110, "label": "Bookings"},
+    {"id": "count", "shape": "note", "x": 30, "y": 310, "w": 180, "h": 60, "label": "model calls: 0", "color": "orange"},
+    {"id": "error", "shape": "note", "x": 300, "y": 310, "w": 200, "h": 80, "label": "error: 9:00 taken\nfree: 11:00", "color": "ink"}
+  ],
+  "edges": [
+    {"id": "send", "from": "code", "to": "model", "label": "history", "bend": 50},
+    {"id": "reply", "from": "model", "to": "code", "label": "reply", "bend": 50, "dashed": true},
+    {"id": "run", "from": "code", "to": "service", "label": "run tool", "bend": 50},
+    {"id": "result", "from": "service", "to": "code", "label": "result", "bend": 50, "dashed": true}
+  ],
+  "steps": [
+    {"say": "A mechanic asks for a 9:00 slot. Your code sends the history and the tool list to the model.", "show": ["send"], "flow": ["send"], "label": {"count": "model calls: 1"}},
+    {"say": "The model books nothing. It replies with a request: call book_repair for 9:00.", "show": ["reply"], "flow": ["reply"], "highlight": ["model"]},
+    {"say": "Your code checks the arguments and calls the booking service.", "show": ["run"], "flow": ["run"], "highlight": ["code"]},
+    {"say": "It fails because 9:00 is taken. Your code writes that down as the result. No crash, no fake success.", "show": ["result", "error"], "flow": ["result"]},
+    {"say": "The error goes back to the model, tied to the id of the call.", "flow": ["send"], "highlight": ["error"], "label": {"count": "model calls: 2"}},
+    {"say": "The model reads it and asks again, for 11:00. Your code runs it, and this time it books.", "flow": ["reply", "run", "result"], "label": {"error": "ok: booked 11:00"}},
+    {"say": "That result goes back too. The model answers in plain text, so the loop ends.", "flow": ["send", "reply"], "label": {"count": "model calls: 3"}},
+    {"say": "The model decided when to stop. max_steps is the stop that does not depend on the model.", "highlight": ["count"]}
+  ]
+}

@@ -25,7 +25,7 @@ Some qualities, such as tone or whether a summary is faithful, do not reduce to 
 
 A score of 82% means little alone. Keep the results of the version in production, the **baseline**, and run each change against the same cases.
 
-![Scores per category for baseline and new version: the average rises while refunds fall](assets/categories.svg)
+[[scene: per-category]]
 
 <details class="predict"><summary>Predict: the new prompt scores 85% against a baseline of 80%. Do you ship it?</summary>
 
