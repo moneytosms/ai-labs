@@ -233,7 +233,7 @@ def test_lesson_sidebar_outline_follows_page_order(course, ws):
         toc.index('href="#quiz"'),
     ]
     assert order == sorted(order)
-    assert ">review<" in toc and ">design<" in toc and ">quiz<" in toc
+    assert ">Review<" in toc and ">Design<" in toc and ">Quiz<" in toc
 
 
 def test_unmet_needs_are_mentioned_and_never_block(course, ws):

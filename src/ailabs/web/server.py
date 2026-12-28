@@ -301,42 +301,58 @@ def _kind_icon(lesson: Lesson, kind: str) -> list[dict]:
         return []
 
 
+_ACTION_SENTENCE = re.compile(
+    r"^(?:Now\s+|In\s+`[^`]+`,?\s+)?(?:Write|Fix|Open|Read|Run|Finish|Fill|Build|Design|Review|Make|Return|Ask|Find)\b",
+    re.IGNORECASE,
+)
+
+
 def _exercise_blurb(exercise: Exercise) -> Markup:
-    """First short sentence from brief.md, rendered as inline markdown."""
+    """One crisp sentence saying what to do, or empty if the brief doesn't state it cleanly."""
     try:
         raw = exercise.brief
     except OSError:
         return Markup("")
     text = re.sub(r"\A\s*# .*\n?", "", raw)
     in_fence = False
-    para: list[str] = []
+    paras: list[str] = []
+    cur: list[str] = []
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("```"):
-            if para:
-                break
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
             in_fence = not in_fence
             continue
         if in_fence:
             continue
         if not stripped:
-            if para:
-                break
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
             continue
-        if stripped.startswith("#") or SCENE_MARK.fullmatch(stripped):
-            if para:
-                break
+        if stripped.startswith("#") or stripped.startswith("|") or SCENE_MARK.fullmatch(stripped):
+            if cur:
+                paras.append(" ".join(cur))
+                cur = []
             continue
-        para.append(stripped)
-    if not para:
-        return Markup("")
-    sentence = " ".join(para)
-    match = re.search(r"(?<=[.!?])\s+(?=[A-Z`\"'])", sentence)
-    if match:
-        sentence = sentence[: match.start()]
-    if len(sentence) > 160:
-        sentence = sentence[:157].rsplit(" ", 1)[0].rstrip(",;:") + "..."
-    return Markup(MARKDOWN.renderInline(sentence))
+        cur.append(stripped)
+    if cur:
+        paras.append(" ".join(cur))
+    for para in paras[:3]:
+        for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z`\"'])", para):
+            sent = sent.strip()
+            if (
+                not sent.endswith(":")
+                and "`" in sent
+                and _ACTION_SENTENCE.match(sent)
+                and 18 <= len(sent) <= 130
+            ):
+                if sent.startswith("Now "):
+                    sent = sent[4].upper() + sent[5:]
+                return Markup(MARKDOWN.renderInline(sent))
+    return Markup("")
 
 
 def _slugify(text: str) -> str:
@@ -621,10 +637,10 @@ def _enhance_predict(html: str) -> str:
         return (
             '<summary class="predict-summary">'
             '<span class="predict-mark" aria-hidden="true">'
-            '<svg viewBox="0 0 40 48" width="32" height="38" fill="none">'
-            '<path d="M11 16 C11 8, 29 7, 29 17 C29 24, 20 25, 20 33" '
-            'stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>'
-            '<circle cx="20" cy="41.5" r="2.6" fill="currentColor"/>'
+            '<svg viewBox="0 0 48 62" width="50" height="64" fill="none">'
+            '<path d="M12 19 C11 8, 36 6, 36 20 C36 30, 24 31, 24 42" '
+            'stroke="currentColor" stroke-width="6.2" stroke-linecap="round"/>'
+            '<circle cx="24" cy="54" r="4.2" fill="currentColor"/>'
             "</svg>"
             "</span>"
             '<span class="predict-head">'

@@ -1,7 +1,7 @@
 /* Runnable Python blocks (```python run). Same pale grey panel as static code, with a drawn green frame and Run button. */
 .runner {
   position: relative;
-  margin: 1.5em 0 2em;
+  margin: 12px 0 32px;
   padding: 18px 20px 16px;
   background: var(--panel, var(--surface-soft));
   border-radius: 6px;

@@ -30,10 +30,10 @@
       <p class="meta">{% if stop.warmup %}<strong class="warmup">Warm-up</strong> {% endif %}<span class="kind">{{ stop.kind|capitalize }}</span> <span class="meta-time">{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}" {% if static %}hidden{% endif %}>{{ stop.state }}</span></p>
       <p class="card-title">{{ stop.title }}</p>
       {% if stop.blurb %}<p class="exercise-blurb">{{ stop.blurb }}</p>{% endif %}
-      <p class="actions"><a class="button primary exercise-open" href="/exercise/{{ stop.id }}">Open</a> {% if not static %}<button type="button" data-check>Check</button>{% endif %}</p>
-      <div class="result" role="status"></div>
     </div>
+    <p class="actions exercise-actions"><a class="button primary exercise-open" href="/exercise/{{ stop.id }}">Open</a> {% if not static %}<button type="button" data-check>Check</button>{% endif %}</p>
   </div>
+  <div class="result" role="status"></div>
 </section>
 {%- endmacro %}
 
@@ -79,7 +79,7 @@
             <li class="toc-part toc-part-{{ part.kind }}"{% if part.exercise_id %} data-stop="{{ part.exercise_id }}" data-state="{{ part.state }}"{% endif %}>
               <a class="toc-part-link" href="#{{ part.id }}" data-toc-target="{{ part.id }}">
                 <span class="toc-part-title">{{ part.title }}</span>
-                {% if part.kind != "read" %}<span class="toc-part-kind">{{ part.kind }}</span>{% endif %}
+                {% if part.kind != "read" %}<span class="toc-part-kind">{{ part.kind|capitalize }}</span>{% endif %}
                 {% if part.exercise_id %}<span class="stop-state sr-only">{% if not static %}{{ part.state }}{% endif %}</span>{% endif %}
               </a>
             </li>

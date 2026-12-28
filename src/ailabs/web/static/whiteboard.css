@@ -30,6 +30,15 @@ body.lesson-page {
   --font-head: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-marker: "Excalifont", "Comic Sans MS", cursive;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-ui: var(--font-body);
+
+  --sketch-paper: var(--page);
+  --sketch-ink: var(--ink);
+  --sketch-green: var(--marker-green);
+  --sketch-blue: var(--marker-blue);
+  --sketch-red: var(--marker-red);
+  --scene-muted: var(--muted);
+  --scene-line: var(--line);
 
   --sidebar-w: 290px;
   --note-w: 280px;
@@ -194,7 +203,7 @@ body.lesson-page .lesson-main {
   max-width: none;
   width: 100%;
   margin: 0;
-  padding: 44px clamp(20px, 4vw, 56px) 96px;
+  padding: 36px clamp(20px, 4vw, 56px) 72px;
   flex: 1 1 auto;
 }
 
@@ -254,7 +263,7 @@ body.lesson-page .lesson-main {
 .toc-stage-title {
   margin: 0 0 6px;
   padding: 0 8px;
-  font: 700 13px/1.35 var(--font-head);
+  font: 700 15px/1.35 var(--font-head);
   color: var(--muted);
 }
 
@@ -270,14 +279,14 @@ body.lesson-page .lesson-main {
 
 .toc-lesson-row {
   display: grid;
-  grid-template-columns: 24px 20px minmax(0, 1fr) 18px;
+  grid-template-columns: 26px 20px minmax(0, 1fr) 18px;
   align-items: start;
   gap: 8px;
   padding: 6px 8px;
   border-radius: 5px;
   text-decoration: none;
   color: var(--ink);
-  font: 400 14.5px/1.35 var(--font-body);
+  font: 400 16px/1.35 var(--font-body);
 }
 
 .toc-lesson-row:hover {
@@ -290,7 +299,7 @@ body.lesson-page .lesson-main {
 }
 
 .toc-num {
-  font: 500 13px/1.55 var(--font-mono);
+  font: 500 15px/1.45 var(--font-mono);
   color: var(--muted);
 }
 
@@ -365,7 +374,7 @@ body.lesson-page .art-path.fill {
   padding: 4px 8px;
   border-radius: 4px;
   text-decoration: none;
-  font: 400 13.5px/1.35 var(--font-body);
+  font: 400 15px/1.35 var(--font-body);
   color: var(--muted);
 }
 
@@ -386,7 +395,7 @@ body.lesson-page .art-path.fill {
 
 .toc-part-kind {
   flex: none;
-  font: 600 12px/1.2 var(--font-body);
+  font: 600 15px/1.2 var(--font-body);
   color: var(--marker-green);
 }
 
@@ -449,8 +458,8 @@ body.lesson-page .art-path.fill {
 
 .lesson-head {
   max-width: 72ch;
-  padding-bottom: 24px;
-  margin-bottom: 32px;
+  padding-bottom: 20px;
+  margin-bottom: 28px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -546,21 +555,21 @@ body.lesson-page .lesson-flow > .span-full {
   width: 100%;
 }
 
-/* --- Prose typography ------------------------------------------------------ */
+/* --- Prose typography (tighter non-collapsing grid margins) ---------------- */
 
 body.lesson-page .prose p {
-  margin: 0 0 1.2em;
+  margin: 0 0 20px;
   color: var(--ink);
 }
 
 body.lesson-page .prose ul,
 body.lesson-page .prose ol {
-  margin: 0 0 1.3em;
+  margin: 0 0 20px;
   padding-left: 1.35em;
 }
 
 body.lesson-page .prose li {
-  margin-bottom: 0.45em;
+  margin-bottom: 8px;
 }
 
 body.lesson-page .prose a {
@@ -582,19 +591,32 @@ body.lesson-page .prose code {
   color: var(--ink);
 }
 
+body.lesson-page .prose .margin-note code,
+body.lesson-page .prose .quiz-option code,
+body.lesson-page .prose .exercise-blurb code {
+  font-size: 0.94em;
+}
+
 body.lesson-page .prose h2 {
   font-family: var(--font-head);
   font-weight: 800;
   font-size: clamp(1.5rem, 2.2vw, 1.85rem);
   line-height: 1.24;
   letter-spacing: -0.02em;
-  margin: 2.3em 0 0.8em;
+  margin: 24px 0 16px;
   color: var(--ink);
   scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
+body.lesson-page .lesson-flow > p + h2,
+body.lesson-page .lesson-flow > .prose-row + h2,
+body.lesson-page .lesson-flow > ul + h2,
+body.lesson-page .lesson-flow > ol + h2 {
+  margin-top: 36px;
+}
+
 body.lesson-page .prose h2:first-child {
-  margin-top: 0.4em;
+  margin-top: 4px;
 }
 
 body.lesson-page .prose h3 {
@@ -643,20 +665,20 @@ mark.term-mark {
 }
 
 .term-notes {
-  margin: -0.45em 0 1.35em;
+  margin: -6px 0 20px;
   padding: 10px 14px;
   background: var(--marker-blue-wash);
   border-radius: 4px;
-  font-size: 15.5px;
-  line-height: 1.5;
-  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--ink);
 }
 
 @container lesson (min-width: 860px) {
   .term-notes {
     background: transparent;
     border-radius: 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.48;
   }
 }
@@ -679,7 +701,7 @@ mark.term-mark {
 }
 
 .margin-meaning {
-  color: var(--muted);
+  color: var(--ink);
 }
 
 /* --- Code to read: pale grey panel, NO border, full width ------------------ */
@@ -688,12 +710,12 @@ body.lesson-page .prose pre {
   background: var(--panel);
   border: 0;
   border-radius: 6px;
-  padding: 20px 24px;
-  margin: 0.75em 0 1.45em;
+  padding: 18px 22px;
+  margin: 12px 0 32px;
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--ink);
   box-shadow: none;
 }
@@ -710,8 +732,8 @@ body.lesson-page .prose pre code {
 }
 
 body.lesson-page .scroll-hint {
-  margin: -1.05em 0 1.35em;
-  font-size: 14px;
+  margin: -22px 0 24px;
+  font-size: 15px;
   color: var(--muted);
 }
 
@@ -791,12 +813,12 @@ body.lesson-page .cpf { color: var(--muted); font-style: italic; }
 .drawn-frame-svg .sk-red .sk-stroke { stroke: var(--marker-red); }
 .drawn-frame-svg .sk-ink .sk-stroke { stroke: var(--ink); }
 
-/* --- Exercise block: drawn green frame + kind icon + "your turn" ----------- */
+/* --- Exercise block: compact single-row green frame + actions on right ----- */
 
 body.lesson-page .exercise-card {
   position: relative;
-  margin: 1.8em 0 2.2em;
-  padding: 26px 28px;
+  margin: 12px 0 32px;
+  padding: 18px 24px;
   background: var(--page);
   border: 0;
   border-radius: 6px;
@@ -813,23 +835,22 @@ body.lesson-page .exercise-card:has(.exercise-frame:empty) {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: flex-start;
-  gap: 24px;
+  align-items: center;
+  gap: 20px;
 }
 
 .exercise-aside {
-  flex: 0 0 92px;
+  flex: 0 0 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
-  padding-top: 2px;
+  gap: 2px;
 }
 
 .exercise-icon {
-  width: 56px;
-  height: 56px;
+  width: 46px;
+  height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -837,15 +858,15 @@ body.lesson-page .exercise-card:has(.exercise-frame:empty) {
 }
 
 .kind-svg {
-  width: 56px;
-  height: 56px;
+  width: 46px;
+  height: 46px;
   display: block;
 }
 
 .exercise-marker {
   font-family: var(--font-marker);
   font-size: 18px;
-  line-height: 1.15;
+  line-height: 1.1;
   color: var(--marker-green);
   transform: rotate(-3deg);
   display: inline-block;
@@ -858,13 +879,13 @@ body.lesson-page .exercise-card:has(.exercise-frame:empty) {
 }
 
 body.lesson-page .exercise-card .meta {
-  margin: 0 0 4px;
+  margin: 0 0 3px;
   font-size: 15px;
   font-weight: 600;
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 4px 12px;
 }
 
 body.lesson-page .exercise-card .warmup {
@@ -874,6 +895,7 @@ body.lesson-page .exercise-card .warmup {
 
 body.lesson-page .exercise-card .kind {
   color: var(--ink);
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -882,9 +904,9 @@ body.lesson-page .exercise-card .state[data-state="Passed"] {
 }
 
 body.lesson-page .exercise-card .card-title {
-  margin: 0 0 6px;
+  margin: 0;
   font-family: var(--font-head);
-  font-size: 1.38rem;
+  font-size: 1.32rem;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -892,16 +914,20 @@ body.lesson-page .exercise-card .card-title {
 }
 
 .exercise-blurb {
-  margin: 0 0 16px;
-  font-size: 18px;
-  line-height: 1.5;
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
   color: var(--muted);
-  max-width: 68ch;
+  max-width: 64ch;
 }
 
-body.lesson-page .exercise-card .actions {
+body.lesson-page .exercise-card .exercise-actions {
+  flex: none;
   margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
   gap: 10px;
+  align-items: center;
 }
 
 body.lesson-page .button,
@@ -939,15 +965,21 @@ body.lesson-page .exercise-card .button.primary:hover {
 }
 
 body.lesson-page .exercise-card .result {
-  margin-top: 10px;
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
   font-size: 16px;
 }
 
-/* --- Predict block: NO box, red hand-drawn question mark ------------------- */
+body.lesson-page .exercise-card .result:empty {
+  display: none;
+}
+
+/* --- Predict block: NO box, bold 64px red hand-drawn question mark --------- */
 
 body.lesson-page details.predict {
-  margin: 1.8em 0 2em;
-  padding: 6px 0;
+  margin: 12px 0 32px;
+  padding: 4px 0;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -957,9 +989,9 @@ body.lesson-page details.predict {
 summary.predict-summary {
   list-style: none;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  column-gap: 14px;
-  align-items: start;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: center;
   cursor: pointer;
 }
 
@@ -970,22 +1002,27 @@ summary.predict-summary::-webkit-details-marker {
 .predict-mark {
   color: var(--marker-red);
   display: inline-flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding-top: 4px;
+}
+
+.predict-mark svg {
+  display: block;
+  width: 50px;
+  height: 64px;
 }
 
 .predict-head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
 }
 
 .predict-kicker {
   font-family: var(--font-marker);
   font-size: 19px;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--marker-red);
 }
 
@@ -993,7 +1030,7 @@ summary.predict-summary::-webkit-details-marker {
   font-family: var(--font-head);
   font-size: clamp(1.22rem, 1.8vw, 1.42rem);
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.32;
   color: var(--ink);
 }
 
@@ -1017,8 +1054,8 @@ details.predict:not([open]) .when-open { display: none; }
 details.predict[open] .when-closed { display: none; }
 
 details.predict[open] > :not(summary) {
-  margin: 16px 0 0 58px;
-  padding: 10px 0 4px 18px;
+  margin: 14px 0 0 74px;
+  padding: 8px 0 4px 18px;
   border-left: 2px solid var(--marker-red);
   color: var(--ink);
 }
@@ -1026,13 +1063,24 @@ details.predict[open] > :not(summary) {
 /* --- Diagrams -------------------------------------------------------------- */
 
 body.lesson-page .scene {
-  margin: 1.8em 0 2.2em;
+  margin: 12px 0 32px;
+}
+
+body.lesson-page .scene .scene-player {
+  margin: 0;
+}
+
+body.lesson-page .scene-scroll-hint,
+body.lesson-page .scene-step-count,
+body.lesson-page .scene-controls button,
+body.lesson-page .scene-expand {
+  font-size: 15px;
 }
 
 /* --- Quick recap sticky notes ---------------------------------------------- */
 
 .recap-section {
-  margin: 2.6em 0 1em;
+  margin: 24px 0 16px;
 }
 
 .recap-head {
@@ -1182,7 +1230,7 @@ body.lesson-page button.sticky-note[aria-pressed="true"]:has(.sticky-frame:empty
 /* --- Quiz section: drawn double rule, numbered questions, drawn circles ---- */
 
 .quiz-section {
-  margin: 3em 0 1em;
+  margin: 32px 0 16px;
   scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
@@ -1200,7 +1248,7 @@ body.lesson-page button.sticky-note[aria-pressed="true"]:has(.sticky-frame:empty
 }
 
 body.lesson-page .quiz-heading {
-  margin: 0 0 1.2em;
+  margin: 0 0 20px;
   font-family: var(--font-head);
   font-weight: 800;
   font-size: 2rem;
@@ -1208,8 +1256,8 @@ body.lesson-page .quiz-heading {
 }
 
 body.lesson-page .question {
-  margin: 0 0 2.2em;
-  padding: 0 0 1.8em;
+  margin: 0 0 28px;
+  padding: 0 0 24px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1365,7 +1413,7 @@ body.lesson-page label.quiz-option.wrong .circle-cross {
 body.lesson-page label.quiz-option .mark {
   font-style: normal;
   font-family: var(--font-head);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -1472,7 +1520,7 @@ body.lesson-page nav.pager {
 }
 
 .pager-label {
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--muted);
   font-weight: 500;
 }
@@ -1506,7 +1554,7 @@ body.lesson-page .sources-section h2 {
 }
 
 body.lesson-page .sources {
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -1550,13 +1598,13 @@ body.lesson-page .lesson-footer {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: 15px;
   }
 
   body.lesson-page .top-nav {
     flex: 0 0 auto;
     gap: 10px;
-    font-size: 14px;
+    font-size: 15px;
   }
 
   body.lesson-page .top-nav a:not(:first-child) {
@@ -1577,7 +1625,8 @@ body.lesson-page .lesson-footer {
 
   .exercise-inner {
     flex-direction: column;
-    gap: 14px;
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .exercise-aside {
@@ -1588,13 +1637,13 @@ body.lesson-page .lesson-footer {
 
   .exercise-icon,
   .kind-svg {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
   }
 
   body.lesson-page .prose pre {
     padding: 16px;
-    font-size: 14.5px;
+    font-size: 15px;
   }
 
   details.predict[open] > :not(summary) {
