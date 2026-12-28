@@ -16,8 +16,7 @@ def test_invoice():
 
 Finding: "Any invoice passes, even a total of zero, because only its existence is checked."
 
-There are five flawed tests. Record a finding for each in `answer.toml` (or mark the line in
-the browser):
+There are five flawed tests. Record a finding for each in `answer.toml` in your workspace:
 
 ```toml
 [[finding]]
@@ -26,8 +25,10 @@ line = 12
 why = "Which broken code would still pass this, or what makes it fail for no reason."
 ```
 
-For each test ask: what change to `invoice_total` would turn it red? You pass when every
-planted flaw has a finding on one of its lines with a reason. At most two findings may match
-nothing.
+For each test ask: what change to `invoice_total` would turn it red?
 
-You are done when the check says **5 of 5 flaws found**.
+A finding matches a planted flaw when its file is `test_invoice.py`, its line is inside the
+flawed test, and its `why` is a full sentence. Up to two findings may match nothing.
+
+Run `lab check software-engineering/02-tests-that-catch/review-tests` to see how many you have
+found. You are done when it says **5 of 5 flaws found**.

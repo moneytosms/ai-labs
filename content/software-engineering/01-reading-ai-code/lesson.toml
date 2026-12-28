@@ -60,7 +60,7 @@ why = "Progress moved past work that did not happen. A narrower except is good p
 
 [[quiz]]
 id = "status"
-prompt = "With httpx, the supplier answers 503 to client.get(...). The code calls response.json() next. What happens?"
+prompt = "httpx is a Python library for HTTP calls. The supplier answers 503 to client.get(...), and the code calls response.json() next. What happens?"
 options = [
     "client.get raises HTTPStatusError",
     "response.json() raises because the status is not 200",
@@ -134,7 +134,7 @@ kind = "review"
 title = "Find why orders go missing"
 minutes = 25
 hints = [
-    "Start at run, near the bottom. Follow one order: fetched, saved, then the bookmark moves. What if a step fails?",
+    "Start at run, the function cron calls. Follow one order: fetched, saved, then the bookmark moves. What if a step fails?",
     "Compare fetch_orders with supplier_api.md, line by line. Then look at every place a time is read or compared.",
     "Look in five places: the request for orders, the SQL that builds a shop lookup, the late-order date check, the look-then-insert in save_order, and the except in run.",
 ]
