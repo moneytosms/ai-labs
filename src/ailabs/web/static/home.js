@@ -3,5 +3,5 @@
 import { mountIcon } from "./scene.js";
 
 for (const slot of document.querySelectorAll("[data-icon]")) {
-  mountIcon(slot, JSON.parse(slot.dataset.icon), slot.dataset.color);
+  mountIcon(slot, JSON.parse(slot.dataset.icon), slot.dataset.color, slot.dataset.name);
 }

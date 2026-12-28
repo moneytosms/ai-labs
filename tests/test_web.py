@@ -144,7 +144,7 @@ def test_setup_failures_say_what_to_do(client, tmp_path):
 
 def test_new_learner_is_led_to_the_first_exercise(client, ws):
     page = client.get("/").text
-    assert 'Welcome. <span class="hl">Start here.</span>' in page
+    assert 'Welcome. <span class="h2-under">Start here.<svg class="brush-line"' in page
     assert f'href="/exercise/{BUILD}">Start the first exercise' in page
     assert page.count(f'href="/lesson/{LESSON}"') == 2  # the lesson card and "read it first"
     assert "start here" in page and "Streak" not in page
@@ -167,7 +167,7 @@ def test_map_follows_the_stages_with_an_illustration_per_lesson(course, ws):
 def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
     ws.record("check", BUILD, False)
     page = client.get("/").text
-    assert 'Your <span class="hl">path</span>' in page
+    assert 'Your <span class="h2-under">path<svg class="brush-line"' in page
     assert "0 of 1 lesson passed." in page and "you are here" in page
     assert "Streak: <strong>1</strong>" in page and "No questions due" in page
     for exercise in course.exercises:

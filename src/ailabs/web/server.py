@@ -730,8 +730,8 @@ def _lesson_line(course: Course, lesson: Lesson, events: list[dict], current: st
     return {"color": color, "stage": stage.title, "track": track.title, "stops": stops}
 
 
-def _art(lesson: Lesson, used: set[str]) -> list[dict]:
-    """The illustration for a lesson's stop: the first one from its scenes that is still unused."""
+def _art(lesson: Lesson, used: set[str]) -> tuple[str, list[dict]]:
+    """The illustration for a lesson stop: its name and paths, from the first unused icon."""
     names = []
     for scene in SCENE_MARK.findall(lesson.theory):
         try:
@@ -745,8 +745,8 @@ def _art(lesson: Lesson, used: set[str]) -> list[dict]:
         except (OSError, ValueError, KeyError):
             continue
         used.add(name)
-        return paths
-    return []
+        return name, paths
+    return "", []
 
 
 def _next_step(course: Course, lesson: Lesson, exercise: Exercise) -> dict | None:
@@ -808,12 +808,13 @@ def _nav(
                 }
                 for ex in lesson.exercises
             ]
+            _, art = _art(lesson, used)
             items.append(
                 {
                     "id": lesson.id,
                     "number": number,
                     "title": lesson.title,
-                    "art": _art(lesson, used),
+                    "art": art,
                     "total": len(exercises),
                     "done_count": sum(ex["state"] == "Passed" for ex in exercises),
                     "done": progress.lesson_done(lesson, events),
@@ -846,6 +847,7 @@ def _map(course: Course, events: list[dict]) -> dict:
         for lesson in stage.lessons:
             number += 1
             ex_ids = [ex.id for ex in lesson.exercises]
+            art_name, art = _art(lesson, used)
             cards.append(
                 {
                     "id": lesson.id,
@@ -854,7 +856,8 @@ def _map(course: Course, events: list[dict]) -> dict:
                     "summary": lesson.summary,
                     "minutes": lesson.minutes,
                     "track": next(t.title for t in course.tracks if lesson in t.lessons),
-                    "art": _art(lesson, used),
+                    "art_name": art_name,
+                    "art": art,
                     "exercises": ex_ids,
                     "total": len(ex_ids),
                     "done_count": sum(ex_id in passed for ex_id in ex_ids),

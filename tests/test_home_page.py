@@ -33,6 +33,8 @@ def test_every_lesson_row_is_one_link_with_an_icon_slot(course, page):
         assert f'href="/lesson/{lesson.id}"' in page
     assert page.count('class="lesson-card') == len(course.lessons)
     assert page.count("data-icon='[") == len(course.lessons)
+    assert page.count('data-name="') == len(course.lessons)
+    assert 'data-color="ink"' in page
     assert 'data-color="' in page
 
 
@@ -41,7 +43,10 @@ def test_icons_are_drawn_by_the_scene_renderer_from_a_module_file(page):
     assert "<script>" not in page.split("<main", 1)[1]  # inline scripts are blocked by the CSP
     js = (Path(__file__).parents[1] / "src/ailabs/web/static/home.js").read_text()
     assert 'import { mountIcon } from "./scene.js";' in js
-    assert "mountIcon(slot, JSON.parse(slot.dataset.icon), slot.dataset.color)" in js
+    assert (
+        "mountIcon(slot, JSON.parse(slot.dataset.icon), slot.dataset.color, slot.dataset.name)"
+        in js
+    )
 
 
 def test_start_here_is_a_marker_note_not_a_badge(page):

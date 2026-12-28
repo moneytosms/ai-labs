@@ -11,9 +11,8 @@ import shutil
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
-from markupsafe import Markup
 
-from ailabs.course import SCENE_MARK, Course, load_course
+from ailabs.course import Course, load_course
 from ailabs.scenes import resolve_scene
 from ailabs.web import server
 
@@ -35,11 +34,7 @@ def build(course: Course, out: Path, base: str = "") -> None:
         file.write_text(ROOT_LINK.sub(lambda m: f'{m[1]}="{base}/', html))
 
     shutil.copytree(server.HERE / "static", out / "static", dirs_exist_ok=True)
-    # The front page shows one real diagram from the first lesson.
-    first = course.path[0]
-    scene = SCENE_MARK.search(first.theory)
-    hero = Markup(server._scene(first, scene[1])) if scene else ""
-    write("", "map.html", map=server._map(course, []), hero=hero)
+    write("", "map.html", map=server._map(course, []))
     card = templates.env.get_template("_parts.html").module.card
 
     for lesson in course.path:

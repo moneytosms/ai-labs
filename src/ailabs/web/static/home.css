@@ -6,7 +6,15 @@ body.home-page main#main {
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 24px 40px 96px;
+  padding: 24px 48px 96px;
+}
+
+/* The header lines up with the page edge. */
+@media (min-width: 641px) {
+  body.home-page .top {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
 }
 
 /* --- Undo style.css defaults that this page replaces (left aligned, no cards) --- */
@@ -51,31 +59,6 @@ body.home-page .lesson-card.here {
   border-radius: 0;
   background: none;
   box-shadow: none;
-}
-
-/* --- Brush underline shared by headings ------------------------------------ */
-
-body.home-page .hl,
-body.home-page .stage-head h2,
-body.home-page .run-section h2 {
-  position: relative;
-  display: inline-block;
-  text-decoration: none;
-}
-
-body.home-page .hl::after,
-body.home-page .stage-head h2::after,
-body.home-page .run-section h2::after {
-  content: "";
-  position: absolute;
-  left: -0.05em;
-  right: -0.05em;
-  bottom: -0.16em;
-  height: 0.16em;
-  min-height: 4px;
-  background: var(--ink);
-  border-radius: 0.3em / 0.5em;
-  transform: rotate(-0.7deg);
 }
 
 /* --- Top: heading, one line of text, one button, plain status -------------- */
@@ -208,7 +191,7 @@ body.home-page .lesson-list {
 
 body.home-page .lesson-card {
   display: grid;
-  grid-template-columns: 28px 44px minmax(0, 1fr);
+  grid-template-columns: 28px 56px minmax(0, 1fr);
   align-items: center;
   column-gap: 16px;
   padding: 8px 6px;
@@ -239,8 +222,8 @@ body.home-page .row-num {
 
 body.home-page .row-icon {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
 }
 
 body.home-page .row-icon svg {
@@ -361,9 +344,21 @@ body.home-page .badge.done::before {
     font-size: 2rem;
   }
 
+  body.home-page .lesson-card {
+    align-items: start;
+  }
+
   body.home-page .row-num {
-    align-self: start;
-    padding-top: 4px;
+    padding-top: 3px;
+  }
+
+  body.home-page .row-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  body.home-page .lesson-card {
+    grid-template-columns: 28px 44px minmax(0, 1fr);
   }
 }
 
@@ -380,6 +375,11 @@ body.home-page .run-section .stage-head {
 
 body.home-page .run-card {
   margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 body.home-page .run-card pre {

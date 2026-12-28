@@ -361,11 +361,21 @@ function drawIcon(group, paths, { x, y, size, seed, name, color = "ink" }) {
   return { art, outline: hull(points) };
 }
 
-/** Puts one illustration into `element`. `paths` is one entry of a resolved scene's "icons". */
-export function mountIcon(element, paths, color = "ink") {
+/**
+ * Puts one illustration into `element`. `paths` is one entry of a resolved scene's "icons".
+ * Pass the icon's `name` to get its own marker colours (the second and third pens).
+ */
+export function mountIcon(element, paths, color = "ink", name = null) {
   const svg = el("svg", { viewBox: "-4 -4 108 108", class: "sk-icon", "aria-hidden": "true" });
   const g = el("g", { class: `sk sk-${color}` }, svg);
-  drawIcon(g, paths, { x: 0, y: 0, size: 100, seed: hash(paths.map((p) => p.d).join("")), color });
+  drawIcon(g, paths, {
+    x: 0,
+    y: 0,
+    size: 100,
+    seed: hash(paths.map((p) => p.d).join("")),
+    color,
+    name,
+  });
   element.replaceChildren(svg);
   return svg;
 }
