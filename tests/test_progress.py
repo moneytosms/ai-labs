@@ -141,9 +141,11 @@ def test_recency_is_by_time_not_by_file_order():
     assert next_exercise(course, events).id == "beta/01-lesson/ex2"
 
 
-def test_falls_back_to_other_tracks_in_course_order_when_recent_track_is_done():
+def test_moves_on_along_the_path_then_returns_to_what_was_skipped():
     course = make_course(("alpha", 2), ("beta", 1), ("gamma", 1))
     events = [check("2026-12-01T10:00:00Z", "beta/01-lesson/ex1", True)]
+    assert next_exercise(course, events).id == "gamma/01-lesson/ex1"
+    events.append(check("2026-12-01T11:00:00Z", "gamma/01-lesson/ex1", True))
     assert next_exercise(course, events).id == "alpha/01-lesson/ex1"
 
 
