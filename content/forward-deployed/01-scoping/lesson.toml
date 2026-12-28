@@ -1,0 +1,78 @@
+title = "Scoping: from \"we want AI\" to one slice"
+summary = "Turn a vague wish into one measurable piece of work, with a baseline and a cheap test."
+minutes = 60
+objectives = [
+  "Compute a baseline for volume, time and accuracy from a messy ticket export",
+  "Pick one slice to automate and state the success number before building",
+  "Name the riskiest assumption and a cheap way to test it",
+]
+sources = [
+  "https://developers.google.com/machine-learning/guides/rules-of-ml",
+  "https://www.anthropic.com/engineering/building-effective-agents",
+  "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+]
+
+[[quiz]]
+id = "first-step"
+prompt = "Spoke's operations lead says \"we want AI for the front desk\". What do you do first?"
+options = [
+  "Prototype a chat assistant so they have something to react to",
+  "Watch the desk work and count where the minutes go",
+  "Ask them which model and budget they prefer",
+  "Write a list of every feature the desk might use",
+]
+answer = 1
+why = "Without knowing where time goes you cannot pick a slice or prove it helped. A prototype first is tempting, but people then react to the demo instead of the problem."
+
+[[quiz]]
+id = "baseline-when"
+prompt = "Why record the baseline before building anything?"
+options = [
+  "So the model has training data",
+  "Because afterwards the old process has changed and 'better' has nothing to compare with",
+  "Because it is faster than recording it later",
+  "So the success number can be chosen to match what was built",
+]
+answer = 1
+why = "Once the tool is in use you can no longer measure the desk without it. Choosing the target after seeing the result is the failure this prevents."
+
+[[quiz]]
+id = "riskiest"
+prompt = "Which assumption should you test first?"
+options = [
+  "The one that is easiest to test",
+  "The one the sponsor cares most about",
+  "The one most likely to be false and that would sink the project if it were",
+  "Whether the user interface looks right",
+]
+answer = 2
+why = "Rank by damage times doubt. An easy test of something you already believe feels like progress and changes no decision."
+
+[[quiz]]
+id = "boring"
+prompt = "A keyword rule handles 60% of tickets correctly. What does that mean for a model-based version?"
+options = [
+  "The model is unnecessary",
+  "The model must beat the rule by enough to pay for its cost and failure modes",
+  "The rule should be thrown away once the model exists",
+  "The model only needs to reach 60%",
+]
+answer = 1
+why = "The non-AI option is the bar to clear. Matching it buys nothing while adding cost, latency and unpredictable answers."
+
+[[exercise]]
+slug = "build-baseline"
+kind = "build"
+title = "Measure the desk before you automate it"
+minutes = 25
+hints = [
+  "Clean first, count second. Each rule in the brief is one small function or one line. Write them in the order the brief lists them.",
+  "A dict keyed by ticket id handles duplicates. Missing minutes can only be filled after all rows are read, because you need the median of the known ones. For keywords, think about what 'book' does inside 'facebook'.",
+  "In clean: build rows by id (later wins), collect known minutes per category with statistics.median, then fill the gaps. In classify: use re.search with \\b on both sides, collect every matching category, and return one only if the set has exactly one. In best_target: drop 'unlabelled' and 'complaint' from totals, then take the most minutes.",
+]
+
+[[exercise]]
+slug = "design-scope"
+kind = "design"
+title = "Write the scoping memo"
+minutes = 20

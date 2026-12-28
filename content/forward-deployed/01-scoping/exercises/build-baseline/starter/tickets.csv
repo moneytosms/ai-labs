@@ -1,0 +1,65 @@
+id,created,category,message,minutes
+T1001,2026-03-03,Appointment,Want to book in my e-bike,2
+T1002,20/03/2026,Booking ,What will it cost to leave it with you?,3
+T1003,2026-03-20,repair-status,Is my bike ready?,5
+T1004,22/03/2026,,How much is a puncture fix?,4
+T1005,19/03/2026,appt,Want to book in my e-bike,3
+T1006,2026-03-26,Warranty ,The gears are broken again,
+T1007,2026-03-03,BOOKINGS,What will it cost to leave it with you?,2
+T1008,14/03/2026,complaint,I want a refund,21
+T1009,25/03/2026,where is  my bike,Is my bike ready?,
+T1010,2026-03-24,repair-status,What is the status of my repair?,5
+T1011,26/03/2026,where is  my bike,"Is it ready, and how much will it cost?",8
+T1012,10/03/2026,misc,What is the status of my repair?,9
+T1013,10/03/2026,repair-status,When can I pick up the blue road bike?,8
+T1014,06/03/2026,BOOKINGS,"I saw you on Facebook, can I come by Tuesday?",3
+T1015,05/03/2026,Booking ,"I saw you on Facebook, can I come by Tuesday?",3
+T1016,2026-03-06,repair-status,What is the status of my repair?,9
+T1017,2026-03-09,Appointment,"I saw you on Facebook, can I come by Tuesday?",2
+T1018,2026-03-25,,Want to book in my e-bike,2
+T1019,2026-03-03,repair-status,Any news on my wheel?,6
+T1020,2026-03-17,Pricing,Can you give me a quote for a new chain?,5
+T1021,09/03/2026,status,Is my bike still in your slot for today?,8
+T1022,2026-03-07,status,Is my bike still in your slot for today?,
+T1023,2026-03-04,where is  my bike,Is my bike ready?,9
+T1024,13/03/2026,BOOKINGS,Any slot on Saturday morning?,2
+T1025,19/03/2026,Booking ,Can I book a service on Friday?,2
+T1026,06/03/2026,Appointment,Can I book a service on Friday?,2
+T1027,17/03/2026,booking,Can I book a service on Friday?,2
+T1028,21/03/2026,status,Any news on my wheel?,8
+T1029,2026-03-09,Repair_Status,Any news on my wheel?,6
+T1030,2026-03-18,,My brakes still squeak after your service,15
+T1031,20/03/2026,appt,Can I book a service on Friday?,3
+T1032,2026-03-14,where is  my bike,Is my bike ready?,8
+T1033,2026-03-27,booking,"I saw you on Facebook, can I come by Tuesday?",3
+T1034,2026-03-20,Booking ,Any slot on Saturday morning?,2
+T1035,05/03/2026,quote,How much is a puncture fix?,
+T1036,2026-03-17,price,Price of brake pads?,3
+T1037,06/03/2026,price,Price of brake pads?,4
+T1038,12/03/2026,Appointment,Can I book a service on Friday?,4
+T1039,2026-03-03,Repair_Status,What is the status of my repair?,8
+T1040,03/03/2026,Appointment,Want to book in my e-bike,4
+T1041,2026-03-23,BOOKINGS,Need an appointment for new brakes,n/a
+T1042,2026-03-18,price,What does a full service cost?,4
+T1043,21/03/2026,complaint,I am unhappy with the last repair,22
+T1044,2026-03-21,price,How much is a puncture fix?,5
+T1045,22/03/2026,booking,Need an appointment for new brakes,0
+T1046,2026-03-19,appt,"I saw you on Facebook, can I come by Tuesday?",3
+T1047,2026-03-20,Booking ,Can I book a service on Friday?,4
+T1048,2026-03-24,Appointment,Want to book in my e-bike,4
+T1049,08/03/2026,quote,Can you give me a quote for a new chain?,4
+T1050,06/03/2026,Pricing,What does a full service cost?,4
+T1051,,status,When can I pick up the blue road bike?,8
+T1052,27/03/2026,appt,Any slot on Saturday morning?,3
+T1053,2026-03-20,Repair_Status,When can I pick up the blue road bike?,9
+T1054,02/03/2026,status,Any news on my wheel?,7
+T1055,05/03/2026,booking,Any slot on Saturday morning?,4
+T1056,09/03/2026,Booking ,Need an appointment for new brakes,2
+T1057,2026-03-25,where is  my bike,"Is it ready, and how much will it cost?",8
+T1058,2026-03-20,Appointment,Any slot on Saturday morning?,3
+T1059,17/03/2026,price,What does a full service cost?,2
+T1003,2026-03-20,repair-status,Is my bike ready?,5
+T1010,2026-03-24,repair-status,What is the status of my repair?,5
+T1015,05/03/2026,Booking ,"I saw you on Facebook, can I come by Tuesday?",3
+T1024,13/03/2026,BOOKINGS,Any slot on Saturday morning?,2
+T1007,2026-03-03,BOOKINGS,What will it cost to leave it with you?,12

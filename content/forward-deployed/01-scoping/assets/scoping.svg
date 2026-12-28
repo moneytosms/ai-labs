@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" width="360" height="340" role="img" aria-label="Six steps from a vague wish to building one slice">
+  <g fill="none" stroke="#2f8f83" stroke-width="2">
+    <rect x="40" y="10" width="280" height="36" rx="6"/>
+    <rect x="55" y="66" width="250" height="36" rx="6"/>
+    <rect x="70" y="122" width="220" height="36" rx="6"/>
+    <rect x="70" y="178" width="220" height="36" rx="6"/>
+    <rect x="70" y="234" width="220" height="36" rx="6"/>
+    <rect x="70" y="290" width="220" height="36" rx="6"/>
+    <path d="M180 46v18M180 102v18M180 158v18M180 214v18M180 270v18"/>
+  </g>
+  <g fill="#808080" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="180" y="33">Watch the work</text>
+    <text x="180" y="89">Find the costly step</text>
+    <text x="180" y="145">Pick one slice</text>
+    <text x="180" y="201">Baseline and target</text>
+    <text x="180" y="257">Test the riskiest guess</text>
+    <text x="180" y="313">Build</text>
+  </g>
+</svg>

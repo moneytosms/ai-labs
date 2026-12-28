@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" width="360" height="310" role="img" aria-label="Untrusted text reaches the model; a guard in code checks each proposed action before a tool runs">
+  <g fill="none" stroke-width="2">
+    <rect x="70" y="10" width="220" height="40" rx="6" stroke="#c0504d" stroke-dasharray="6 4"/>
+    <rect x="70" y="80" width="220" height="40" rx="6" stroke="#808080"/>
+    <rect x="40" y="150" width="280" height="70" rx="6" stroke="#2f8f83"/>
+    <rect x="70" y="250" width="220" height="40" rx="6" stroke="#808080"/>
+    <path d="M180 50v30M180 120v30M180 220v30M174 72l6 8 6-8M174 142l6 8 6-8M174 242l6 8 6-8" stroke="#808080"/>
+  </g>
+  <g fill="#808080" font-family="sans-serif" font-size="15" text-anchor="middle">
+    <text x="180" y="35">Untrusted PDF</text>
+    <text x="180" y="105">Model proposes a call</text>
+    <text x="180" y="180">Guard in code: role, taint,</text>
+    <text x="180" y="202">arguments, approval, log</text>
+    <text x="180" y="275">Tool runs</text>
+  </g>
+</svg>

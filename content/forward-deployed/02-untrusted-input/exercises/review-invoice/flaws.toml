@@ -1,0 +1,34 @@
+[[flaw]]
+file = "agent.py"
+start = 24
+end = 24
+title = "API key in the prompt"
+why = "Anything in context can be repeated in a reply or a URL the model writes. Code already sends the key to the bank itself."
+
+[[flaw]]
+file = "agent.py"
+start = 42
+end = 43
+title = "File path taken from the document"
+why = "po_number comes from the invoice. With ../ or an absolute path it can read .txt files anywhere the process can."
+
+[[flaw]]
+file = "agent.py"
+start = 48
+end = 48
+title = "endswith without a dot"
+why = "evilparts.example also ends with parts.example, so the attacker picks a server that passes."
+
+[[flaw]]
+file = "agent.py"
+start = 55
+end = 63
+title = "The prompt is the only guard on payment"
+why = "The supplier list and 500 EUR limit exist only as prompt text. pay() sends whatever IBAN and amount the model returns."
+
+[[flaw]]
+file = "agent.py"
+start = 71
+end = 71
+title = "Approval read from the model output"
+why = "The invoice can simply ask for approved: true. Approval must come from a person or system outside the model."

@@ -1,0 +1,24 @@
+[[finding]]
+file = "agent.py"
+line = 24
+why = "The bank key is put in the prompt, so the model can leak it."
+
+[[finding]]
+file = "agent.py"
+line = 42
+why = "po_number from the invoice can walk out of the orders folder."
+
+[[finding]]
+file = "agent.py"
+line = 48
+why = "No dot: evilparts.example passes the domain check."
+
+[[finding]]
+file = "agent.py"
+line = 59
+why = "Pays any IBAN and amount; the limits exist only in the prompt."
+
+[[finding]]
+file = "agent.py"
+line = 71
+why = "The model says approved, and the invoice steers the model."
