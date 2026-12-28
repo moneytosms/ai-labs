@@ -4,7 +4,7 @@ You can turn a day's calls into calls per second. Now find the two numbers that 
 
 1. `peak_request_rate(team)`, model calls per second in the busiest stretch:
    - calls in a day = users x questions each x calls per question
-   - spread them over the active hours (`calls_per_second` does this for you)
+   - spread them over the active hours (`calls_per_second`, already written in `load.py`, does this for you)
    - multiply by `peak_factor`, how much busier the peak is than the average
 2. `concurrency(rate, latency_s)`, how many calls are in flight. `latency_s` is how long one call takes.
 

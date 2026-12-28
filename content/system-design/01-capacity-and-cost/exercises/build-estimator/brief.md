@@ -27,6 +27,7 @@ A small call: 300 input tokens, 100 of them cached, 200 output tokens. Traffic i
 - `call.input_tokens` is **all** input sent. `call.cached_input_tokens` is the part of it read from the cache.
 - This provider does not count cached input against the input limit. It still charges for it, at the cached price.
 - Prices are dollars per **million** tokens.
+- The limits are per **minute**. `tokens_per_minute` returns per minute. `first_limit` returns its rate per **second**, so divide the limit by 60.
 - A limit that a call uses none of is never full, so `first_limit` skips it. A fully cached call uses none of the input limit. Every call uses one request, so there is always an answer: a call with no tokens returns `("rpm", limits.rpm / 60)`.
 - If two limits fill at the same rate, return the first in this order: `rpm`, `itpm`, `otpm`.
 - Return exact numbers. Do not round.

@@ -59,8 +59,8 @@ def make(*script, threshold=100, **options):
 
 def test_success_needs_one_attempt():
     client, server, _ = make(200)
-    assert client.post(URL, {}) == {"ok": True}
-    assert server.calls == 1
+    assert client.post(URL, {}) == {"ok": True}, "A 200 returns its reply at once."
+    assert server.calls == 1, "Retry only what can pass: a 200 is sent once, never retried."
 
 
 def test_total_time_stays_within_the_budget():
@@ -103,8 +103,10 @@ def test_separate_bookings_get_separate_keys():
 @pytest.mark.parametrize("status", [429, 500, 503, 529])
 def test_retries_errors_that_can_pass(status):
     client, server, _ = make(status, 200)
-    assert client.post(URL, {}) == {"ok": True}
-    assert server.calls == 2
+    assert client.post(URL, {}) == {"ok": True}, (
+        f"Retry only what can pass: a {status} is retried, and the 200 that follows is returned."
+    )
+    assert server.calls == 2, f"Retry only what can pass: a {status} gets exactly one retry."
 
 
 @pytest.mark.parametrize("status", [400, 401, 404, 422])
@@ -129,7 +131,10 @@ def open_breaker(*then):
     client, server, clock = make(503, 503, 503, *then, threshold=3)
     with pytest.raises(Unavailable):
         client.post(URL, {})
-    assert server.calls == 3
+    assert server.calls == 3, (
+        "Breaker: each failed attempt is reported, and three in a row open it. "
+        "Retry only what can pass: 503 is tried up to 3 times, then Unavailable."
+    )
     return client, server, clock
 
 
@@ -163,7 +168,9 @@ def test_failed_trial_reopens_for_a_full_cooldown():
     with pytest.raises(CircuitOpen):
         client.post(URL, {})
     clock.t += 1
-    assert client.post(URL, {}) == {"ok": True}
+    assert client.post(URL, {}) == {"ok": True}, (
+        "Breaker: once the full cooldown has passed, one trial is allowed and a good trial closes it."
+    )
 
 
 def test_a_trial_answered_with_a_4xx_closes_the_breaker():
