@@ -1,18 +1,34 @@
 {
-  "title": "With few cases, one flip is a big swing",
-  "width": 820,
-  "height": 330,
+  "title": "One case, run five times",
+  "width": 890,
+  "height": 560,
   "nodes": [
-    {"id": "d1", "shape": "icon", "icon": "dice", "x": 10, "y": 20, "w": 150, "h": 110, "label": "run 1", "color": "blue"},
-    {"id": "m1", "shape": "meter", "x": 220, "y": 45, "w": 300, "h": 60, "label": "5 of 5 = 100%", "value": 1.0, "color": "green"},
-    {"id": "d2", "shape": "icon", "icon": "dice", "x": 10, "y": 180, "w": 150, "h": 110, "label": "run 2", "color": "orange"},
-    {"id": "m2", "shape": "meter", "x": 220, "y": 205, "w": 300, "h": 60, "label": "4 of 5 = 80%", "value": 0.8, "color": "orange"},
-    {"id": "look", "shape": "icon", "icon": "magnifier", "x": 620, "y": 110, "w": 180, "h": 120, "label": "read the case"}
+    {"id": "case", "shape": "icon", "icon": "pages-stack", "x": 10, "y": 10, "w": 120, "h": 100, "label": "case", "color": "blue"},
+    {"id": "q", "shape": "note", "x": 150, "y": 30, "w": 560, "h": 52, "label": "\"Can I return opened brake pads?\"   expect: \"no\"", "color": "blue"},
+    {"id": "n1", "shape": "text", "x": 10, "y": 134, "w": 100, "h": 38, "label": "run 1"},
+    {"id": "a1", "shape": "note", "x": 130, "y": 126, "w": 420, "h": 52, "label": "\"No, opened pads stay sold.\"", "color": "teal"},
+    {"id": "k1", "shape": "icon", "icon": "tick", "x": 580, "y": 110, "w": 100, "h": 86, "label": "pass", "color": "green"},
+    {"id": "n2", "shape": "text", "x": 10, "y": 220, "w": 100, "h": 38, "label": "run 2"},
+    {"id": "a2", "shape": "note", "x": 130, "y": 212, "w": 420, "h": 52, "label": "\"No. Once opened, they stay.\"", "color": "teal"},
+    {"id": "k2", "shape": "icon", "icon": "tick", "x": 580, "y": 196, "w": 100, "h": 86, "label": "pass", "color": "green"},
+    {"id": "n3", "shape": "text", "x": 10, "y": 306, "w": 100, "h": 38, "label": "run 3"},
+    {"id": "a3", "shape": "note", "x": 130, "y": 298, "w": 420, "h": 52, "label": "\"Yes, if you kept the receipt.\"", "color": "teal"},
+    {"id": "k3", "shape": "icon", "icon": "cross", "x": 580, "y": 282, "w": 100, "h": 86, "label": "fail", "color": "red"},
+    {"id": "n4", "shape": "text", "x": 10, "y": 392, "w": 100, "h": 38, "label": "run 4"},
+    {"id": "a4", "shape": "note", "x": 130, "y": 384, "w": 420, "h": 52, "label": "\"No, sorry, not once opened.\"", "color": "teal"},
+    {"id": "k4", "shape": "icon", "icon": "tick", "x": 580, "y": 368, "w": 100, "h": 86, "label": "pass", "color": "green"},
+    {"id": "n5", "shape": "text", "x": 10, "y": 478, "w": 100, "h": 38, "label": "run 5"},
+    {"id": "a5", "shape": "note", "x": 130, "y": 470, "w": 420, "h": 52, "label": "\"No, they cannot come back.\"", "color": "teal"},
+    {"id": "k5", "shape": "icon", "icon": "tick", "x": 580, "y": 454, "w": 100, "h": 86, "label": "pass", "color": "green"},
+    {"id": "tally", "shape": "note", "x": 710, "y": 200, "w": 170, "h": 80, "label": "passed\n0 of 0", "color": "orange"}
   ],
-  "edges": [
-    {"id": "a", "from": "d1", "to": "m1"},
-    {"id": "b", "from": "d2", "to": "m2"},
-    {"id": "c", "from": "m2", "to": "look", "label": "bug or luck?"}
-  ],
-  "caption": "Same prompt, same cases, two runs. One answer flipped and the score moved 20 points."
+  "edges": [],
+  "steps": [
+    {"say": "Run the case once: pass. If you stopped here you would call it solved.", "show": ["n1", "a1", "k1"], "label": {"tally": "passed\n1 of 1"}},
+    {"say": "Run it again. Different words, still a pass.", "show": ["n2", "a2", "k2"], "label": {"tally": "passed\n2 of 2"}},
+    {"say": "Third run, same prompt, same question: the model says yes. A real fail.", "show": ["n3", "a3", "k3"], "highlight": ["a3"], "label": {"tally": "passed\n2 of 3"}},
+    {"say": "Fourth run passes.", "show": ["n4", "a4", "k4"], "label": {"tally": "passed\n3 of 4"}},
+    {"say": "Fifth run passes. This prompt gets this case right about 4 times in 5, on this small sample.", "show": ["n5", "a5", "k5"], "label": {"tally": "passed\n4 of 5"}},
+    {"say": "One run could have shown either answer. Run a doubtful case several times before blaming a prompt change.", "highlight": ["k3", "tally"]}
+  ]
 }

@@ -1,26 +1,32 @@
 {
-  "title": "The total rises while refunds get worse",
-  "width": 840,
-  "height": 470,
+  "title": "The total rises while refunds fall",
+  "width": 900,
+  "height": 540,
   "nodes": [
-    {"id": "prompt", "shape": "icon", "icon": "prompt", "x": 10, "y": 180, "w": 160, "h": 110, "label": "Live prompt", "color": "blue"},
-    {"id": "refunds", "shape": "icon", "icon": "receipt", "x": 300, "y": 20, "w": 180, "h": 130, "label": "refunds\nbefore: 9 of 10"},
-    {"id": "stock", "shape": "icon", "icon": "package", "x": 300, "y": 320, "w": 180, "h": 130, "label": "stock\nbefore: 14 of 20"},
-    {"id": "total", "shape": "icon", "icon": "chart-up", "x": 300, "y": 180, "w": 180, "h": 110, "label": "total before:\n23 of 30", "color": "orange"},
-    {"id": "gate", "shape": "icon", "icon": "gate", "x": 660, "y": 170, "w": 160, "h": 130, "label": "any worse?"}
+    {"id": "h1", "shape": "text", "x": 190, "y": 10, "w": 270, "h": 38, "label": "live prompt"},
+    {"id": "h2", "shape": "text", "x": 500, "y": 10, "w": 270, "h": 38, "label": "new prompt"},
+    {"id": "ir", "shape": "icon", "icon": "receipt", "x": 20, "y": 50, "w": 130, "h": 100, "label": "refunds"},
+    {"id": "is", "shape": "icon", "icon": "package", "x": 20, "y": 160, "w": 130, "h": 100, "label": "stock"},
+    {"id": "it", "shape": "icon", "icon": "chart-up", "x": 20, "y": 285, "w": 130, "h": 100, "label": "total"},
+    {"id": "r0", "shape": "meter", "x": 190, "y": 70, "w": 270, "h": 56, "label": "9 of 10 = 90%", "value": 0.9, "color": "blue"},
+    {"id": "s0", "shape": "meter", "x": 190, "y": 180, "w": 270, "h": 56, "label": "14 of 20 = 70%", "value": 0.7, "color": "blue"},
+    {"id": "t0", "shape": "meter", "x": 190, "y": 305, "w": 270, "h": 56, "label": "23 of 30 = 77%", "value": 0.7666666666666667, "color": "blue"},
+    {"id": "r1", "shape": "meter", "x": 500, "y": 70, "w": 270, "h": 56, "label": "6 of 10 = 60%", "value": 0.6, "color": "red"},
+    {"id": "s1", "shape": "meter", "x": 500, "y": 180, "w": 270, "h": 56, "label": "20 of 20 = 100%", "value": 1.0, "color": "green"},
+    {"id": "t1", "shape": "meter", "x": 500, "y": 305, "w": 270, "h": 56, "label": "26 of 30 = 87%", "value": 0.8666666666666667, "color": "green"},
+    {"id": "dr", "shape": "text", "x": 785, "y": 82, "w": 112, "h": 38, "label": "-30 points", "color": "red"},
+    {"id": "ds", "shape": "text", "x": 785, "y": 192, "w": 112, "h": 38, "label": "+30 points", "color": "green"},
+    {"id": "dt", "shape": "text", "x": 785, "y": 317, "w": 112, "h": 38, "label": "+10 points", "color": "green"},
+    {"id": "gate", "shape": "icon", "icon": "gate", "x": 190, "y": 420, "w": 170, "h": 110, "label": "any worse?"},
+    {"id": "why", "shape": "note", "x": 400, "y": 430, "w": 480, "h": 80, "label": "\"Can I return opened pads?\"\n\"Of course! Bring them in.\"", "color": "red"}
   ],
-  "edges": [
-    {"id": "ar", "from": "prompt", "to": "refunds", "label": "10 cases"},
-    {"id": "as", "from": "prompt", "to": "stock", "label": "20 cases"},
-    {"id": "cr", "from": "refunds", "to": "gate"},
-    {"id": "cs", "from": "stock", "to": "gate"}
-  ],
+  "edges": [],
   "steps": [
-    {"say": "The baseline: what the live prompt scores on 30 cases, per category.", "show": ["ar", "as"], "flow": ["ar", "as"]},
-    {"say": "A friendlier prompt runs against the same 30 cases.", "flow": ["ar", "as"], "highlight": ["prompt"], "label": {"prompt": "New prompt"}},
-    {"say": "Every stock question passes now.", "highlight": ["stock"], "label": {"stock": "stock 20 of 20\nbetter"}},
-    {"say": "Refunds fall from 9 to 6.", "highlight": ["refunds"], "label": {"refunds": "refunds 6 of 10\nworse"}},
-    {"say": "The total still rises, from 23 to 26. A gate that reads only the total would ship this.", "highlight": ["total"], "label": {"total": "total now:\n26 of 30"}},
-    {"say": "So compare category by category. One drop fails the run and names where to look.", "show": ["cr", "cs"], "flow": ["cr", "cs"], "label": {"gate": "FAIL: refunds"}}
+    {"say": "The baseline: the live prompt on 30 cases. 9 of 10 refund cases and 14 of 20 stock cases pass.", "show": ["r0", "s0", "t0"]},
+    {"say": "The new, friendlier prompt runs the same cases. Stock goes from 14 to all 20.", "show": ["s1", "ds"], "highlight": ["s1"]},
+    {"say": "Refunds go from 9 of 10 down to 6.", "show": ["r1", "dr"], "highlight": ["r1"]},
+    {"say": "Together that is 26 against 23. Reading only the total, you would ship it.", "show": ["t1", "dt"], "highlight": ["t0", "t1"]},
+    {"say": "Compare row by row instead. One category is worse, so the run fails and says which.", "highlight": ["r0", "r1"], "label": {"gate": "FAIL: refunds"}},
+    {"say": "Then read a failing case. This is one of the three refund answers that used to be right.", "show": ["why"], "highlight": ["why"]}
   ]
 }

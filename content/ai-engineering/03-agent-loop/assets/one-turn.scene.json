@@ -1,18 +1,19 @@
 {
-  "title": "One reply with two tool calls",
-  "width": 820,
-  "height": 360,
+  "title": "What one reply with two calls adds to messages",
+  "width": 890,
+  "height": 310,
   "nodes": [
-    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 110, "w": 150, "h": 130, "label": "model()", "color": "teal"},
-    {"id": "loop", "shape": "icon", "icon": "laptop", "x": 330, "y": 110, "w": 150, "h": 130, "label": "run_agent", "color": "blue"},
-    {"id": "t1", "shape": "icon", "icon": "database", "x": 650, "y": 20, "w": 150, "h": 130, "label": "check_stock"},
-    {"id": "t2", "shape": "icon", "icon": "calendar", "x": 650, "y": 200, "w": 150, "h": 130, "label": "book_repair"}
+    {"id": "db", "shape": "icon", "icon": "database", "x": 10, "y": 128, "w": 140, "h": 90, "label": "check_stock"},
+    {"id": "cal", "shape": "icon", "icon": "calendar", "x": 10, "y": 222, "w": 140, "h": 88, "label": "book_repair"},
+    {"id": "hist", "shape": "frame", "x": 230, "y": 10, "w": 650, "h": 290, "label": "messages after this turn"},
+    {"id": "u", "shape": "note", "x": 245, "y": 55, "w": 620, "h": 44, "label": "user: \"Any chains? Then book the Kona for 9:00\"", "color": "blue"},
+    {"id": "a", "shape": "note", "x": 245, "y": 110, "w": 620, "h": 44, "label": "assistant: c1 check_stock, c2 book_repair", "color": "teal"},
+    {"id": "t1", "shape": "note", "x": 245, "y": 165, "w": 620, "h": 44, "label": "tool c1: {\"in_stock\": 4}", "color": "ink"},
+    {"id": "t2", "shape": "note", "x": 245, "y": 235, "w": 620, "h": 44, "label": "tool c2: \"booked Kona at 9:00\"", "color": "ink"}
   ],
   "edges": [
-    {"id": "calls", "from": "model", "to": "loop", "label": "calls c1, c2", "bend": 60},
-    {"id": "back", "from": "loop", "to": "model", "label": "results c1, c2", "bend": 60, "dashed": true},
-    {"id": "a", "from": "loop", "to": "t1", "label": "c1"},
-    {"id": "b", "from": "loop", "to": "t2", "label": "c2"}
+    {"id": "e1", "from": "db", "to": "t1"},
+    {"id": "e2", "from": "cal", "to": "t2"}
   ],
-  "caption": "You write the middle. Each call goes to a tool, and each id comes back with one result."
+  "caption": "One assistant message asked for two things. Each id gets its own tool message, in the same order, before the model is called again."
 }

@@ -1,23 +1,29 @@
 {
-  "title": "One history per conversation",
-  "width": 820,
-  "height": 400,
+  "title": "One shared list tells Ben about Asha",
+  "width": 890,
+  "height": 540,
   "nodes": [
-    {"id": "asha", "shape": "icon", "icon": "customer", "x": 10, "y": 30, "w": 150, "h": 120, "label": "Asha", "color": "blue"},
-    {"id": "ben", "shape": "icon", "icon": "customer", "x": 10, "y": 240, "w": 150, "h": 120, "label": "Ben", "color": "orange"},
-    {"id": "shared", "shape": "icon", "icon": "chat", "x": 260, "y": 135, "w": 150, "h": 120, "label": "one list", "color": "red"},
-    {"id": "leak", "shape": "icon", "icon": "warning", "x": 240, "y": 280, "w": 190, "h": 110, "label": "Ben sees Asha", "color": "red"},
-    {"id": "h1", "shape": "icon", "icon": "chat", "x": 640, "y": 30, "w": 150, "h": 120, "label": "Asha only", "color": "green"},
-    {"id": "h2", "shape": "icon", "icon": "chat", "x": 640, "y": 240, "w": 150, "h": 120, "label": "Ben only", "color": "green"},
-    {"id": "a2", "shape": "icon", "icon": "customer", "x": 440, "y": 30, "w": 150, "h": 120, "label": "Asha", "color": "blue"},
-    {"id": "b2", "shape": "icon", "icon": "customer", "x": 440, "y": 240, "w": 150, "h": 120, "label": "Ben", "color": "orange"}
+    {"id": "asha", "shape": "icon", "icon": "customer", "x": 10, "y": 40, "w": 150, "h": 120, "label": "Asha", "color": "blue"},
+    {"id": "ben", "shape": "icon", "icon": "customer", "x": 10, "y": 200, "w": 150, "h": 120, "label": "Ben", "color": "orange"},
+    {"id": "shared", "shape": "frame", "x": 160, "y": 30, "w": 480, "h": 220, "label": "one list for everyone"},
+    {"id": "r1", "shape": "note", "x": 175, "y": 75, "w": 450, "h": 44, "label": "Asha: \"Book me in at 11:00\"", "color": "blue"},
+    {"id": "r2", "shape": "note", "x": 175, "y": 130, "w": 450, "h": 44, "label": "assistant: \"Booked, 11:00\"", "color": "teal"},
+    {"id": "r3", "shape": "note", "x": 175, "y": 185, "w": 450, "h": 44, "label": "Ben: \"When is my repair?\"", "color": "orange"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 740, "y": 70, "w": 150, "h": 120, "label": "Model", "color": "teal"},
+    {"id": "wrong", "shape": "note", "x": 660, "y": 225, "w": 220, "h": 68, "label": "to Ben:\n\"At 11:00.\"", "color": "red"},
+    {"id": "own", "shape": "frame", "x": 160, "y": 370, "w": 480, "h": 110, "label": "Ben's own list"},
+    {"id": "o1", "shape": "note", "x": 175, "y": 415, "w": 450, "h": 44, "label": "Ben: \"When is my repair?\"", "color": "orange"},
+    {"id": "right", "shape": "note", "x": 660, "y": 380, "w": 220, "h": 68, "label": "to Ben: \"I see no\nbooking for you.\"", "color": "green"}
   ],
   "edges": [
-    {"id": "x", "from": "asha", "to": "shared"},
-    {"id": "y", "from": "ben", "to": "shared"},
-    {"id": "z", "from": "shared", "to": "leak"},
-    {"id": "p", "from": "a2", "to": "h1"},
-    {"id": "q", "from": "b2", "to": "h2"}
+    {"id": "in", "from": "r2", "to": "model", "label": "all of it"}
   ],
-  "caption": "Left: one shared list, so Ben can be told about Asha. Right: each conversation keeps its own."
+  "steps": [
+    {"say": "Asha asks for a booking. Her message goes on the list.", "show": ["r1"], "highlight": ["r1"]},
+    {"say": "The model answers her, and that goes on the list too.", "show": ["r2"], "highlight": ["r2"]},
+    {"say": "Now Ben writes. His question lands on the same list.", "show": ["r3"], "highlight": ["r3"]},
+    {"say": "The model gets the whole list. Nothing in it says these are two people's chats.", "show": ["in"], "flow": ["in"]},
+    {"say": "So Ben is told Asha's time. He turns up for a repair that is not his.", "show": ["wrong"], "highlight": ["wrong"]},
+    {"say": "With a list per conversation, the model never sees Asha's words while it talks to Ben.", "show": ["own", "o1", "right"], "highlight": ["o1"]}
+  ]
 }

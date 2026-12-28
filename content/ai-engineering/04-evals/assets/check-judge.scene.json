@@ -1,20 +1,40 @@
 {
-  "title": "Measure the judge against your own marks",
-  "width": 820,
-  "height": 390,
+  "title": "Your marks against the judge's marks",
+  "width": 900,
+  "height": 460,
   "nodes": [
-    {"id": "out", "shape": "icon", "icon": "pages-stack", "x": 10, "y": 130, "w": 150, "h": 120, "label": "30 outputs"},
-    {"id": "you", "shape": "icon", "icon": "clerk", "x": 230, "y": 20, "w": 150, "h": 120, "label": "your marks", "color": "blue"},
-    {"id": "judge", "shape": "icon", "icon": "robot", "x": 230, "y": 250, "w": 150, "h": 120, "label": "judge marks", "color": "teal"},
-    {"id": "cmp", "shape": "icon", "icon": "scale", "x": 440, "y": 130, "w": 150, "h": 120, "label": "agree 26/30"},
-    {"id": "read", "shape": "icon", "icon": "magnifier", "x": 690, "y": 130, "w": 120, "h": 120, "label": "read the 4", "color": "orange"}
+    {"id": "h1", "shape": "text", "x": 10, "y": 40, "w": 390, "h": 38, "label": "answer (is it polite?)"},
+    {"id": "you", "shape": "icon", "icon": "clerk", "x": 420, "y": 0, "w": 110, "h": 90, "label": "you", "color": "blue"},
+    {"id": "judge", "shape": "icon", "icon": "robot", "x": 550, "y": 0, "w": 110, "h": 90, "label": "judge", "color": "teal"},
+    {"id": "a1", "shape": "note", "x": 10, "y": 104, "w": 390, "h": 52, "label": "\"Sorry, opened pads stay sold.\""},
+    {"id": "y1", "shape": "note", "x": 430, "y": 104, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "j1", "shape": "note", "x": 560, "y": 104, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "s1", "shape": "text", "x": 670, "y": 112, "w": 90, "h": 38, "label": "same", "color": "ink"},
+    {"id": "a2", "shape": "note", "x": 10, "y": 178, "w": 390, "h": 52, "label": "\"Obviously not. Read the sign.\""},
+    {"id": "y2", "shape": "note", "x": 430, "y": 178, "w": 90, "h": 52, "label": "fail", "color": "red"},
+    {"id": "j2", "shape": "note", "x": 560, "y": 178, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "s2", "shape": "text", "x": 670, "y": 186, "w": 90, "h": 38, "label": "differ", "color": "red"},
+    {"id": "a3", "shape": "note", "x": 10, "y": 252, "w": 390, "h": 52, "label": "\"Happy to help! It is 250.\""},
+    {"id": "y3", "shape": "note", "x": 430, "y": 252, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "j3", "shape": "note", "x": 560, "y": 252, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "s3", "shape": "text", "x": 670, "y": 260, "w": 90, "h": 38, "label": "same", "color": "ink"},
+    {"id": "a4", "shape": "note", "x": 10, "y": 326, "w": 390, "h": 52, "label": "\"No.\""},
+    {"id": "y4", "shape": "note", "x": 430, "y": 326, "w": 90, "h": 52, "label": "fail", "color": "red"},
+    {"id": "j4", "shape": "note", "x": 560, "y": 326, "w": 90, "h": 52, "label": "fail", "color": "red"},
+    {"id": "s4", "shape": "text", "x": 670, "y": 334, "w": 90, "h": 38, "label": "same", "color": "ink"},
+    {"id": "a5", "shape": "note", "x": 10, "y": 400, "w": 390, "h": 52, "label": "\"Yes, we have 4 in stock.\""},
+    {"id": "y5", "shape": "note", "x": 430, "y": 400, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "j5", "shape": "note", "x": 560, "y": 400, "w": 90, "h": 52, "label": "pass", "color": "green"},
+    {"id": "s5", "shape": "text", "x": 670, "y": 408, "w": 90, "h": 38, "label": "same", "color": "ink"},
+    {"id": "tally", "shape": "note", "x": 780, "y": 200, "w": 110, "h": 80, "label": "agree\n0 of 0", "color": "orange"}
   ],
-  "edges": [
-    {"id": "a", "from": "out", "to": "you"},
-    {"id": "b", "from": "out", "to": "judge"},
-    {"id": "c", "from": "you", "to": "cmp"},
-    {"id": "d", "from": "judge", "to": "cmp"},
-    {"id": "e", "from": "cmp", "to": "read"}
-  ],
-  "caption": "Agreement with your own marks is the trust you can claim. Disagreements show what to fix."
+  "edges": [],
+  "steps": [
+    {"say": "You mark first, then the judge marks the same answer. Both say pass.", "show": ["a1", "y1", "j1", "s1"], "label": {"tally": "agree\n1 of 1"}},
+    {"say": "You fail this rude answer. The judge passes it. That is a disagreement.", "show": ["a2", "y2", "j2", "s2"], "highlight": ["a2"], "label": {"tally": "agree\n1 of 2"}},
+    {"say": "Both pass.", "show": ["a3", "y3", "j3", "s3"], "label": {"tally": "agree\n2 of 3"}},
+    {"say": "Both fail.", "show": ["a4", "y4", "j4", "s4"], "label": {"tally": "agree\n3 of 4"}},
+    {"say": "Both pass. You agree on 4 of 5.", "show": ["a5", "y5", "j5", "s5"], "label": {"tally": "agree\n4 of 5"}},
+    {"say": "The one miss shows what to fix: tell the judge that sarcasm and scolding fail. Then mark again.", "highlight": ["a2", "y2", "j2"]}
+  ]
 }

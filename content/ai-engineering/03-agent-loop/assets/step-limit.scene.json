@@ -1,18 +1,37 @@
 {
-  "title": "A cap on model calls",
-  "width": 820,
-  "height": 290,
+  "title": "The same failing call, until max_steps stops it",
+  "width": 900,
+  "height": 500,
   "nodes": [
-    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 30, "w": 150, "h": 130, "label": "Model", "color": "teal"},
-    {"id": "loop", "shape": "icon", "icon": "loop-arrow", "x": 200, "y": 30, "w": 150, "h": 130, "label": "try again", "color": "orange"},
-    {"id": "calls", "shape": "meter", "x": 390, "y": 70, "w": 200, "h": 60, "label": "5 of 5 calls", "value": 1.0, "color": "red"},
-    {"id": "gate", "shape": "icon", "icon": "gate", "x": 640, "y": 30, "w": 150, "h": 130, "label": "Stop", "color": "red"},
-    {"id": "cost", "shape": "icon", "icon": "coins", "x": 390, "y": 160, "w": 200, "h": 120, "label": "each turn costs"}
+    {"id": "head", "shape": "text", "x": 100, "y": 10, "w": 270, "h": 38, "label": "messages sent"},
+    {"id": "head2", "shape": "text", "x": 390, "y": 10, "w": 190, "h": 38, "label": "model asks"},
+    {"id": "head3", "shape": "text", "x": 600, "y": 10, "w": 290, "h": 38, "label": "result"},
+    {"id": "c1", "shape": "text", "x": 10, "y": 68, "w": 80, "h": 38, "label": "call 1"},
+    {"id": "h1", "shape": "meter", "x": 100, "y": 60, "w": 270, "h": 48, "label": "sends 1", "value": 0.143, "color": "orange"},
+    {"id": "a1", "shape": "note", "x": 390, "y": 60, "w": 190, "h": 48, "label": "book 9:00", "color": "teal"},
+    {"id": "r1", "shape": "note", "x": 600, "y": 60, "w": 290, "h": 48, "label": "error: 9:00 is taken", "color": "red"},
+    {"id": "c2", "shape": "text", "x": 10, "y": 148, "w": 80, "h": 38, "label": "call 2"},
+    {"id": "h2", "shape": "meter", "x": 100, "y": 140, "w": 270, "h": 48, "label": "sends 3", "value": 0.429, "color": "orange"},
+    {"id": "a2", "shape": "note", "x": 390, "y": 140, "w": 190, "h": 48, "label": "book 9:00", "color": "teal"},
+    {"id": "r2", "shape": "note", "x": 600, "y": 140, "w": 290, "h": 48, "label": "error: 9:00 is taken", "color": "red"},
+    {"id": "c3", "shape": "text", "x": 10, "y": 228, "w": 80, "h": 38, "label": "call 3"},
+    {"id": "h3", "shape": "meter", "x": 100, "y": 220, "w": 270, "h": 48, "label": "sends 5", "value": 0.714, "color": "orange"},
+    {"id": "a3", "shape": "note", "x": 390, "y": 220, "w": 190, "h": 48, "label": "book 9:00", "color": "teal"},
+    {"id": "r3", "shape": "note", "x": 600, "y": 220, "w": 290, "h": 48, "label": "error: 9:00 is taken", "color": "red"},
+    {"id": "c4", "shape": "text", "x": 10, "y": 308, "w": 80, "h": 38, "label": "call 4"},
+    {"id": "h4", "shape": "meter", "x": 100, "y": 300, "w": 270, "h": 48, "label": "sends 7", "value": 1.0, "color": "orange"},
+    {"id": "a4", "shape": "note", "x": 390, "y": 300, "w": 190, "h": 48, "label": "book 9:00", "color": "teal"},
+    {"id": "r4", "shape": "note", "x": 600, "y": 300, "w": 290, "h": 48, "label": "error: not run, step limit", "color": "red"},
+    {"id": "stop", "shape": "icon", "icon": "gate", "x": 120, "y": 385, "w": 180, "h": 110, "label": "StepLimitError", "color": "red"},
+    {"id": "sum", "shape": "note", "x": 390, "y": 400, "w": 440, "h": 72, "label": "max_steps = 4", "color": "ink"}
   ],
-  "edges": [
-    {"id": "a", "from": "model", "to": "loop"},
-    {"id": "b", "from": "loop", "to": "calls"},
-    {"id": "c", "from": "calls", "to": "gate"}
-  ],
-  "caption": "A model that keeps retrying never ends the loop by itself. max_steps does."
+  "edges": [],
+  "steps": [
+    {"say": "max_steps is 4. Call 1 sends 1 message. The model asks for 9:00, which is taken.", "show": ["c1", "h1", "a1", "r1"]},
+    {"say": "Call 2 sends 3 messages. The model asks for exactly the same thing.", "show": ["c2", "h2", "a2", "r2"]},
+    {"say": "Call 3 sends 5 messages. Same request, same error. Nothing here will ever change its mind.", "show": ["c3", "h3", "a3", "r3"]},
+    {"say": "Call 4 is the last one allowed, and it sends 7 messages.", "show": ["c4", "h4", "a4"]},
+    {"say": "Nobody would read a result now, so the tool is not run. The id still gets an error.", "show": ["r4"], "highlight": ["r4"]},
+    {"say": "Then your code raises. You paid for 1 + 3 + 5 + 7 = 16 messages and booked nothing.", "show": ["stop"], "label": {"sum": "max_steps = 4\n4 calls sent 16 messages"}}
+  ]
 }
