@@ -1,35 +1,20 @@
 /* A clean, calm whiteboard. Only the visuals are hand-drawn. No shadows or gradients.
    The --sketch-* colors and the hand-drawn font come from scene.css; fallbacks keep pages usable. */
 :root {
-  --bg: var(--sketch-paper, #fcfcfa);
-  --fg: var(--sketch-ink, #1e1e1e);
-  --muted: #55595e;
-  --rule: #c9ccd0;
-  --code-bg: #f1f2f0;
-  --grid: var(--sketch-grid, #cdd1d4);
-  --blue: var(--sketch-blue, #0a6c94);
-  --green: var(--sketch-green, #1f7a3d);
-  --red: var(--sketch-red, #bf2a1f);
-  --orange: var(--sketch-orange, #a84f00);
-  --teal: var(--sketch-teal, #00756f);
-  --hand: Excalifont, "Helvetica Neue", Arial, sans-serif;
-  font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: var(--sketch-paper, #141516);
-    --fg: var(--sketch-ink, #e9e9e6);
-    --muted: #a9adb2;
-    --rule: #3a3d41;
-    --code-bg: #1d1f21;
-    --grid: var(--sketch-grid, #35383b);
-    --blue: var(--sketch-blue, #64c3ea);
-    --green: var(--sketch-green, #62d28c);
-    --red: var(--sketch-red, #ff8073);
-    --orange: var(--sketch-orange, #ffa25c);
-    --teal: var(--sketch-teal, #52cdc4);
-  }
+  --bg: var(--sketch-paper);
+  --fg: var(--sketch-ink);
+  --muted: light-dark(#55595e, #a7b1ab);
+  --rule: light-dark(#cfd2d4, #3d4744);
+  --code-bg: light-dark(#f3f4f1, #252c2a);
+  --blue: var(--sketch-blue);
+  --green: var(--sketch-green);
+  --red: var(--sketch-red);
+  --orange: var(--sketch-orange);
+  --teal: var(--sketch-teal);
+  --hand: Excalifont, "Comic Sans MS", cursive;
+  /* Uneven corners read as a line drawn by hand. */
+  --wobble: 14px 9px 16px 8px / 9px 15px 8px 16px;
+  font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
 }
 .flow-blue { --flow: var(--blue); }
 .flow-orange { --flow: var(--orange); }
@@ -138,8 +123,6 @@ summary { font-weight: 700; cursor: pointer; }
 .stop-state { display: block; color: var(--muted); font-size: 0.85em; }
 
 /* Map: one board */
-.board { background-image: radial-gradient(var(--grid) 1.2px, transparent 1.6px); background-size: 22px 22px; }
-.board .top { background: var(--bg); }
 .welcome { max-width: 68ch; }
 .button.big { font-size: 1.1rem; padding: 10px 22px; }
 .summary { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 6px; }
@@ -172,6 +155,11 @@ summary { font-weight: 700; cursor: pointer; }
 .warmup { color: var(--flow); }
 .track-label { display: block; color: var(--muted); font-weight: 400; font-size: 0.85em; }
 
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 32px 0; }
+.pager .next { margin-left: auto; }
+button[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+.row span.num { display: flex; align-items: center; justify-content: flex-end; }
+
 /* Exercise page */
 .path { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .path code { overflow-wrap: anywhere; min-width: 0; }
@@ -199,7 +187,50 @@ label.right .mark { color: var(--green); }
 label.wrong .mark { color: var(--red); }
 .hints li { margin-bottom: 8px; }
 
+/* The hand-drawn furniture */
+h1, h2, h3, .brand, .top nav, button, .button, .card-title, .side-track, .side-lesson, .stop, .terms dt, summary,
+.site-footer { font-family: var(--hand); font-weight: 400; }
+button, .button { border-radius: var(--wobble); padding: 8px 22px; font-size: 1rem; }
+button:hover:not(:disabled), .button:hover { transform: rotate(-0.6deg); }
+.top { max-width: 1248px; margin: 0 auto; border: 0; align-items: center; }
+.top::after { content: ""; flex-basis: 100%; border-top: 2px solid var(--fg); border-radius: 50%; height: 3px; opacity: 0.7; }
+.brand { font-size: 1.7rem; }
+.top nav { align-items: center; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline wavy; }
+.top nav button { padding: 3px 14px; font-size: 0.9rem; }
+.card, .code, .prose pre, .work pre, pre#run, .terms, .note, .question fieldset {
+  border: 2px solid var(--fg); border-radius: var(--wobble); }
+.card { border-color: var(--flow); }
+.prose pre, .work pre, pre#run { padding: 16px 22px; }
+.code { border-radius: 6px 14px 8px 12px; overflow: hidden; }
+.code pre { border: 0; border-radius: 0; padding-block: 0; }
+.terms, .note { padding: 4px 26px 8px; margin: 24px 0; background: none; }
+.terms h2 { margin-top: 14px; }
+.question fieldset { padding: 14px 22px; border-color: var(--rule); }
+.question legend { padding: 0 8px; }
+.predict { border-block: 2px dashed var(--fg); }
+.with-side { max-width: calc(250px + 56px + 72ch); margin: 0 auto; }
+
+/* A second, slightly off stroke, as Excalidraw draws boxes. */
+button, .button, .card { position: relative; }
+button::after, .button::after, .card::after { content: ""; position: absolute; inset: -3px -2px -2px -3px;
+  border: 1px solid var(--flow, var(--fg)); border-radius: 9px 15px 8px 14px / 15px 8px 14px 9px;
+  transform: rotate(0.25deg); pointer-events: none; opacity: 0.75; }
+button::after, .button::after { border-color: var(--fg); }
+.row .num::after { content: none; }
+
+/* Front page */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+.hero h1 { font-size: 2.7rem; }
+.hero .scene { margin: 0; }
+pre#run { font-size: 0.76em; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); }
+.site-footer { border-top: 2px dashed var(--rule); max-width: 1248px; margin: 0 auto; padding: 20px 24px 40px;
+  color: var(--muted); }
+
 @media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .hero h1 { font-size: 2.3rem; }
   :root { font-size: 17px; }
   h1 { font-size: 1.9rem; }
   main { padding: 20px 16px 64px; }

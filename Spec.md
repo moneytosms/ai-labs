@@ -240,7 +240,7 @@ Exercise and lesson arguments accept a full id or any unique part of one. Exit c
 
 ### Look
 
-The site is clean: a calm whiteboard with plenty of space, crisp readable type and very little chrome. The visuals are hand-drawn: every diagram, figure, animation and the course map uses the same Excalidraw-like sketch style. That contrast is the look. Page furniture (navigation, buttons, cards, headings, forms, code) is never sketchy.
+The site is clean: a calm whiteboard with plenty of space, crisp readable type and very little chrome. The visuals are hand-drawn: every diagram, figure, animation and the course map uses the same Excalidraw-like sketch style. That contrast is the look. Light mode is a whiteboard, dark mode a blackboard, with a toggle that follows the system until chosen. Page furniture is hand-drawn too, but lightly: headings and buttons in the hand font, wobbly outlines, no dot grid, shadows or gradients. Body text and code stay crisp.
 
 A lesson reads top to bottom as a simple rhythm: a few short paragraphs, a visual, something to do.
 
@@ -255,6 +255,8 @@ Motion explains or responds, never decorates: scenes play, strokes draw themselv
 | `/lesson/<id>` | new words, then theory with exercise cards placed inline, then the quiz |
 | `/exercise/<id>` | brief, file path, open in editor, check, hints one at a time; for review a line-numbered code view to mark findings; for design the text and grading |
 | `/review` | due questions |
+
+`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code and hints. Nothing runs there; "done" marks stay in the browser. No solutions.
 
 Nothing is locked: the map suggests an order and never blocks. Game feel stops at the map, completion states and the streak.
 

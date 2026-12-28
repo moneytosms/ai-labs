@@ -6,6 +6,8 @@ It is written for someone who can write basic Python (functions, lists, dictiona
 
 ![The course map: four stages of hand-drawn stops, one per lesson](docs/map.png)
 
+Read it online: <https://moneytosms.github.io/ai-labs/> (theory, diagrams and quizzes; code runs only on your machine).
+
 ## What a lesson is like
 
 Each lesson focuses on one idea and follows Spoke, a fictional chain of 40 bike repair shops. You read a short section, make a prediction before seeing the explanation, and step through hand-drawn diagrams. Exercises sit inline right where you need them: build, debug, review, or design. When you open one, `lab` copies its starter files into your workspace. You edit them in your own editor, run the check, and finish with a short quiz whose questions return later on a schedule.

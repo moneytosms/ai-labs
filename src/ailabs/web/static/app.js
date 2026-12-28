@@ -95,7 +95,7 @@ async function openExercise(id, box) {
 
 /* Lesson cards. A check needs files, so the card creates them on the first try. */
 for (const card of $$(".card[data-exercise]")) {
-  $("[data-check]", card).addEventListener("click", async () => {
+  $("[data-check]", card)?.addEventListener("click", async () => {
     if ($(".state", card).dataset.state === "Not started") {
       try {
         await api("/api/open", { id: card.dataset.exercise });
@@ -159,8 +159,17 @@ if (setup) {
   });
 }
 
-/* Exercise page. */
-const work = $("article.work");
+/* Hints, one at a time. */
+$("[data-hint]")?.addEventListener("click", (event) => {
+  const hidden = $$(".hints li[hidden]");
+  hidden[0].hidden = false;
+  hidden[0].focus();
+  event.currentTarget.textContent = "Show another hint";
+  event.currentTarget.hidden = hidden.length === 1;
+});
+
+/* Exercise page. The published site has no server behind it, so there is nothing to wire up. */
+const work = $("article.work:not(.static)");
 if (work) exercisePage(work);
 
 function exercisePage(work) {
@@ -200,14 +209,6 @@ function exercisePage(work) {
     busy = false;
   }
   $("[data-check]", work).addEventListener("click", runCheck);
-
-  $("[data-hint]")?.addEventListener("click", (event) => {
-    const hidden = $$(".hints li[hidden]");
-    hidden[0].hidden = false;
-    hidden[0].focus();
-    event.currentTarget.textContent = "Show another hint";
-    event.currentTarget.hidden = hidden.length === 1;
-  });
 
   const refresh = !opened ? null
     : work.dataset.kind === "review" ? reviewView(id)
