@@ -1,5 +1,6 @@
 """The gate: prove that content is well formed and every exercise really works."""
 
+import json
 import shutil
 import sys
 import tempfile
@@ -8,7 +9,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ailabs.checks import check
-from ailabs.course import EXERCISE_MARK, ContentError, Exercise, Lesson, load_course
+from ailabs.course import (
+    EXERCISE_MARK,
+    SCENE_MARK,
+    ContentError,
+    Exercise,
+    Lesson,
+    load_course,
+)
+from ailabs.scenes import load_scene, scene_problems
 
 MIN_QUIZ = 3
 THEORY_WORDS = (500, 1100)
@@ -40,6 +49,15 @@ def verify_lesson(lesson: Lesson) -> list[str]:
     placed = sorted(EXERCISE_MARK.findall(lesson.theory))
     if placed != sorted(ex.id.split("/")[-1] for ex in lesson.exercises):
         problems.append(f"theory.md must place every exercise exactly once, found {placed}")
+    scenes = SCENE_MARK.findall(lesson.theory)
+    if not scenes:
+        problems.append("theory.md needs at least one [[scene: name]]")
+    for name in scenes:
+        try:
+            found = scene_problems(load_scene(lesson.path, name))
+        except (OSError, json.JSONDecodeError) as e:
+            found = [str(e)]
+        problems += [f"scene {name}: {p}" for p in found]
     return [f"{lesson.id}: {p}" for p in problems]
 
 
