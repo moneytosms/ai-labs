@@ -1,0 +1,74 @@
+title = "An agent is a loop with tools and limits"
+summary = "Let a model act through your code, and keep your code in charge."
+minutes = 60
+objectives = [
+    "Write a tool-calling loop that answers every tool call exactly once",
+    "Turn bad arguments and failing tools into results the model can recover from",
+    "Find the unsafe assumptions in an AI-written agent",
+]
+sources = [
+    "https://developers.openai.com/api/docs/guides/function-calling",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+    "https://www.anthropic.com/engineering/building-effective-agents",
+]
+
+[[quiz]]
+id = "who-runs"
+prompt = "A model reply contains a tool call for book_repair. What has happened so far?"
+options = [
+    "The model has booked the repair on its provider's servers",
+    "Nothing: the model has only asked, and your code decides whether to run it",
+    "The HTTP client has run the function automatically",
+]
+answer = 1
+why = "A tool call is structured text: a name and some arguments. Nothing happens until your code runs a function. That gap is where you validate, authorize and refuse."
+
+[[quiz]]
+id = "two-calls"
+prompt = "One reply holds two tool calls and the second one fails. What do you send back?"
+options = [
+    "Only the successful result, so the model is not confused",
+    "Nothing: raise, and restart the conversation",
+    "Two results, one per call id, the second saying what went wrong",
+]
+answer = 2
+why = "Every call id needs its own result. A missing one usually gets the next request rejected, and an error result lets the model correct itself."
+
+[[quiz]]
+id = "retry-write"
+prompt = "A booking request times out and your code sends it again. What makes that safe?"
+options = [
+    "The server recognises a repeated idempotency key and books only once",
+    "A longer timeout",
+    "Telling the model in the system prompt not to book twice",
+]
+answer = 0
+why = "A timeout does not say whether the server did the work. A longer timeout makes this rarer, not safe, and a prompt cannot see your retry at all."
+
+[[quiz]]
+id = "step-limit"
+prompt = "What does a maximum number of steps protect you from?"
+options = [
+    "Wrong answers",
+    "A model that keeps asking for tools, spending money and repeating actions",
+    "Invalid JSON arguments",
+]
+answer = 1
+why = "The loop ends only when the model stops asking. A limit is the one stop that does not depend on the model behaving."
+
+[[exercise]]
+slug = "build-loop"
+kind = "build"
+title = "Write the tool loop"
+minutes = 25
+hints = [
+    "One turn is: call the model, append its message, then either return the text or handle each entry in tool_calls. Do that at most max_steps times.",
+    "Put the work for one call in a helper that always returns a string. Everything that can go wrong there (unknown name, bad JSON, the tool raising) returns a string too.",
+    "for step in range(max_steps): after appending the reply, return if it has no tool_calls. Otherwise append one tool message per call. On the last step the message content is an error saying the limit was reached, and the tool is not run. After the loop, raise StepLimitError.",
+]
+
+[[exercise]]
+slug = "review-agent"
+kind = "review"
+title = "Review an AI-written booking agent"
+minutes = 20

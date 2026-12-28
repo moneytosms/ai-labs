@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" font-family="sans-serif" font-size="15" role="img" aria-label="Agent loop">
+  <g fill="none" stroke="#7d848f" stroke-width="2">
+    <rect x="20" y="70" width="120" height="60" rx="8"/>
+    <rect x="310" y="70" width="140" height="60" rx="8"/>
+    <path d="M140 85 H302"/><path d="M294 80 L304 85 L294 90"/>
+    <path d="M310 115 H148"/><path d="M156 110 L146 115 L156 120"/>
+    <path d="M80 130 V180 H198"/><path d="M190 175 L200 180 L190 185"/>
+  </g>
+  <g fill="#7d848f" text-anchor="middle">
+    <text x="80" y="105">model</text>
+    <text x="380" y="105">your code</text>
+    <text x="225" y="73">tool calls</text>
+    <text x="225" y="138">one result per id</text>
+    <text x="300" y="185">text answer: stop</text>
+    <text x="280" y="30">repeat, at most max_steps times</text>
+  </g>
+</svg>

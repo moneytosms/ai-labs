@@ -1,0 +1,34 @@
+[[flaw]]
+file = "booking_agent.py"
+start = 42
+end = 42
+title = "The model sets the price"
+why = "price_cents is text the model wrote, so a persuasive customer or a hallucination decides what is charged. Look the price up from the service on the server."
+
+[[flaw]]
+file = "booking_agent.py"
+start = 44
+end = 50
+title = "A retry can book twice"
+why = "A timeout does not mean the booking failed. Without an Idempotency-Key that stays the same across attempts, a slow server books, and charges, up to three times."
+
+[[flaw]]
+file = "booking_agent.py"
+start = 64
+end = 71
+title = "Every customer shares one history"
+why = "The module-level list is sent to the model for whoever is talking, so one customer can be told about another's bookings. It also grows forever."
+
+[[flaw]]
+file = "booking_agent.py"
+start = 73
+end = 74
+title = "No step limit"
+why = "The loop ends only if the model stops asking for tools. A model stuck retrying spends money and repeats actions until something else kills it."
+
+[[flaw]]
+file = "booking_agent.py"
+start = 83
+end = 84
+title = "Failures are reported as success"
+why = "A failed booking or bad arguments come back as ok, so the model tells the customer they are booked. Send the error back as the result."
