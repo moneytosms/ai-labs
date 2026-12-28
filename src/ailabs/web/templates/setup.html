@@ -1,23 +1,60 @@
 {% extends "base.html" %}
 {% block title %}Setup · AI Labs{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/fonts.css">
+  <link rel="stylesheet" href="/static/whiteboard.css">
+  <link rel="stylesheet" href="/static/pages.css">
+{% endblock %}
+{% block body %} class="lesson-page page-setup"{% endblock %}
+{% macro frame() -%}
+<svg class="choice-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <path class="frame-line" d="M2.4 3.1 C34 1.9, 66 2.6, 97.6 2.2 C98.4 36, 97.2 66, 97.9 97.4 C66 98.3, 34 97.6, 2.1 97.9 C1.6 66, 2.8 34, 2.4 3.1" vector-effect="non-scaling-stroke"/>
+</svg>
+{%- endmacro %}
 {% block main %}
-<article class="article-card narrow-page">
-  <div class="prose">
-    <h1>Your workspace</h1>
-    <p>A git repo of your own. Your work and progress live there. Everything in the repo you choose is committed automatically.</p>
-    {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% elif current %}<p>Now using <code>{{ current }}</code>.</p>{% endif %}
-    <form id="setup">
-      <fieldset>
-        <legend>Start</legend>
-        <label><input type="radio" name="mode" value="new" checked> <span>Start fresh</span></label>
-        <label><input type="radio" name="mode" value="existing"> <span>Use an existing repo</span></label>
-      </fieldset>
-      <p id="source-row" hidden><label for="source">Repo URL or path</label><input type="text" id="source" name="source" autocomplete="off" spellcheck="false"></p>
-      <p><label for="path">Workspace folder</label><input type="text" id="path" name="path" value="{{ default }}" autocomplete="off" spellcheck="false"></p>
-      <p class="hint">If the repo is already a folder on this machine, it is used where it is.</p>
-      <button class="primary">Save</button>
+<article class="page-col">
+  <header class="page-head">
+    <h1>{{ "Your workspace"|brush(0) }}</h1>
+    <p class="lead">A git repo of your own. Your work and progress live there, and everything in the repo you choose is committed automatically.</p>
+  </header>
+
+  {% if problem %}<p class="notice" role="alert">{{ problem }}</p>{% elif current %}<p class="now-using">Now using <code>{{ current }}</code>.</p>{% endif %}
+
+  <form id="setup" class="setup-form">
+    <fieldset class="choices">
+      <legend class="choices-legend">Start with</legend>
+
+      <div class="choice choice-new">
+        {{ frame() }}
+        <div class="choice-body">
+          <label class="choice-title"><input type="radio" name="mode" value="new" checked> <span>Start fresh</span></label>
+          <p class="choice-text">Make a new workspace folder with its own empty git repo.</p>
+        </div>
+      </div>
+
+      <div class="choice choice-existing">
+        {{ frame() }}
+        <div class="choice-body">
+          <label class="choice-title"><input type="radio" name="mode" value="existing"> <span>Use an existing repo</span></label>
+          <p class="choice-text">Clone a repo by URL, or point at a repo that is already a folder on this machine.</p>
+          <p id="source-row" class="choice-field" hidden>
+            <label for="source">Repo URL or path</label>
+            <input type="text" id="source" name="source" autocomplete="off" spellcheck="false">
+          </p>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="path">Workspace folder</label>
+      <input type="text" id="path" name="path" value="{{ default }}" autocomplete="off" spellcheck="false">
+      <span class="hint">If the repo is already a folder on this machine, it is used where it is.</span>
       <div class="result" role="status"></div>
-    </form>
-  </div>
+    </div>
+
+    <div class="setup-actions">
+      <button class="primary">Save</button>
+    </div>
+  </form>
 </article>
 {% endblock %}

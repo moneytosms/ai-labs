@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import socket
 import tomllib
@@ -446,6 +447,30 @@ def test_quiz_answers_are_recorded_and_explained(client, ws):
     assert post(client, "/api/quiz", id=f"{LESSON}#q1", answer=1).json()["correct"]
     assert [e["passed"] for e in events(ws, "quiz")] == [False, True]
     assert "No questions due" in client.get("/review").text
+
+
+def test_review_counts_questions_due(client, ws):
+    post(client, "/api/quiz", id=f"{LESSON}#q1", answer=0)
+    assert '<strong class="count">1</strong> question due' in client.get("/review").text
+
+
+# Fonts
+
+
+def test_pages_load_fonts_from_this_server(client, ws):
+    for url in ("/setup", "/review", f"/lesson/{LESSON}"):
+        text = client.get(url).text
+        assert "/static/fonts.css" in text, url
+        assert "fonts.googleapis.com" not in text and "fonts.gstatic.com" not in text, url
+
+
+def test_self_hosted_font_files_exist():
+    static = server.HERE / "static"
+    css = (static / "fonts.css").read_text()
+    urls = re.findall(r'url\("([^"]+)"\)', css)
+    assert len(urls) == 6 and "http" not in css
+    for url in urls:
+        assert (static / url).is_file(), url
 
 
 # Review exercises
