@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block body %} class="board"{% endblock %}
+
+{% block main %}
+<script type="module" src="/static/sketched.js"></script>
+<section class="welcome">
+  {% if not map.boards %}
+  <h1>Map</h1>
+  <p>No lessons yet.</p>
+  {% elif map.new %}
+  <h1>Welcome. Start here.</h1>
+  <p class="lead">You need basic Python. Everything else is explained as you go: {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }}, {{ map.stages }} {{ "stage" if map.stages == 1 else "stages" }}, about {{ map.hours }} {{ "hour" if map.hours == 1 else "hours" }}.</p>
+  {% if map.next %}
+  <p class="actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Start the first exercise</a> <a href="/lesson/{{ map.here }}">or read the lesson first</a></p>
+  <p class="hint">{{ map.next.title }}, {{ map.next.minutes }} minutes.</p>
+  {% endif %}
+  {% else %}
+  <h1>Your path</h1>
+  <p class="lead">{{ map.done }} of {{ map.lessons }} {{ "lesson" if map.lessons == 1 else "lessons" }} passed.</p>
+  {% if map.next %}
+  <p class="actions"><a class="button primary big" href="/exercise/{{ map.next.id }}">Continue</a> <span>{{ map.next.title }} ({{ map.next.minutes }} min)</span></p>
+  {% else %}
+  <p>Every exercise is passed.</p>
+  {% endif %}
+  <p class="summary">
+    <span>Streak: <strong>{{ streak }}</strong> {{ "day" if streak == 1 else "days" }}</span>
+    <span>{% if due %}<a href="/review">{{ due }} {{ "question" if due == 1 else "questions" }} due</a>{% else %}No questions due{% endif %}</span>
+  </p>
+  {% endif %}
+</section>
+
+{% for size, board in map.boards.items() %}
+<svg class="map {{ size }}" viewBox="0 0 {{ board.width }} {{ board.height }}" role="group" aria-label="Course map">
+  {% for stage in board.stages %}
+  <g class="flow-{{ stage.color }}">
+    <text class="stage" x="{{ stage.x }}" y="{{ stage.y - 24 }}">Stage {{ stage.number }}</text>
+    <text class="stage-title" x="{{ stage.x }}" y="{{ stage.y + 4 }}">{% for part in stage.title %}<tspan x="{{ stage.x }}" {% if not loop.first %}dy="26"{% endif %}>{{ part }}</tspan>{% endfor %}</text>
+    <text class="stage-summary" x="{{ stage.x }}" y="{{ stage.y + 6 + 26 * stage.title|length }}">{% for part in stage.summary %}<tspan x="{{ stage.x }}" {% if not loop.first %}dy="20"{% endif %}>{{ part }}</tspan>{% endfor %}</text>
+    {% for d in stage.arrows %}<path class="arrow draw" pathLength="1" d="{{ d }}"/>{% endfor %}
+    {% for n in stage.stops %}
+    {% set here = n.id == map.here %}
+    <a class="node{% if n.done %} done{% endif %}" href="/lesson/{{ n.id }}" aria-label="Lesson {{ n.number }}: {{ n.title }}{% if n.done %}, passed{% endif %}{% if here %}, {{ "start here" if map.new else "you are here" }}{% endif %}">
+      <g data-sketch="ellipse" data-x="{{ n.x - 50 }}" data-y="{{ n.y - 50 }}" data-w="100" data-h="100" data-color="{{ stage.color }}" data-seed="{{ n.seed }}" {% if n.done %}data-fill{% endif %}>
+        <ellipse class="plain" cx="{{ n.x }}" cy="{{ n.y }}" rx="50" ry="50"/>
+      </g>
+      <g class="art" aria-hidden="true" data-art="{{ n.art|tojson|forceescape }}" data-x="{{ n.x - 36 }}" data-y="{{ n.y - 36 }}" data-color="{{ stage.color }}">
+        <g transform="translate({{ n.x - 33 }} {{ n.y - 33 }}) scale(0.66)">
+          {% for p in n.art %}<path class="plain-art{% if p.fill %} fill{% endif %}" d="{{ p.d }}"/>{% endfor %}
+        </g>
+      </g>
+      <text class="label" x="{{ n.tx }}" y="{{ n.ty }}">{% for part in n.label %}<tspan x="{{ n.tx }}" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}<tspan class="track-label" x="{{ n.tx }}" dy="19">{{ n.track }}</tspan>{% if n.done %}<tspan class="passed" x="{{ n.tx }}" dy="20">✓ Passed</tspan>{% endif %}</text>
+      {% if here %}
+      {% set nx = n.x - 68 if size == "wide" else n.x - 50 %}
+      <g data-sketch="note" data-x="{{ nx }}" data-y="{{ n.y - 88 }}" data-w="136" data-h="30" data-color="orange" data-seed="7">
+        <rect class="plain note" x="{{ nx }}" y="{{ n.y - 88 }}" width="136" height="30" rx="3"/>
+      </g>
+      <text class="here" x="{{ nx + 68 }}" y="{{ n.y - 67 }}">{{ "Start here" if map.new else "You are here" }}</text>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </g>
+  {% endfor %}
+</svg>
+{% endfor %}
+{% endblock %}
