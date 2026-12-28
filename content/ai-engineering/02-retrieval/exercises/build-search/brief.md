@@ -2,8 +2,6 @@
 
 Your warm-up counted shared words. `search.py` does exactly that, and everything around it is written: reading the chunks, sorting by score, dropping zeros. You rewrite one function, `score`.
 
-[[scene: search]]
-
 Press Check first. Three tests pass and two fail:
 
 - **A rare word should count for more.** "derailleur" in one chunk says more than "bolt" in most of them.

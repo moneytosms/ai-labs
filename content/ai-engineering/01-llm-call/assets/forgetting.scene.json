@@ -1,157 +1,124 @@
 {
-  "title": "A model forgets unless you resend the history",
+  "title": "The same question, sent without and with the history",
   "width": 880,
-  "height": 500,
+  "height": 540,
   "nodes": [
     {
-      "id": "rider",
-      "shape": "icon",
+      "id": "alone",
+      "shape": "frame",
       "x": 20,
-      "y": 40,
-      "w": 160,
-      "h": 150,
-      "label": "Customer",
-      "color": "blue",
-      "icon": "customer"
+      "y": 20,
+      "w": 410,
+      "h": 500,
+      "label": "Question alone",
+      "color": "ink"
     },
     {
-      "id": "app",
-      "shape": "icon",
-      "x": 340,
-      "y": 40,
-      "w": 200,
-      "h": 150,
-      "label": "Spoke's app",
-      "color": "ink",
-      "icon": "laptop"
+      "id": "whole",
+      "shape": "frame",
+      "x": 450,
+      "y": 20,
+      "w": 410,
+      "h": 500,
+      "label": "With the history",
+      "color": "green"
     },
     {
-      "id": "model",
+      "id": "q1",
+      "shape": "document",
+      "x": 35,
+      "y": 70,
+      "w": 380,
+      "h": 160,
+      "label": "messages:\n user: Which pads do I need?",
+      "color": "blue"
+    },
+    {
+      "id": "q2",
+      "shape": "document",
+      "x": 465,
+      "y": 70,
+      "w": 380,
+      "h": 160,
+      "label": "messages:\n user: My Metro E3 brake squeals.\n assistant: Check the pads.\n user: Which pads do I need?",
+      "color": "blue"
+    },
+    {
+      "id": "m1",
       "shape": "icon",
-      "x": 690,
-      "y": 40,
+      "x": 140,
+      "y": 270,
       "w": 170,
-      "h": 150,
-      "label": "Model",
+      "h": 130,
+      "label": "sees 1 message",
       "color": "orange",
       "icon": "goldfish"
     },
     {
-      "id": "history",
+      "id": "m2",
       "shape": "icon",
-      "x": 310,
-      "y": 320,
-      "w": 260,
-      "h": 170,
-      "label": "history: empty",
-      "color": "teal",
-      "icon": "pages-stack"
+      "x": 570,
+      "y": 270,
+      "w": 170,
+      "h": 130,
+      "label": "sees 3 messages",
+      "color": "orange",
+      "icon": "goldfish"
+    },
+    {
+      "id": "a1",
+      "shape": "document",
+      "x": 35,
+      "y": 440,
+      "w": 380,
+      "h": 60,
+      "label": "\"Which bike do you have?\"",
+      "color": "red"
+    },
+    {
+      "id": "a2",
+      "shape": "document",
+      "x": 465,
+      "y": 440,
+      "w": 380,
+      "h": 60,
+      "label": "\"The E3 takes resin pads.\"",
+      "color": "green"
     }
   ],
   "edges": [
     {
-      "id": "says",
-      "from": "rider",
-      "to": "app",
+      "id": "s1",
+      "from": "q1",
+      "to": "m1",
       "label": "",
       "bend": 0,
       "dashed": false
     },
     {
-      "id": "ask",
-      "from": "app",
-      "to": "model",
-      "label": "request",
-      "bend": 60,
+      "id": "r1",
+      "from": "m1",
+      "to": "a1",
+      "label": "",
+      "bend": 0,
       "dashed": false
     },
     {
-      "id": "reply",
-      "from": "model",
-      "to": "app",
-      "label": "reply",
-      "bend": 60,
-      "dashed": true
+      "id": "s2",
+      "from": "q2",
+      "to": "m2",
+      "label": "",
+      "bend": 0,
+      "dashed": false
     },
     {
-      "id": "load",
-      "from": "history",
-      "to": "app",
-      "label": "resend all",
+      "id": "r2",
+      "from": "m2",
+      "to": "a2",
+      "label": "",
       "bend": 0,
       "dashed": false
     }
   ],
-  "steps": [
-    {
-      "say": "A customer names their bike. The app sends that one message.",
-      "show": [
-        "says",
-        "ask"
-      ],
-      "flow": [
-        "says",
-        "ask"
-      ],
-      "label": {
-        "rider": "I ride an E3"
-      }
-    },
-    {
-      "say": "The model answers, and keeps nothing about it.",
-      "show": [
-        "reply"
-      ],
-      "flow": [
-        "reply"
-      ],
-      "label": {
-        "model": "keeps nothing"
-      }
-    },
-    {
-      "say": "Next message goes alone. The model has never heard of the bike.",
-      "flow": [
-        "says",
-        "ask",
-        "reply"
-      ],
-      "highlight": [
-        "model"
-      ],
-      "label": {
-        "rider": "Which pads?",
-        "model": "Which bike?"
-      }
-    },
-    {
-      "say": "So the app keeps the conversation itself.",
-      "highlight": [
-        "history"
-      ],
-      "label": {
-        "history": "I ride an E3\n+ reply 1",
-        "model": "Model"
-      }
-    },
-    {
-      "say": "Every request now carries the whole history plus the new question.",
-      "show": [
-        "load"
-      ],
-      "flow": [
-        "load",
-        "ask"
-      ]
-    },
-    {
-      "say": "The model sees the bike and answers. You pay for every resent word again.",
-      "flow": [
-        "reply"
-      ],
-      "label": {
-        "model": "E3: resin pads"
-      }
-    }
-  ]
+  "caption": "The model reads only what is in this one request. It answers from the history because your program sent it again, not because it remembers."
 }

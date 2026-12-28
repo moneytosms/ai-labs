@@ -2,8 +2,6 @@
 
 `chat.py` already talks to the model. It also forgets everything after each message, which is Spoke's complaint. Teach it to remember.
 
-[[scene: turn]]
-
 `Conversation` is a small class. `self.messages` is the history and `self.usage` counts tokens. Both are set up for you, and so is the request. You change `send`.
 
 Press Check before you change anything. Some tests already pass. Then take the failing ones in this order:

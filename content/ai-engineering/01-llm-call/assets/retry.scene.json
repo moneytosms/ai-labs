@@ -1,158 +1,208 @@
 {
-  "title": "A rate limit, and waiting as long as the server says",
+  "title": "Four ways a failed request can go",
   "width": 880,
-  "height": 500,
+  "height": 510,
   "nodes": [
     {
-      "id": "shops",
+      "id": "w1",
       "shape": "icon",
       "x": 20,
-      "y": 50,
+      "y": 10,
       "w": 180,
-      "h": 150,
-      "label": "40 shops",
-      "color": "blue",
-      "icon": "crowd"
+      "h": 110,
+      "label": "at once",
+      "color": "red",
+      "icon": "fire"
     },
     {
-      "id": "app",
+      "id": "a10",
+      "shape": "box",
+      "x": 220,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "0 s\n429",
+      "color": "orange"
+    },
+    {
+      "id": "a11",
+      "shape": "box",
+      "x": 382,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "0 s\n429",
+      "color": "orange"
+    },
+    {
+      "id": "a12",
+      "shape": "box",
+      "x": 544,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "0 s\n429",
+      "color": "orange"
+    },
+    {
+      "id": "a13",
+      "shape": "box",
+      "x": 706,
+      "y": 20,
+      "w": 150,
+      "h": 90,
+      "label": "gives up",
+      "color": "red"
+    },
+    {
+      "id": "w2",
       "shape": "icon",
-      "x": 300,
-      "y": 50,
+      "x": 20,
+      "y": 135,
       "w": 180,
-      "h": 150,
-      "label": "Your code",
-      "color": "ink",
-      "icon": "laptop"
-    },
-    {
-      "id": "server",
-      "shape": "icon",
-      "x": 660,
-      "y": 40,
-      "w": 200,
-      "h": 170,
-      "label": "Model server",
-      "color": "teal",
-      "icon": "server"
-    },
-    {
-      "id": "clock",
-      "shape": "icon",
-      "x": 290,
-      "y": 320,
-      "w": 200,
-      "h": 150,
-      "label": "wait 30 s",
-      "color": "orange",
+      "h": 110,
+      "label": "as told",
+      "color": "green",
       "icon": "stopwatch"
+    },
+    {
+      "id": "a20",
+      "shape": "box",
+      "x": 220,
+      "y": 145,
+      "w": 150,
+      "h": 90,
+      "label": "0 s: 429\nwait 30",
+      "color": "orange"
+    },
+    {
+      "id": "a21",
+      "shape": "box",
+      "x": 382,
+      "y": 145,
+      "w": 150,
+      "h": 90,
+      "label": "30 s: 200\nreply",
+      "color": "green"
+    },
+    {
+      "id": "w3",
+      "shape": "icon",
+      "x": 20,
+      "y": 260,
+      "w": 180,
+      "h": 110,
+      "label": "no header",
+      "color": "teal",
+      "icon": "hourglass"
+    },
+    {
+      "id": "a30",
+      "shape": "box",
+      "x": 220,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "0 s: 503\nwait 1",
+      "color": "orange"
+    },
+    {
+      "id": "a31",
+      "shape": "box",
+      "x": 382,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "1 s: 503\nwait 2",
+      "color": "orange"
+    },
+    {
+      "id": "a32",
+      "shape": "box",
+      "x": 544,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "3 s: 503\nwait 4",
+      "color": "orange"
+    },
+    {
+      "id": "a33",
+      "shape": "box",
+      "x": 706,
+      "y": 270,
+      "w": 150,
+      "h": 90,
+      "label": "7 s: 503\nraise",
+      "color": "red"
+    },
+    {
+      "id": "w4",
+      "shape": "icon",
+      "x": 20,
+      "y": 385,
+      "w": 180,
+      "h": 110,
+      "label": "bad body",
+      "color": "red",
+      "icon": "bug"
+    },
+    {
+      "id": "a40",
+      "shape": "box",
+      "x": 220,
+      "y": 395,
+      "w": 150,
+      "h": 90,
+      "label": "0 s: 400\nraise now",
+      "color": "red"
     }
   ],
-  "edges": [
-    {
-      "id": "asks",
-      "from": "shops",
-      "to": "app",
-      "label": "",
-      "bend": 0,
-      "dashed": false
-    },
-    {
-      "id": "send",
-      "from": "app",
-      "to": "server",
-      "label": "request",
-      "bend": 60,
-      "dashed": false
-    },
-    {
-      "id": "back",
-      "from": "server",
-      "to": "app",
-      "label": "response",
-      "bend": 60,
-      "dashed": true
-    },
-    {
-      "id": "pause",
-      "from": "app",
-      "to": "clock",
-      "label": "",
-      "bend": 0,
-      "dashed": false
-    }
-  ],
+  "edges": [],
   "steps": [
     {
-      "say": "Forty shops are asking at once. Your code sends one more request.",
+      "say": "Retry at once after a 429 and every try fails within the same second. Nothing changed.",
       "show": [
-        "asks",
-        "send"
-      ],
-      "flow": [
-        "asks",
-        "send"
+        "w1",
+        "a10",
+        "a11",
+        "a12",
+        "a13"
       ]
     },
     {
-      "say": "The server refuses: 429, with Retry-After: 30.",
+      "say": "The server said Retry-After: 30. Wait that long and the second try succeeds.",
       "show": [
-        "back"
-      ],
-      "flow": [
-        "back"
-      ],
-      "label": {
-        "server": "429, wait 30"
-      }
-    },
-    {
-      "say": "Retrying at once fails again, and can use up more of the limit.",
-      "flow": [
-        "send",
-        "back"
+        "w2",
+        "a20",
+        "a21"
       ],
       "highlight": [
-        "server"
-      ],
-      "label": {
-        "server": "429 again"
-      }
-    },
-    {
-      "say": "Instead, wait the 30 seconds the server asked for.",
-      "show": [
-        "clock",
-        "pause"
-      ],
-      "highlight": [
-        "clock"
-      ],
-      "flow": [
-        "pause"
+        "a21"
       ]
     },
     {
-      "say": "The same request now works.",
-      "flow": [
-        "send",
-        "back"
+      "say": "No Retry-After: wait 1, 2, then 4 seconds. After the fourth try, raise an error.",
+      "show": [
+        "w3",
+        "a30",
+        "a31",
+        "a32",
+        "a33"
       ],
-      "label": {
-        "server": "200 OK",
-        "app": "got reply",
-        "clock": "waited"
-      }
+      "highlight": [
+        "a33"
+      ]
     },
     {
-      "say": "If every allowed attempt is refused, stop and raise an error.",
-      "highlight": [
-        "app"
+      "say": "A 400 means the request itself is wrong. Waiting cannot help, so raise at once.",
+      "show": [
+        "w4",
+        "a40"
       ],
-      "label": {
-        "server": "429",
-        "app": "raise error"
-      }
+      "highlight": [
+        "a40"
+      ]
     }
   ]
 }

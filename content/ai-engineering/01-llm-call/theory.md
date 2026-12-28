@@ -34,15 +34,13 @@ So the memory has to live in your program. You keep a list of messages, the **hi
 
 ## More in the reply
 
-The reply is more than text:
+The reply is more than text. Follow one conversation through, including a reply that goes wrong:
 
-[[scene: request]]
+[[scene: call]]
 
 `temperature` you have met: low for steady answers, higher for varied ones. `max_tokens` is the longest reply you will accept. OpenAI's newer name for it is `max_completion_tokens`. Many other servers still use the old one, as this lesson does.
 
-`finish_reason` says why the model stopped. It matters because a reply that was cut off still looks like a normal reply.
-
-[[scene: finish]]
+`finish_reason` says why the model stopped. `stop` means it was done. `length` means it hit `max_tokens`. It matters because a cut-off reply still looks like a normal one.
 
 ## You pay for the history
 
@@ -58,9 +56,7 @@ Now put memory, counting and the cut-off check together. You start from code tha
 
 ## When the call fails
 
-Sooner or later the server says no. The status code tells you whether asking again can help.
-
-[[scene: failures]]
+Sooner or later the server says no. The status code tells you whether asking again can help. `429` (too many requests) and `500`, `502`, `503`, `504` (server trouble) may work later. `400`, `401` and `404` are about what you sent, so they fail the same way again.
 
 Trying again is called a **retry**. The server may include a `Retry-After` header: how long to wait, as a number of seconds or a date. Without it, a good habit is to wait 1 second, then 2, then 4. This doubling is called **backoff**. Real systems also add a little randomness, so 40 shops do not all return at the same instant.
 

@@ -4,8 +4,6 @@ Some values are in Spoke's manuals, yet search never finds them: they are not in
 
 `chunk_words(text, size, overlap)` cuts a text into pieces of `size` words. Each piece begins with the last `overlap` words of the one before. `overlap` is always smaller than `size`.
 
-[[scene: windows]]
-
 So `chunk_words("a b c d e f g h i", 4, 1)` returns:
 
 ```python

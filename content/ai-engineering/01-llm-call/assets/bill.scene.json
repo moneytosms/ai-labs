@@ -1,14 +1,24 @@
 {
-  "title": "Resending history fills the context window and grows the bill",
+  "title": "The same chat at turn 1, 10, 20 and 41",
   "width": 880,
-  "height": 390,
+  "height": 560,
   "nodes": [
     {
-      "id": "h1",
+      "id": "window",
+      "shape": "text",
+      "x": 175,
+      "y": 15,
+      "w": 420,
+      "h": 50,
+      "label": "window: 4,000 tokens",
+      "color": "ink"
+    },
+    {
+      "id": "t1",
       "shape": "text",
       "x": 20,
-      "y": 45,
-      "w": 150,
+      "y": 100,
+      "w": 130,
       "h": 50,
       "label": "turn 1",
       "color": "ink"
@@ -16,84 +26,116 @@
     {
       "id": "m1",
       "shape": "meter",
-      "x": 190,
-      "y": 45,
+      "x": 175,
+      "y": 100,
       "w": 420,
       "h": 50,
-      "label": "5% full",
+      "label": "sends 20",
       "color": "green",
-      "value": 0.05
+      "value": 0.005
     },
     {
       "id": "c1",
       "shape": "icon",
-      "x": 650,
-      "y": 20,
-      "w": 210,
+      "x": 620,
+      "y": 80,
+      "w": 240,
       "h": 100,
-      "label": "small bill",
+      "label": "paid: 20",
       "color": "green",
       "icon": "coins"
     },
     {
-      "id": "h2",
+      "id": "t2",
       "shape": "text",
       "x": 20,
-      "y": 175,
-      "w": 150,
+      "y": 215,
+      "w": 130,
       "h": 50,
-      "label": "turn 20",
+      "label": "turn 10",
       "color": "ink"
     },
     {
       "id": "m2",
       "shape": "meter",
-      "x": 190,
-      "y": 175,
+      "x": 175,
+      "y": 215,
       "w": 420,
       "h": 50,
-      "label": "60% full",
+      "label": "sends 920",
       "color": "orange",
-      "value": 0.6
+      "value": 0.23
     },
     {
       "id": "c2",
       "shape": "icon",
-      "x": 650,
-      "y": 150,
-      "w": 210,
+      "x": 620,
+      "y": 195,
+      "w": 240,
       "h": 100,
-      "label": "bigger bill",
+      "label": "paid: 4,700",
       "color": "orange",
-      "icon": "wallet"
+      "icon": "coins"
     },
     {
-      "id": "h3",
+      "id": "t3",
       "shape": "text",
       "x": 20,
-      "y": 305,
-      "w": 150,
+      "y": 330,
+      "w": 130,
       "h": 50,
-      "label": "turn 40",
+      "label": "turn 20",
       "color": "ink"
     },
     {
       "id": "m3",
       "shape": "meter",
-      "x": 190,
-      "y": 305,
+      "x": 175,
+      "y": 330,
       "w": 420,
       "h": 50,
-      "label": "does not fit",
-      "color": "red",
-      "value": 1.0
+      "label": "sends 1,920",
+      "color": "orange",
+      "value": 0.48
     },
     {
       "id": "c3",
       "shape": "icon",
-      "x": 650,
-      "y": 280,
-      "w": 210,
+      "x": 620,
+      "y": 310,
+      "w": 240,
+      "h": 100,
+      "label": "paid: 19,400",
+      "color": "orange",
+      "icon": "wallet"
+    },
+    {
+      "id": "t4",
+      "shape": "text",
+      "x": 20,
+      "y": 445,
+      "w": 130,
+      "h": 50,
+      "label": "turn 41",
+      "color": "ink"
+    },
+    {
+      "id": "m4",
+      "shape": "meter",
+      "x": 175,
+      "y": 445,
+      "w": 420,
+      "h": 50,
+      "label": "4,020: too big",
+      "color": "red",
+      "value": 1.0
+    },
+    {
+      "id": "c4",
+      "shape": "icon",
+      "x": 620,
+      "y": 425,
+      "w": 240,
       "h": 100,
       "label": "400 error",
       "color": "red",
@@ -101,5 +143,44 @@
     }
   ],
   "edges": [],
-  "caption": "Each turn resends all earlier ones, so every request is bigger than the last until it no longer fits. The numbers are only an example."
+  "steps": [
+    {
+      "say": "Say each turn adds a 20-token question and an 80-token reply. Turn 1 sends 20 tokens.",
+      "show": [
+        "t1",
+        "m1",
+        "c1"
+      ]
+    },
+    {
+      "say": "Turn 10 resends nine turns: 920 tokens. The ten requests add up to 4,700.",
+      "show": [
+        "t2",
+        "m2",
+        "c2"
+      ]
+    },
+    {
+      "say": "Turn 20 sends 1,920, and the total is 19,400: twice the turns, about four times the cost.",
+      "show": [
+        "t3",
+        "m3",
+        "c3"
+      ],
+      "highlight": [
+        "c3"
+      ]
+    },
+    {
+      "say": "At turn 41 the request is 4,020 tokens. A 4,000-token window refuses it.",
+      "show": [
+        "t4",
+        "m4",
+        "c4"
+      ],
+      "highlight": [
+        "window"
+      ]
+    }
+  ]
 }

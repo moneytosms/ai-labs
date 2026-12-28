@@ -1,7 +1,5 @@
 A Spoke mechanic asks "what torque for the stem faceplate on the Metro E3?" (Torque is how hard to tighten a bolt, measured in Nm.) The assistant answers "8 Nm" without hesitating. That figure belongs to a different bike, and on the E3 it could crack the handlebar.
 
-[[scene: wrong-manual]]
-
 ## Give it the page
 
 The model never read the E3 manual. It wrote a likely number, because likely text is what it writes. You already know how to give it facts: put them in the request, in the system message, and tell it to answer only from them.
@@ -9,8 +7,6 @@ The model never read the E3 manual. It wrote a likely number, because likely tex
 Spoke has manuals for hundreds of bikes, too much to send each time. So first find the few pieces that matter, then send those. This is **retrieval**, and the full name of the method is retrieval-augmented generation, or RAG. (If all your documents are small, send everything and skip this lesson's machinery.)
 
 A piece of a manual is called a **chunk**. Each chunk has an **id**, a short name saying where it came from, such as `metro-e3/cockpit`.
-
-[[scene: pipeline]]
 
 ## The simplest search
 
@@ -32,8 +28,6 @@ When an answer is wrong, either the search missed the right chunk or the model m
 
 Counting shared words has two weak spots. "bolt" is in most chunks, so matching it tells you little. And a long chunk matches more words only because it has more of them.
 
-[[scene: bm25]]
-
 **BM25** is a well-known formula that fixes both. For each question word found in a chunk, it adds this much:
 
 ```
@@ -52,6 +46,8 @@ df = 4:  idf = ln(1 + 0.5 / 4.5) = 0.11,  add = 0.11
 
 The rare word is worth about eleven times the common one. That is the whole idea; the rest of the formula handles repeats and length.
 
+[[scene: bm25]]
+
 [[exercise: build-search]]
 
 ## When the words differ
@@ -65,8 +61,6 @@ An **embedding** is a long list of numbers that a second kind of model makes fro
 Embeddings. The two chunks mean almost the same. BM25 sees that `e3` and `e5` are different words, and rare ones. Many systems use both.
 
 </details>
-
-[[scene: embeddings]]
 
 ## Cutting the manuals
 
@@ -87,7 +81,9 @@ If they do not contain the answer, say "Not in the manuals".
 [metro-e3/cockpit] Metro E3 stem faceplate bolts: 5 Nm...
 ```
 
-[[scene: citation]]
+Here is the whole path for one question, and then for one the manuals cannot answer:
+
+[[scene: one-question]]
 
 <details class="predict"><summary>Predict: a bug puts each id next to another chunk's text. What does the mechanic see?</summary>
 
