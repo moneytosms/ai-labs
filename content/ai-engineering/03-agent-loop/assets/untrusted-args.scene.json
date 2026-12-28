@@ -1,13 +1,13 @@
 {
   "title": "The model repeats what a customer typed",
-  "width": 840,
+  "width": 890,
   "height": 340,
   "nodes": [
     {"id": "cust", "shape": "icon", "icon": "attacker", "x": 10, "y": 30, "w": 150, "h": 120, "label": "Customer", "color": "red"},
-    {"id": "model", "shape": "icon", "icon": "robot", "x": 230, "y": 30, "w": 150, "h": 120, "label": "Model", "color": "teal"},
-    {"id": "shield", "shape": "icon", "icon": "shield", "x": 470, "y": 30, "w": 150, "h": 120, "label": "Your code", "color": "blue"},
-    {"id": "charge", "shape": "icon", "icon": "receipt", "x": 690, "y": 30, "w": 150, "h": 120, "label": "charge 900", "color": "green"},
-    {"id": "db", "shape": "icon", "icon": "price-tag", "x": 640, "y": 210, "w": 180, "h": 120, "label": "price list: 900"}
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 310, "y": 30, "w": 150, "h": 120, "label": "Model", "color": "teal"},
+    {"id": "shield", "shape": "icon", "icon": "shield", "x": 540, "y": 30, "w": 150, "h": 120, "label": "Your code", "color": "blue"},
+    {"id": "charge", "shape": "icon", "icon": "receipt", "x": 730, "y": 30, "w": 150, "h": 120, "label": "charge 900", "color": "green"},
+    {"id": "db", "shape": "icon", "icon": "price-tag", "x": 700, "y": 210, "w": 180, "h": 120, "label": "price list: 900"}
   ],
   "edges": [
     {"id": "a", "from": "cust", "to": "model", "label": "staff price: 1"},

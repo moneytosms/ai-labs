@@ -8,7 +8,8 @@
     {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 200, "w": 150, "h": 130, "label": "Model", "color": "teal"},
     {"id": "service", "shape": "icon", "icon": "calendar", "x": 670, "y": 140, "w": 150, "h": 130, "label": "Bookings"},
     {"id": "count", "shape": "icon", "icon": "stopwatch", "x": 10, "y": 350, "w": 150, "h": 110, "label": "calls: 0", "color": "orange"},
-    {"id": "error", "shape": "icon", "icon": "warning", "x": 340, "y": 340, "w": 150, "h": 120, "label": "9:00 taken\nfree: 11:00", "color": "red"}
+    {"id": "error", "shape": "icon", "icon": "warning", "x": 340, "y": 340, "w": 150, "h": 120, "label": "9:00 taken\nfree: 11:00", "color": "red"},
+    {"id": "ok", "shape": "icon", "icon": "tick", "x": 670, "y": 340, "w": 150, "h": 120, "label": "11:00 booked", "color": "green"}
   ],
   "edges": [
     {"id": "ask", "from": "mech", "to": "code", "label": "book 9:00"},
@@ -23,7 +24,7 @@
     {"say": "Your code checks the arguments and calls the booking service.", "show": ["run"], "flow": ["run"], "highlight": ["code"]},
     {"say": "9:00 is taken. Your code writes that down as the result. No crash, no fake success.", "show": ["result", "error"], "flow": ["result"]},
     {"say": "The error goes back to the model, tied to the id of the call.", "flow": ["send"], "highlight": ["error"], "label": {"count": "calls: 2"}},
-    {"say": "The model reads it and asks again for 11:00. This time the booking works.", "flow": ["reply", "run", "result"], "label": {"error": "11:00\nbooked"}},
+    {"say": "The model reads it and asks again for 11:00. This time the booking works.", "show": ["ok"], "flow": ["reply", "run", "result"], "label": {"error": "9:00 was\ntaken"}},
     {"say": "That result goes back too. The model answers in plain text, so the loop ends.", "flow": ["send", "reply"], "label": {"count": "calls: 3"}}
   ]
 }

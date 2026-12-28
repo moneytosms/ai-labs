@@ -1,13 +1,13 @@
 {
   "title": "A retry after a timeout books the same slot twice",
   "width": 820,
-  "height": 420,
+  "height": 440,
   "nodes": [
     {"id": "code", "shape": "icon", "icon": "laptop", "x": 30, "y": 60, "w": 150, "h": 130, "label": "Your code", "color": "blue"},
     {"id": "service", "shape": "icon", "icon": "server", "x": 600, "y": 60, "w": 190, "h": 130, "label": "Booking service"},
     {"id": "wait", "shape": "icon", "icon": "hourglass", "x": 320, "y": 190, "w": 150, "h": 110, "label": "timeout", "color": "orange"},
     {"id": "cal", "shape": "icon", "icon": "calendar", "x": 600, "y": 280, "w": 190, "h": 130, "label": "0 bookings"},
-    {"id": "twice", "shape": "icon", "icon": "double-booking", "x": 340, "y": 320, "w": 170, "h": 100, "label": "booked twice", "color": "red"},
+    {"id": "twice", "shape": "icon", "icon": "double-booking", "x": 340, "y": 320, "w": 170, "h": 110, "label": "booked twice", "color": "red"},
     {"id": "key", "shape": "icon", "icon": "key", "x": 30, "y": 280, "w": 150, "h": 130, "label": "no key"}
   ],
   "edges": [
@@ -20,6 +20,6 @@
     {"say": "The service books it, but the answer is slow. Your code stops waiting.", "show": ["save", "wait"], "flow": ["save"], "label": {"cal": "1 booking"}},
     {"say": "A timeout does not say whether it worked. Your code sends the request again.", "show": ["again"], "flow": ["again"], "highlight": ["wait"]},
     {"say": "The service sees a new request and books it again. The customer is charged twice.", "show": ["twice"], "flow": ["save"], "label": {"cal": "2 bookings"}},
-    {"say": "Send the same idempotency key on every attempt and the service books only once.", "flow": ["first", "again", "save"], "highlight": ["key"], "label": {"key": "same key", "cal": "1 booking", "twice": "without a key"}}
+    {"say": "Send the same idempotency key on every attempt and the service books only once.", "flow": ["first", "again", "save"], "highlight": ["key"], "label": {"key": "same key", "cal": "1 booking", "twice": "without a key:\nbooked twice"}}
   ]
 }
