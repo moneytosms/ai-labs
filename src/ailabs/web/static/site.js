@@ -25,6 +25,21 @@ function lessonDone(id, exercises) {
   return done.has(id) || (exercises.length > 0 && exercises.every((ex) => done.has(ex)));
 }
 
+function updateLessonMeter(node, id, exercises, countSelector, labelVerb) {
+  const isDone = lessonDone(id, exercises);
+  const count = isDone ? exercises.length : exercises.filter((ex) => done.has(ex)).length;
+  node.classList.toggle("done", isDone);
+  const counter = $(countSelector, node);
+  if (counter) counter.textContent = `${count}/${exercises.length}`;
+  const bar = $("progress.bar", node);
+  if (bar) {
+    bar.value = exercises.length ? count : isDone ? 1 : 0;
+    bar.max = exercises.length || 1;
+    bar.setAttribute("aria-label", `${count} of ${exercises.length} exercises ${labelVerb}`);
+  }
+  return isDone;
+}
+
 function draw() {
   for (const button of $$("button[data-done]")) {
     const on = done.has(button.dataset.done);
@@ -43,6 +58,48 @@ function draw() {
     node.dataset.state = "Passed";
     node.textContent = "Done";
   }
+  for (const navLesson of $$("[data-nav-lesson]")) {
+    const exercises = navLesson.dataset.exercises.split(" ").filter(Boolean);
+    updateLessonMeter(navLesson, navLesson.dataset.navLesson, exercises, ".nav-count", "done");
+  }
+
+  const cards = $$(".lesson-card[data-lesson]");
+  if (cards.length) {
+    let completed = 0;
+    let firstUndone = null;
+    for (const card of cards) {
+      const exercises = (card.dataset.exercises || "").split(" ").filter(Boolean);
+      const isDone = updateLessonMeter(card, card.dataset.lesson, exercises, ".lesson-count", "done");
+      const badge = $(".badge.done", card);
+      if (badge) {
+        badge.hidden = !isDone;
+        badge.textContent = "✓ Done";
+      }
+      if (isDone) completed += 1;
+      else if (!firstUndone) firstUndone = card;
+    }
+    const progressText = $("[data-progress]");
+    const start = $("[data-start]");
+    if (completed) {
+      if (progressText) progressText.textContent = `${completed} of ${cards.length} lessons done`;
+      if (start) {
+        if (firstUndone) {
+          start.hidden = false;
+          start.href = firstUndone.getAttribute("href");
+          start.textContent = "Continue";
+        } else {
+          start.hidden = true;
+        }
+      }
+    } else {
+      if (progressText) progressText.textContent = "";
+      if (start) {
+        start.hidden = false;
+        start.href = cards[0].getAttribute("href");
+        start.textContent = "Start reading";
+      }
+    }
+  }
 }
 
 for (const button of $$("button[data-done]")) {
@@ -58,37 +115,3 @@ for (const button of $$("button[data-done]")) {
   });
 }
 draw();
-
-/* The map. Runs before sketched.js, which draws from these attributes. */
-const lessons = new Map();
-for (const node of $$(".map a[data-lesson]")) {
-  const id = node.dataset.lesson;
-  if (!lessonDone(id, node.dataset.exercises.split(" ").filter(Boolean))) {
-    lessons.set(id, lessons.get(id) ?? node);
-    continue;
-  }
-  lessons.set(id, null);
-  node.classList.add("done");
-  $("[data-sketch]", node).dataset.fill = "";
-  const label = $(".label", node);
-  const mark = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
-  mark.setAttribute("class", "passed");
-  mark.setAttribute("x", label.getAttribute("x"));
-  mark.setAttribute("dy", "20");
-  mark.textContent = "✓ Done";
-  label.append(mark);
-  node.setAttribute("aria-label", node.getAttribute("aria-label") + ", done");
-}
-
-const count = [...lessons.values()].filter((node) => node === null).length;
-if (count) {
-  $("[data-progress]").textContent = `${count} of ${lessons.size} lessons done`;
-  const next = [...lessons.values()].find(Boolean);
-  const start = $("[data-start]");
-  if (next) {
-    start.href = next.getAttribute("href");
-    start.textContent = "Continue";
-  } else {
-    start.hidden = true;
-  }
-}

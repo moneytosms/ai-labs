@@ -240,25 +240,31 @@ Exercise and lesson arguments accept a full id or any unique part of one. Exit c
 
 ### Look
 
-The site is clean: a calm whiteboard with plenty of space, crisp readable type and very little chrome. The visuals are hand-drawn: every diagram, figure, animation and the course map uses the same Excalidraw-like sketch style. That contrast is the look. Light mode is a whiteboard, dark mode a blackboard, with a toggle that follows the system until chosen. Page furniture is hand-drawn too, but lightly: headings and buttons in the hand font, wobbly outlines, no dot grid, shadows or gradients. Body text and code stay crisp.
+The site feels like a calm, warm reading desk: off-white pages, white rounded cards with soft hairline borders and gentle layered shadows, deep green accent (`#17634e` in light mode, `#5fd0a8` in dark mode), and pastel stage tints in green, rose, sand and lime. All UI text uses self-hosted `Nunito`. Hand-drawn style (`Excalifont` and sketched strokes) lives only inside diagrams (`.scene svg`).
 
-A lesson reads top to bottom as a simple rhythm: a few short paragraphs, a visual, something to do.
+Light mode is always the default, ignoring the system preference. Dark mode uses a calm warm charcoal palette and turns on only after the user clicks the theme icon toggle.
 
-Motion explains or responds, never decorates: scenes play, strokes draw themselves on, a node gets scribbled in when you pass. Everything respects reduced motion.
+Every diagram sits in its own framed white figure card, clearly separated from prose, with captions and modern pill controls below the drawing. Every scene (animated or still) has an expand button that opens a full-viewport CSS overlay with a solid backdrop, scaled diagram, usable controls, body scroll lock, Escape to close, and focus restoration.
+
+A lesson reads top to bottom inside a white article card (`18px`, line-height `1.7`, `68ch` measure) with soft filled code blocks and a simple rhythm: a few short paragraphs, a visual, something to do.
+
+Motion explains or responds, never decorates: scenes play, strokes draw themselves on, and a drawer slides in smoothly. Everything respects reduced motion.
 
 ### Web app
 
 | Page | Shows |
 |---|---|
 | `/setup` | first run: start fresh, or use an existing repo |
-| `/` | map of the path, stage by stage, the next exercise, streak, due questions |
-| `/lesson/<id>` | new words, then theory with exercise cards placed inline, then the quiz |
-| `/exercise/<id>` | brief, file path, open in editor, check, hints one at a time; for review a line-numbered code view to mark findings; for design the text and grading |
+| `/` | transparent top bar, centered hero with a soft green-to-sand wash, next exercise, streak, due questions, and stage sections with responsive lesson cards |
+| `/lesson/<id>` | breadcrumb and slide-in Progress drawer toggle, new words, theory with exercise cards placed inline, quiz, prev/next bar |
+| `/exercise/<id>` | breadcrumb and slide-in Progress drawer toggle, brief, file path, open in editor, check, hints one at a time; for review a line-numbered code view to mark findings; for design the text and grading; prev/next bar |
 | `/review` | due questions |
 
-`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code and hints. Nothing runs there; "done" marks stay in the browser. No solutions.
+The progress sidebar on lesson and exercise pages is hidden by default at all widths. Clicking "Progress" in the top bar slides in a drawer from the left with every stage and lesson, pastel icon tiles, thin progress bars, done/total counts, and the current lesson expanded to show its exercises and quiz.
 
-Nothing is locked: the map suggests an order and never blocks. Game feel stops at the map, completion states and the streak.
+`python -m ailabs.web.site` publishes the same pages to GitHub Pages as plain files: theory, scenes, quizzes, briefs, starter code and hints. Nothing runs there; "done" marks and sidebar/card counts stay in the browser (`localStorage` key `ai-labs-done`). No solutions.
+
+Nothing is locked: the path suggests an order and never blocks. Game feel stops at the stage cards, completion states and the streak.
 
 ### Workspace
 

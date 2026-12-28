@@ -144,9 +144,9 @@ def test_setup_failures_say_what_to_do(client, tmp_path):
 
 def test_new_learner_is_led_to_the_first_exercise(client, ws):
     page = client.get("/").text
-    assert "Welcome. Start here." in page
+    assert 'Welcome. <span class="hl">Start here.</span>' in page
     assert f'href="/exercise/{BUILD}">Start the first exercise' in page
-    assert page.count(f'href="/lesson/{LESSON}"') == 3  # the two boards and "read it first"
+    assert page.count(f'href="/lesson/{LESSON}"') == 2  # the lesson card and "read it first"
     assert "start here" in page and "Streak" not in page
 
 
@@ -155,11 +155,11 @@ def test_map_follows_the_stages_with_an_illustration_per_lesson(course, ws):
     second = replace(first, id="demo/02-more", title="More adding", exercises=[], quiz=[])
     track = replace(course.tracks[0], lessons=[first, second])
     stages = [Stage("Later things", "Then these.", [second]), Stage("Feet", "Begin.", [first])]
-    board = server._map(Course([track], stages), [])["boards"]["wide"]
-    assert [s["title"] for s in board["stages"]] == [["Later things"], ["Feet"]]
-    stops = [stop for stage in board["stages"] for stop in stage["stops"]]
-    assert [(s["number"], s["id"]) for s in stops] == [(1, second.id), (2, first.id)]
-    assert all(s["art"] and s["track"] == "Demo" for s in stops)
+    mapped = server._map(Course([track], stages), [])["stages"]
+    assert [s["title"] for s in mapped] == ["Later things", "Feet"]
+    cards = [card for stage in mapped for card in stage["lessons"]]
+    assert [(c["number"], c["id"]) for c in cards] == [(1, second.id), (2, first.id)]
+    assert all(c["art"] and c["track"] == "Demo" for c in cards)
     page = client_for(Course([track], stages)).get("/").text
     assert "Later things" in page and "Then these." in page and 'class="art"' in page
 
@@ -167,7 +167,8 @@ def test_map_follows_the_stages_with_an_illustration_per_lesson(course, ws):
 def test_map_shows_progress_and_says_passed_in_words(client, course, ws):
     ws.record("check", BUILD, False)
     page = client.get("/").text
-    assert "Your path" in page and "0 of 1 lesson passed." in page and "you are here" in page
+    assert 'Your <span class="hl">path</span>' in page
+    assert "0 of 1 lesson passed." in page and "you are here" in page
     assert "Streak: <strong>1</strong>" in page and "No questions due" in page
     for exercise in course.exercises:
         ws.record("check", exercise.id, True)

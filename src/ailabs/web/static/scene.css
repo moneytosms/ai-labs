@@ -4,17 +4,20 @@
   font-display: swap;
 }
 
-/* Marker colors on a whiteboard. Each one is at least 4.5:1 against the paper. */
+/* Light mode by default; dark only when toggled via data-theme="dark". */
 :root {
-  color-scheme: light dark;
-  --sketch-paper: light-dark(#fdfdfb, #1d2321);
-  --sketch-grid: light-dark(#d5d8d2, #3d4744);
-  --sketch-ink: light-dark(#1f2326, #e9ece4);
+  color-scheme: light;
+  --sketch-paper: light-dark(#ffffff, #211f1b);
+  --sketch-grid: light-dark(rgba(88, 69, 22, 0.15), rgba(235, 220, 190, 0.14));
+  --sketch-ink: light-dark(#302c24, #efe9dc);
   --sketch-blue: light-dark(#0f67a8, #7cc4f2);
-  --sketch-green: light-dark(#2c7a3f, #8bd898);
-  --sketch-red: light-dark(#b92f45, #ff97a2);
+  --sketch-green: light-dark(#17634e, #5fd0a8);
+  --sketch-red: light-dark(#b33447, #f295a2);
   --sketch-orange: light-dark(#a84b12, #f6aa6e);
   --sketch-teal: light-dark(#07776f, #5fd6c7);
+  --scene-muted: light-dark(#645d51, #b5ab98);
+  --scene-footer: light-dark(#faf7f0, #282520);
+  --scene-backdrop: light-dark(#faf6ec, #161512);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -31,7 +34,7 @@
 .sk { --back: var(--sketch-paper); }
 .sk-note,
 .sk-tinted { --back: color-mix(in srgb, var(--c) 14%, var(--sketch-paper)); }
-.sk-fill-ink { --back: color-mix(in srgb, var(--sketch-ink) 14%, var(--sketch-paper)); }
+.sk-fill-ink { --back: color-mix(in srgb, var(--sketch-ink) 12%, var(--sketch-paper)); }
 .sk-fill-blue { --back: color-mix(in srgb, var(--sketch-blue) 14%, var(--sketch-paper)); }
 .sk-fill-green { --back: color-mix(in srgb, var(--sketch-green) 14%, var(--sketch-paper)); }
 .sk-fill-red { --back: color-mix(in srgb, var(--sketch-red) 14%, var(--sketch-paper)); }
@@ -84,26 +87,36 @@
 .sk-edge-label rect { fill: var(--sketch-paper); }
 .sk-off { display: none; }
 
-/* --- the player ----------------------------------------------------------- */
+/* --- the framed figure card player ---------------------------------------- */
+
+body.scene-open { overflow: hidden; }
 
 .scene-player {
-  margin: 1.5rem 0;
+  margin: 2rem 0;
   color: var(--sketch-ink);
+  background: var(--sketch-paper);
+  border: 1px solid var(--sketch-grid);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 24px 48px -28px rgba(93, 71, 27, 0.28);
+  overflow: hidden;
   min-width: 0;
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+}
+:root[data-theme="dark"] .scene-player {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 24px 48px -28px rgba(0, 0, 0, 0.6);
 }
 .scene-player :focus-visible,
 .scene-player:focus-visible {
-  outline: 2px dashed var(--sketch-blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--sketch-green);
+  outline-offset: 2px;
 }
 
 .scene-stage {
   overflow-x: auto;
-  border: 2px solid var(--sketch-grid);
-  border-radius: 14px 9px 16px 8px / 9px 15px 8px 16px;
+  padding: 18px 20px;
   background: var(--sketch-paper);
 }
-/* Never shrink text below about 12px: scroll sideways instead. */
+/* Never shrink text below about 12px inline: scroll sideways inside the card instead. */
 .scene-stage svg {
   display: block;
   margin: 0 auto;
@@ -113,13 +126,26 @@
   height: auto;
 }
 
+.scene-footer {
+  padding: 14px 20px 16px;
+  background: var(--scene-footer);
+  border-top: 1px solid var(--sketch-grid);
+}
+
+.scene-still-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
 .scene-caption,
 .scene-captions p {
   margin: 0;
-  font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--scene-muted);
+  font: 600 0.95rem/1.55 "Nunito", system-ui, -apple-system, sans-serif;
 }
-.scene-player > .scene-caption { margin-top: 0.75rem; }
-.scene-captions { display: grid; margin: 0.75rem 0; }
+.scene-captions { display: grid; margin-bottom: 12px; }
 .scene-captions p { grid-area: 1 / 1; }
 .scene-ghost { visibility: hidden; }
 
@@ -127,39 +153,143 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
-.scene-controls button {
-  font: 0.95rem system-ui, sans-serif;
+.scene-controls button,
+.scene-expand {
+  font: 700 0.88rem/1 "Nunito", system-ui, -apple-system, sans-serif;
   color: var(--sketch-ink);
-  background: transparent;
+  background: var(--sketch-paper);
+  border: 1px solid var(--sketch-grid);
+  border-radius: 999px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.scene-player .scene-controls button:hover:not([aria-disabled="true"]),
+.scene-player .scene-expand:hover {
+  border-color: var(--sketch-green);
+  color: var(--sketch-green);
 }
 .scene-back,
 .scene-play,
 .scene-next {
-  min-height: 2.5rem;
-  min-width: 4.5rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--sketch-grid);
-  border-radius: 8px;
+  min-height: 2.25rem;
+  min-width: 4.1rem;
+  padding: 0 14px;
+}
+.scene-play {
+  background: var(--sketch-ink);
+  color: var(--sketch-paper);
+  border-color: var(--sketch-ink);
+}
+.scene-player .scene-play:hover {
+  background: var(--sketch-green);
+  border-color: var(--sketch-green);
+  color: light-dark(#ffffff, #0f241c);
 }
 .scene-controls button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 
-.scene-dots { display: flex; flex-wrap: wrap; }
-.scene-dot {
-  width: 1.75rem;
-  height: 2.5rem;
+.scene-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: 4px; }
+.scene-controls .scene-dot {
+  width: 24px;
+  height: 36px;
   padding: 0;
   border: 0;
-  display: grid;
-  place-items: center;
+  background: transparent;
+  border-radius: 999px;
 }
 .scene-dot::before {
   content: "";
-  width: 0.65rem;
-  height: 0.65rem;
-  border: 2px solid var(--sketch-ink);
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  background: light-dark(rgba(48, 44, 36, 0.2), rgba(239, 233, 220, 0.24));
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
-.scene-dot[aria-current]::before { background: var(--sketch-ink); }
+.scene-dot[aria-current]::before {
+  background: var(--sketch-green);
+  transform: scale(1.25);
+}
+
+.scene-expand {
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0 12px;
+  margin-left: auto;
+  flex: none;
+}
+.scene-expand svg { display: block; width: 15px; height: 15px; }
+.scene-player:not(.is-fullscreen) .icon-close { display: none; }
+.scene-player.is-fullscreen .icon-expand { display: none; }
+
+/* --- fullscreen overlay (CSS only, no Fullscreen API) --------------------- */
+
+.scene-player.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--scene-backdrop);
+}
+.scene-player.is-fullscreen .scene-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 20px;
+  background: var(--scene-backdrop);
+}
+.scene-player.is-fullscreen .scene-stage svg {
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  background: var(--sketch-paper);
+  border: 1px solid var(--sketch-grid);
+  border-radius: 16px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.scene-player.is-fullscreen .scene-footer {
+  flex: 0 0 auto;
+  padding: 16px 24px 20px;
+  background: var(--sketch-paper);
+}
+.scene-player.is-fullscreen .scene-captions,
+.scene-player.is-fullscreen .scene-controls,
+.scene-player.is-fullscreen .scene-still-bar {
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .scene-stage { padding: 14px 12px; }
+  .scene-footer { padding: 12px 14px 14px; }
+  .scene-back,
+  .scene-play,
+  .scene-next { min-width: 0; padding: 0 12px; }
+  .scene-still-bar { flex-wrap: wrap; }
+  .scene-player.is-fullscreen .scene-stage { padding: 12px; }
+  .scene-player.is-fullscreen .scene-footer { padding: 12px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-controls button,
+  .scene-expand,
+  .scene-dot::before { transition: none !important; }
+}

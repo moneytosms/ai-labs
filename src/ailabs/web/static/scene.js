@@ -597,6 +597,84 @@ function travel(edge, running, delay) {
   );
 }
 
+function makeExpandButton(onToggle) {
+  const b = html("button", { type: "button", class: "scene-expand" });
+  b.setAttribute("aria-label", "Expand diagram");
+  b.setAttribute("aria-expanded", "false");
+  const icon = (cls, paths) => {
+    const iconSvg = el(
+      "svg",
+      {
+        class: cls,
+        viewBox: "0 0 24 24",
+        width: 16,
+        height: 16,
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": 2,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "aria-hidden": "true",
+      },
+      b,
+    );
+    for (const d of paths) el("path", { d }, iconSvg);
+  };
+  icon("icon-expand", ["M15 3h6v6", "M9 21H3v-6", "M21 3l-7 7", "M3 21l7-7"]);
+  icon("icon-close", ["M18 6 6 18", "M6 6l12 12"]);
+  const text = html("span", {}, b);
+  text.textContent = "Expand";
+  b.addEventListener("click", onToggle);
+  return { button: b, text };
+}
+
+function attachFullscreen(element, player, expandBtn, labelNode) {
+  let open = false;
+  let lastFocus = null;
+
+  const onKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  };
+
+  function close() {
+    if (!open) return;
+    open = false;
+    player.classList.remove("is-fullscreen");
+    element.style.minHeight = "";
+    expandBtn.setAttribute("aria-expanded", "false");
+    expandBtn.setAttribute("aria-label", "Expand diagram");
+    labelNode.textContent = "Expand";
+    document.removeEventListener("keydown", onKey);
+    if (!document.querySelector(".scene-player.is-fullscreen")) {
+      document.body.classList.remove("scene-open");
+    }
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+    else expandBtn.focus();
+  }
+
+  function toggle() {
+    if (open) {
+      close();
+      return;
+    }
+    lastFocus = document.activeElement;
+    element.style.minHeight = `${player.offsetHeight}px`;
+    open = true;
+    player.classList.add("is-fullscreen");
+    document.body.classList.add("scene-open");
+    expandBtn.setAttribute("aria-expanded", "true");
+    expandBtn.setAttribute("aria-label", "Close expanded diagram");
+    labelNode.textContent = "Close";
+    document.addEventListener("keydown", onKey);
+    expandBtn.focus();
+  }
+
+  return toggle;
+}
+
 // --- the player --------------------------------------------------------------
 
 /** Replaces the contents of `element` with a drawing of `scene`, playable if it has steps. */
@@ -669,8 +747,15 @@ export async function mountScene(element, scene) {
   svg.setAttribute("viewBox", `${area.left - MARGIN} ${area.top - MARGIN} ${width} ${height}`);
   svg.style.setProperty("--w", width);
 
+  const footer = html("div", { class: "scene-footer" }, player);
+  let toggleFullscreen = () => {};
+  const expand = makeExpandButton(() => toggleFullscreen());
+  toggleFullscreen = attachFullscreen(element, player, expand.button, expand.text);
+
   if (still) {
-    html("p", { class: "scene-caption" }, player).textContent = scene.caption;
+    const bar = html("div", { class: "scene-still-bar" }, footer);
+    html("p", { class: "scene-caption" }, bar).textContent = scene.caption;
+    bar.append(expand.button);
     for (const view of Object.values(nodeViews)) {
       view.marker.classList.add("sk-off");
       view.underline.classList.add("sk-off");
@@ -686,13 +771,13 @@ export async function mountScene(element, scene) {
   }
 
   // All captions share one grid cell, so the controls never jump.
-  const captions = html("div", { class: "scene-captions" }, player);
+  const captions = html("div", { class: "scene-captions" }, footer);
   const caption = html("p", { class: "scene-caption", "aria-live": "polite" }, captions);
   for (const step of steps) {
     html("p", { class: "scene-ghost", "aria-hidden": "true" }, captions).textContent = step.say;
   }
 
-  const controls = html("div", { class: "scene-controls" }, player);
+  const controls = html("div", { class: "scene-controls" }, footer);
   const button = (name, parent, onClick) => {
     const b = html("button", { type: "button", class: name }, parent);
     b.addEventListener("click", onClick);
@@ -709,6 +794,7 @@ export async function mountScene(element, scene) {
     dot.setAttribute("aria-label", `Step ${i + 1} of ${steps.length}`);
     return dot;
   });
+  controls.append(expand.button);
 
   let current = 0;
   let auto = false; // autoplay is wanted
