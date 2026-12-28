@@ -15,4 +15,4 @@ The rule has two steps:
 
 `temperature` is always above 0.
 
-You get a fresh working copy of `pairs.py` and `main.py`, so your `pairs.py` from the last exercise is replaced. That is fine: `main.py` calls the `turn_dial` function you write in `dial.py`. When the check passes, run `lab run turn-the-dial` (or `python main.py`) to watch your generator write.
+This exercise has its own folder, with a finished `pairs.py` and `main.py` in it. Your earlier files stay as you left them. `main.py` calls the `turn_dial` function you write in `dial.py`. When the check passes, run `lab run turn-the-dial` (or `python main.py`) to watch your generator write.
