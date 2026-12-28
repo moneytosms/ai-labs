@@ -12,11 +12,30 @@ First learner: someone who can already code and is new to AI engineering. Progra
 - A [2026 randomized study](https://www.anthropic.com/research/AI-assistance-coding-skills) (52 developers, preprint) found that using AI while learning a library lowered quiz scores from about 65% to 50%, with the largest gap on debugging. So finding bugs and reviewing AI-written code are core exercise types, and theory asks for a prediction before it explains.
 - [Spacing](https://www.nature.com/articles/s44159-022-00089-1) is one of the better supported study techniques in general, though evidence specific to programming is thin. So quiz questions come back on a schedule.
 
+## Curriculum
+
+Ten lessons, about an hour each. Small enough to finish, and each one earns its place. Adding a lesson means arguing that it beats one already here.
+
+One story runs through all of it: **Spoke**, a chain of 40 bike repair shops that wants an assistant for its mechanics and front desk. Each lesson solves one real problem Spoke has. Exercises stand alone, so lessons can be done in any order.
+
+| Lesson | The idea | Exercises |
+|---|---|---|
+| `ai-engineering/01-llm-call` | A model call is a stateless HTTP request that can fail in several ways | build, debug |
+| `ai-engineering/02-retrieval` | Answers are only as good as what you retrieved; measure retrieval alone | build, debug |
+| `ai-engineering/03-agent-loop` | An agent is a loop with tools, limits and validation | build, review |
+| `ai-engineering/04-evals` | If you can't measure it, you can't change it safely | build, debug |
+| `software-engineering/01-reading-ai-code` | Review code by its assumptions, not its style | review, debug |
+| `software-engineering/02-tests-that-catch` | A test is worth the bugs it would catch | build, review |
+| `system-design/01-capacity-and-cost` | Estimate before you build: concurrency, tokens, money | build, design |
+| `system-design/02-designing-for-failure` | Timeouts, retries, idempotency and fallbacks work as one design | debug, design |
+| `forward-deployed/01-scoping` | Turn "we want AI" into one measurable slice | build, design |
+| `forward-deployed/02-untrusted-input` | Customer data is messy and sometimes hostile; code enforces limits, prompts don't | build, review |
+
 ## Learner flow
 
 1. Install: `uv tool install git+https://github.com/moneytosms/ai-labs`, or clone and use `uv run lab`.
 2. `lab start` opens the web app. On first run it asks for a workspace: start fresh, or point to an existing git repo (URL or path).
-3. Pick a lesson. Read, predict, answer the quiz.
+3. Pick a lesson. Read a little, predict, then do the exercise that sits right there in the text. The quiz closes the lesson.
 4. Open an exercise. The app creates the files in the workspace; the learner edits them in their own editor.
 5. Check it, in the browser or with `lab check`. Passing unlocks the next suggestion on the skill map.
 6. Saves are committed automatically. Commits are pushed when an exercise passes, on `lab save`, and when the app stops.
@@ -89,12 +108,13 @@ The model answer for a design is `solution/design.md`. It is shown only after th
 
 ### The gate
 
-`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block in the theory, 3 hints on build and debug exercises, valid flaw lines.
+`uv run python -m ailabs.verify [lesson-id]` must pass before any lesson merges. For every exercise: the starter alone fails its check, and starter plus solution passes. It also checks structure: at least 3 quiz questions, a predict block and every exercise placed in the theory, 3 hints on build and debug exercises, valid flaw lines.
 
 ### Theory rules
 
 - Written originally. Link to sources, never copy them.
-- 600 to 1500 words. Starts from a concrete problem, not a definition.
+- 500 to 1100 words. Starts from a concrete problem at Spoke, not a definition.
+- Lab first: each exercise appears where the reader is ready for it, as a line on its own: `[[exercise: slug]]`. Never put all of them at the end. Every exercise in `lesson.toml` appears exactly once.
 - At least one predict block before the explanation it relates to:
 
   ```html
@@ -149,7 +169,7 @@ Exercise and lesson arguments accept a full id or any unique part of one. Exit c
 |---|---|
 | `/setup` | first run: start fresh, or use an existing repo |
 | `/` | skill map of all tracks, the next exercise, streak, due questions |
-| `/lesson/<id>` | theory, quiz, exercises |
+| `/lesson/<id>` | theory with exercise cards placed inline, then the quiz |
 | `/exercise/<id>` | brief, file path, open in editor, check, hints one at a time; for review a line-numbered code view to mark findings; for design the text and grading |
 | `/review` | due questions |
 
@@ -187,9 +207,8 @@ One OpenAI-compatible endpoint from `LAB_BASE_URL`, `LAB_API_KEY`, `LAB_MODEL` o
 
 ## Increments
 
-1. **Engine + one lesson per track** (current). Four lessons that between them use every exercise kind.
-2. More lessons per track, written in parallel behind the gate.
-3. In-app AI tutor that hints and never hands over answers; LLM grading for design exercises.
+1. **Engine and the ten lessons** (current).
+2. In-app AI tutor that hints and never hands over answers; LLM grading for design exercises.
 
 ## Out of scope
 

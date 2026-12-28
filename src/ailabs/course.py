@@ -1,10 +1,13 @@
 """Load course content from disk. See "Content format" in Spec.md."""
 
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
 KINDS = ("build", "debug", "review", "design")
+# A line like "[[exercise: build-chat]]" in theory.md places that exercise in the text.
+EXERCISE_MARK = re.compile(r"^\[\[exercise: ([a-z0-9-]+)\]\]$", re.MULTILINE)
 
 
 class ContentError(Exception):

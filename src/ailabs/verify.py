@@ -8,10 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ailabs.checks import check
-from ailabs.course import ContentError, Exercise, Lesson, load_course
+from ailabs.course import EXERCISE_MARK, ContentError, Exercise, Lesson, load_course
 
 MIN_QUIZ = 3
-THEORY_WORDS = (600, 1500)
+THEORY_WORDS = (500, 1100)
 
 
 def verify_lesson(lesson: Lesson) -> list[str]:
@@ -37,6 +37,9 @@ def verify_lesson(lesson: Lesson) -> list[str]:
         problems.append("theory.md needs a predict block")
     if "## Where it breaks" not in lesson.theory:
         problems.append("theory.md needs a '## Where it breaks' section")
+    placed = sorted(EXERCISE_MARK.findall(lesson.theory))
+    if placed != sorted(ex.id.split("/")[-1] for ex in lesson.exercises):
+        problems.append(f"theory.md must place every exercise exactly once, found {placed}")
     return [f"{lesson.id}: {p}" for p in problems]
 
 
