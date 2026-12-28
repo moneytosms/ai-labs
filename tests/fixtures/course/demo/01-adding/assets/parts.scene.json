@@ -1,0 +1,60 @@
+{
+  "title": "Where adding happens",
+  "caption": "You ask, a service adds, a store remembers.",
+  "width": 600,
+  "height": 220,
+  "nodes": [
+    {
+      "id": "you",
+      "shape": "person",
+      "x": 20,
+      "y": 60,
+      "w": 100,
+      "h": 110,
+      "label": "You",
+      "color": "blue"
+    },
+    {
+      "id": "sys",
+      "shape": "frame",
+      "x": 200,
+      "y": 20,
+      "w": 380,
+      "h": 180,
+      "label": "Adder",
+      "color": "ink"
+    },
+    {
+      "id": "svc",
+      "shape": "box",
+      "x": 220,
+      "y": 80,
+      "w": 130,
+      "h": 70,
+      "label": "add()",
+      "color": "green"
+    },
+    {
+      "id": "db",
+      "shape": "cylinder",
+      "x": 430,
+      "y": 70,
+      "w": 130,
+      "h": 90,
+      "label": "sums",
+      "color": "teal"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "you",
+      "to": "svc"
+    },
+    {
+      "id": "b",
+      "from": "svc",
+      "to": "db"
+    }
+  ]
+}
