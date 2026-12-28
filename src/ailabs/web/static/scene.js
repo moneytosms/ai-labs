@@ -463,12 +463,13 @@ function drawOn(group, running, delay = 0) {
     const length = lengths[i];
     const duration = (DRAW_MS * length) / total;
     const strokeDasharray = `${length} ${length + 20}`;
+    const { opacity } = getComputedStyle(path); // markers stay translucent while drawing
     running.push(
       path.animate(
         [
           { strokeDasharray, strokeDashoffset: length + 10, opacity: 0 },
-          { opacity: 1, offset: 0.02 },
-          { strokeDasharray, strokeDashoffset: 0, opacity: 1 },
+          { opacity, offset: 0.02 },
+          { strokeDasharray, strokeDashoffset: 0, opacity },
         ],
         { duration: Math.max(duration, 1), delay: at, fill: "backwards" },
       ),
@@ -482,7 +483,8 @@ function drawOn(group, running, delay = 0) {
 
 function fadeIn(node, running, delay = 0) {
   running.push(
-    node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay, fill: "backwards" }),
+    // No end keyframe: it fades up to whatever the stylesheet says.
+    node.animate([{ opacity: 0, offset: 0 }], { duration: 350, delay, fill: "backwards" }),
   );
 }
 
