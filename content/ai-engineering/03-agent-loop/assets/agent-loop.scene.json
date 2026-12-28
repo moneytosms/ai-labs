@@ -1,0 +1,30 @@
+{
+  "title": "A booking fails, the model recovers, and the loop ends",
+  "width": 840,
+  "height": 470,
+  "nodes": [
+    {"id": "mech", "shape": "icon", "icon": "mechanic", "x": 10, "y": 20, "w": 150, "h": 120, "label": "Mechanic", "color": "blue"},
+    {"id": "code", "shape": "icon", "icon": "laptop", "x": 340, "y": 140, "w": 150, "h": 130, "label": "Your code", "color": "blue"},
+    {"id": "model", "shape": "icon", "icon": "robot", "x": 10, "y": 200, "w": 150, "h": 130, "label": "Model", "color": "teal"},
+    {"id": "service", "shape": "icon", "icon": "calendar", "x": 670, "y": 140, "w": 150, "h": 130, "label": "Bookings"},
+    {"id": "count", "shape": "icon", "icon": "stopwatch", "x": 10, "y": 350, "w": 150, "h": 110, "label": "calls: 0", "color": "orange"},
+    {"id": "error", "shape": "icon", "icon": "warning", "x": 340, "y": 340, "w": 150, "h": 120, "label": "9:00 taken\nfree: 11:00", "color": "red"},
+    {"id": "ok", "shape": "icon", "icon": "tick", "x": 670, "y": 340, "w": 150, "h": 120, "label": "11:00 booked", "color": "green"}
+  ],
+  "edges": [
+    {"id": "ask", "from": "mech", "to": "code", "label": "book 9:00"},
+    {"id": "send", "from": "code", "to": "model", "label": "history", "bend": 50},
+    {"id": "reply", "from": "model", "to": "code", "label": "reply", "bend": 50, "dashed": true},
+    {"id": "run", "from": "code", "to": "service", "label": "run tool", "bend": 50},
+    {"id": "result", "from": "service", "to": "code", "label": "result", "bend": 50, "dashed": true}
+  ],
+  "steps": [
+    {"say": "A mechanic asks for a 9:00 slot. Your code sends the history and the tool list to the model.", "show": ["ask", "send"], "flow": ["ask", "send"], "label": {"count": "calls: 1"}},
+    {"say": "The model books nothing. It replies with a request: call book_repair for 9:00.", "show": ["reply"], "flow": ["reply"], "highlight": ["model"]},
+    {"say": "Your code checks the arguments and calls the booking service.", "show": ["run"], "flow": ["run"], "highlight": ["code"]},
+    {"say": "9:00 is taken. Your code writes that down as the result. No crash, no fake success.", "show": ["result", "error"], "flow": ["result"]},
+    {"say": "The error goes back to the model, tied to the id of the call.", "flow": ["send"], "highlight": ["error"], "label": {"count": "calls: 2"}},
+    {"say": "The model reads it and asks again for 11:00. This time the booking works.", "show": ["ok"], "flow": ["reply", "run", "result"], "label": {"error": "9:00 was\ntaken"}},
+    {"say": "That result goes back too. The model answers in plain text, so the loop ends.", "flow": ["send", "reply"], "label": {"count": "calls: 3"}}
+  ]
+}

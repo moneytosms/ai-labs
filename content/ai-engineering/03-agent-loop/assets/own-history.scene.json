@@ -1,0 +1,23 @@
+{
+  "title": "One history per conversation",
+  "width": 820,
+  "height": 400,
+  "nodes": [
+    {"id": "asha", "shape": "icon", "icon": "customer", "x": 10, "y": 30, "w": 150, "h": 120, "label": "Asha", "color": "blue"},
+    {"id": "ben", "shape": "icon", "icon": "customer", "x": 10, "y": 240, "w": 150, "h": 120, "label": "Ben", "color": "orange"},
+    {"id": "shared", "shape": "icon", "icon": "chat", "x": 260, "y": 135, "w": 150, "h": 120, "label": "one list", "color": "red"},
+    {"id": "leak", "shape": "icon", "icon": "warning", "x": 240, "y": 280, "w": 190, "h": 110, "label": "Ben sees Asha", "color": "red"},
+    {"id": "h1", "shape": "icon", "icon": "chat", "x": 640, "y": 30, "w": 150, "h": 120, "label": "Asha only", "color": "green"},
+    {"id": "h2", "shape": "icon", "icon": "chat", "x": 640, "y": 240, "w": 150, "h": 120, "label": "Ben only", "color": "green"},
+    {"id": "a2", "shape": "icon", "icon": "customer", "x": 440, "y": 30, "w": 150, "h": 120, "label": "Asha", "color": "blue"},
+    {"id": "b2", "shape": "icon", "icon": "customer", "x": 440, "y": 240, "w": 150, "h": 120, "label": "Ben", "color": "orange"}
+  ],
+  "edges": [
+    {"id": "x", "from": "asha", "to": "shared"},
+    {"id": "y", "from": "ben", "to": "shared"},
+    {"id": "z", "from": "shared", "to": "leak"},
+    {"id": "p", "from": "a2", "to": "h1"},
+    {"id": "q", "from": "b2", "to": "h2"}
+  ],
+  "caption": "Left: one shared list, so Ben can be told about Asha. Right: each conversation keeps its own."
+}

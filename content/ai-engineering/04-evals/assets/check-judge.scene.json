@@ -1,0 +1,20 @@
+{
+  "title": "Measure the judge against your own marks",
+  "width": 820,
+  "height": 390,
+  "nodes": [
+    {"id": "out", "shape": "icon", "icon": "pages-stack", "x": 10, "y": 130, "w": 150, "h": 120, "label": "30 outputs"},
+    {"id": "you", "shape": "icon", "icon": "clerk", "x": 230, "y": 20, "w": 150, "h": 120, "label": "your marks", "color": "blue"},
+    {"id": "judge", "shape": "icon", "icon": "robot", "x": 230, "y": 250, "w": 150, "h": 120, "label": "judge marks", "color": "teal"},
+    {"id": "cmp", "shape": "icon", "icon": "scale", "x": 440, "y": 130, "w": 150, "h": 120, "label": "agree 26/30"},
+    {"id": "read", "shape": "icon", "icon": "magnifier", "x": 690, "y": 130, "w": 120, "h": 120, "label": "read the 4", "color": "orange"}
+  ],
+  "edges": [
+    {"id": "a", "from": "out", "to": "you"},
+    {"id": "b", "from": "out", "to": "judge"},
+    {"id": "c", "from": "you", "to": "cmp"},
+    {"id": "d", "from": "judge", "to": "cmp"},
+    {"id": "e", "from": "cmp", "to": "read"}
+  ],
+  "caption": "Agreement with your own marks is the trust you can claim. Disagreements show what to fix."
+}

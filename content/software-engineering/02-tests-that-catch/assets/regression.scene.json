@@ -1,0 +1,24 @@
+{
+  "title": "A real bug becomes a test before it is fixed",
+  "width": 840,
+  "height": 420,
+  "nodes": [
+    {"id": "cust", "shape": "icon", "icon": "customer", "x": 20, "y": 80, "w": 150, "h": 104, "label": "wrong bill!", "color": "red"},
+    {"id": "test", "shape": "icon", "icon": "checklist", "x": 300, "y": 80, "w": 160, "h": 104, "label": "new test", "color": "ink"},
+    {"id": "code", "shape": "icon", "icon": "page", "x": 650, "y": 80, "w": 150, "h": 104, "label": "code", "color": "blue"},
+    {"id": "lock", "shape": "icon", "icon": "lock", "x": 300, "y": 290, "w": 160, "h": 104, "label": "not yet safe", "color": "ink"}
+  ],
+  "edges": [
+    {"id": "report", "from": "cust", "to": "test", "label": "report"},
+    {"id": "try", "from": "test", "to": "code", "label": "runs", "bend": 70},
+    {"id": "back", "from": "code", "to": "test", "label": "result", "bend": 70, "dashed": true},
+    {"id": "keep", "from": "test", "to": "lock", "label": "keep it"}
+  ],
+  "steps": [
+    {"say": "A customer reports a wrong bill.", "highlight": ["cust"]},
+    {"say": "Write a test for that bill, before touching the code.", "show": ["report"], "flow": ["report"]},
+    {"say": "Run it. It must fail: now you know it can detect this bug.", "show": ["try", "back"], "flow": ["try", "back"], "label": {"test": "test: RED"}},
+    {"say": "Fix the code and run it again.", "flow": ["try", "back"], "highlight": ["code"], "label": {"test": "test: green", "code": "fixed code"}},
+    {"say": "The test stays in the suite. The bug cannot quietly return.", "show": ["keep"], "flow": ["keep"], "label": {"lock": "locked out"}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "How your checks are graded",
+  "width": 840,
+  "height": 420,
+  "caption": "Every check passes on the correct code, and each broken copy fails at least one.",
+  "nodes": [
+    {"id": "mine", "shape": "icon", "icon": "checklist", "x": 20, "y": 150, "w": 150, "h": 104, "label": "your checks", "color": "blue"},
+    {"id": "right", "shape": "icon", "icon": "tick", "x": 620, "y": 20, "w": 200, "h": 128, "label": "correct code:\nall must pass", "color": "green"},
+    {"id": "wrong", "shape": "icon", "icon": "mutant", "x": 620, "y": 270, "w": 200, "h": 128, "label": "6 broken copies:\neach must fail", "color": "red"}
+  ],
+  "edges": [
+    {"id": "r", "from": "mine", "to": "right", "label": "run"},
+    {"id": "w", "from": "mine", "to": "wrong", "label": "run"}
+  ]
+}

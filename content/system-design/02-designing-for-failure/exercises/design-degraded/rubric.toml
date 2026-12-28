@@ -1,0 +1,31 @@
+min_words = 250
+
+[[criterion]]
+id = "deadlines"
+text = "Slow replies are bounded by a deadline and a concurrency limit"
+look_for = "Numbers for both, and why the rest of the site keeps working when the model takes 40 seconds."
+
+[[criterion]]
+id = "retries"
+text = "Retries happen in one place, with limits"
+look_for = "Which layer retries, on which errors, with backoff, jitter and a budget, inside the deadline."
+
+[[criterion]]
+id = "no-double-booking"
+text = "A repeated request cannot book twice"
+look_for = "Where the idempotency key comes from, that it outlives retries and double clicks, and that the database enforces it."
+
+[[criterion]]
+id = "degraded"
+text = "Booking still works without the model"
+look_for = "What opens the breaker, what the customer sees (such as a plain form with real slots) and how chat context is kept or dropped."
+
+[[criterion]]
+id = "wrong"
+text = "Wrong answers are stopped before they do harm"
+look_for = "Code checks every tool call (open days, free slot, right shop) and the customer confirms before anything is booked."
+
+[[criterion]]
+id = "operate"
+text = "Failure is noticed, and recovery is safe and tested"
+look_for = "Signals and alert thresholds, how traffic returns after an outage, and how the degraded path is exercised before it is needed."

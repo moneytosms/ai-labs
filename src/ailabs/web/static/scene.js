@@ -50,6 +50,7 @@ function hash(text) {
 }
 
 const HATCH = "#f00"; // a stand-in that marks sketched fill strokes
+let clips = 0; // clip path ids must be unique on the page
 
 // Adds one rough.js drawable to a group. Each pen stroke becomes its own path,
 // so strokes can draw themselves one after another.
@@ -191,6 +192,7 @@ function drawIcon(group, paths, { x, y, size, seed }) {
   const scale = size / 100;
   const art = el("g", { class: "sk-art", transform: `translate(${x} ${y}) scale(${scale})` }, group);
   art.style.setProperty("--pen", 1 / scale); // keeps line widths the same at any size
+  const points = [];
   paths.forEach(({ d, fill }, i) => {
     const options = pen(seed + i, {
       roughness: 0.8,
@@ -202,8 +204,14 @@ function drawIcon(group, paths, { x, y, size, seed }) {
       Object.assign(options, { fill: HATCH, hachureGap: 4.5 / scale, fillWeight: 1.4 / scale });
     }
     ink(art, generator.path(d, options));
+    const outline = el("path", { d });
+    const length = outline.getTotalLength();
+    for (let at = 0; at <= length + 3; at += 3) {
+      const p = outline.getPointAtLength(Math.min(at, length));
+      points.push([x + p.x * scale, y + p.y * scale]);
+    }
   });
-  return art;
+  return { art, outline: hull(points) };
 }
 
 /** Puts one illustration into `element`. `paths` is one entry of a resolved scene's "icons". */
@@ -250,26 +258,61 @@ function insideShape(n, [x, y], gap) {
   return dx < 1 && dy < 1;
 }
 
-// First t, walking from `start` towards the other end, that is outside the node.
-function leave(curve, node, start) {
-  const at = (s) => Math.abs(start - s);
-  for (let i = 1; i <= 200; i++) {
-    if (insideShape(node, blossom(curve, at(i / 200)), 5)) continue;
-    let [low, high] = [(i - 1) / 200, i / 200];
-    for (let k = 0; k < 12; k++) {
-      const mid = (low + high) / 2;
-      if (insideShape(node, blossom(curve, at(mid)), 5)) low = mid;
-      else high = mid;
+// The convex outline around some points, in order.
+function hull(points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const out = [];
+    for (const p of list) {
+      while (out.length > 1 && turn(out.at(-2), out.at(-1), p) <= 0) out.pop();
+      out.push(p);
     }
-    return at(high);
-  }
-  return start;
+    return out.slice(0, -1);
+  };
+  return [...half(sorted), ...half(sorted.reverse())];
 }
 
-function clip(edge, nodes) {
+const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+
+// Inside a convex polygon made by hull() or box(), or closer to it than `gap`.
+function near(polygon, [x, y], gap) {
+  let inside = true;
+  let closest = Infinity;
+  polygon.forEach(([ax, ay], i) => {
+    const [bx, by] = polygon[(i + 1) % polygon.length];
+    const [dx, dy] = [bx - ax, by - ay];
+    if (dx * (y - ay) - dy * (x - ax) < 0) inside = false;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    closest = Math.min(closest, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+  });
+  return inside || closest < gap;
+}
+
+// Where the edge parts from the node at `start` (0 or 1) of the curve. A node with an
+// outline (icon, person) is clipped to what is drawn, which can have holes: take the
+// last point that touches it. Other shapes: the first point outside.
+function leave(curve, node, outline, start) {
+  const inside = (s) => {
+    const point = blossom(curve, Math.abs(start - s));
+    return outline ? outline.some((p) => near(p, point, 5)) : insideShape(node, point, 5);
+  };
+  let i = outline ? 199 : 1;
+  while (i > 0 && i < 200 && inside(i / 200) !== Boolean(outline)) i += outline ? -1 : 1;
+  if (i <= 0 || i >= 200) return start;
+  let [low, high] = outline ? [i / 200, (i + 1) / 200] : [(i - 1) / 200, i / 200];
+  for (let k = 0; k < 12; k++) {
+    const mid = (low + high) / 2;
+    if (inside(mid)) low = mid;
+    else high = mid;
+  }
+  return Math.abs(start - high);
+}
+
+function clip(edge, nodes, views) {
   const curve = curveOf(edge, nodes);
-  const t = leave(curve, nodes[edge.from], 0);
-  const u = leave(curve, nodes[edge.to], 1);
+  const t = leave(curve, nodes[edge.from], views[edge.from].outline, 0);
+  const u = leave(curve, nodes[edge.to], views[edge.to].outline, 1);
   return t < u ? piece(curve, t, u) : curve;
 }
 
@@ -368,11 +411,37 @@ function buildNode(layer, node, scene) {
   g.dataset.id = node.id;
 
   let art;
+  let drawing; // what an icon or person really covers, apart from the label
+  let picture = node; // where the highlight goes
   if (node.shape === "icon") {
     const paths = scene.icons?.[node.icon];
     if (!paths) throw new Error(`no artwork for icon "${node.icon}": resolve the scene first`);
     const size = Math.min(node.w, node.h - (node.label ? rows * LINE + 6 : 0));
-    art = drawIcon(g, paths, { x: node.x + (node.w - size) / 2, y: node.y, size, seed });
+    const [x, y] = [node.x + (node.w - size) / 2, node.y];
+    const icon = drawIcon(g, paths, { x, y, size, seed });
+    art = icon.art;
+    drawing = [icon.outline];
+    picture = { ...node, x, y, w: size, h: size };
+  } else if (node.shape === "person") {
+    const [cx, r] = [node.x + node.w / 2, head / 2];
+    const circle = Array.from({ length: 24 }, (_, i) => (i / 24) * 2 * Math.PI).map((a) => [
+      cx + r * Math.cos(a),
+      node.y + r + r * Math.sin(a),
+    ]);
+    const [top, turn] = [node.y + head + 3, Math.min(18, node.w / 4)];
+    const [left, right, bottom] = [node.x, node.x + node.w, node.y + node.h];
+    const torso = hull([
+      [left, bottom],
+      [right, bottom],
+      [left, top + turn],
+      [right, top + turn],
+      [left + turn / 3, top + turn / 3],
+      [right - turn / 3, top + turn / 3],
+      [left + turn, top],
+      [right - turn, top],
+    ]);
+    drawing = [circle, torso];
+    picture = { ...node, y: node.y + head, h: node.h - head };
   }
 
   // The marker goes above the backing and below the outline and the words.
@@ -381,11 +450,15 @@ function buildNode(layer, node, scene) {
     marker = el("g", { class: "sk-marker" }, g);
     ink(marker, generator.rectangle(node.x, node.y, node.w, node.h, pen(seed + 2)));
   } else {
-    const body = node.shape === "person" ? { ...node, y: node.y + head, h: node.h - head } : node;
-    marker = scribble(g, body, seed + 2);
+    marker = scribble(g, picture, seed + 2);
   }
   g.insertBefore(marker, g.querySelector(":scope > .sk-stroke, :scope > .sk-art"));
   if (art) g.append(art);
+
+  // A hole in the highlight where the words are.
+  const hole = `words-${++clips}`;
+  const cut = el("path", { "clip-rule": "evenodd" }, el("clipPath", { id: hole }, g));
+  marker.setAttribute("clip-path", `url(#${hole})`);
 
   const underline = el("g", { class: "sk-changed" }, g);
   const text = el("text", { class: "sk-label" }, g);
@@ -395,19 +468,41 @@ function buildNode(layer, node, scene) {
   const [cx, cy] = centre(node);
   const room = node.w * ({ diamond: 0.7, ellipse: 0.85, cloud: 0.8 }[node.shape] ?? 1) - 8;
 
+  // Where the words go, for one label.
+  function place(value) {
+    const lines = value.split("\n");
+    const below = ((lines.length - 1) / 2) * LINE;
+    let [x, y] = [cx, cy];
+    if (node.shape === "cylinder") y += rim(node.h) / 2;
+    if (node.shape === "person") y = node.y + (head + node.h) / 2 + 2;
+    if (node.shape === "icon") y = node.y + node.h - (lines.length * LINE) / 2;
+    if (node.shape === "frame") [x, y] = [node.x + 12, node.y + 18 + below];
+    const width = Math.min(room, Math.max(...lines.map(textWidth)));
+    const left = node.shape === "frame" ? x : x - width / 2;
+    const top = y - below - LINE / 2;
+    return { lines, below, x, y, left, top, width, height: lines.length * LINE };
+  }
+
+  // Edges also stop short of the words, whichever label the node has. An icon and its
+  // words are one silhouette, so no edge slips in between them.
+  const words = labels
+    .filter((label) => label)
+    .map(place)
+    .map((p) => box(p.left, p.top, p.width, p.height));
+  let outline = drawing && [...drawing, ...words];
+  if (node.shape === "icon") outline = [hull([...drawing, ...words].flat())];
+
   return {
     g,
     marker,
     text,
     underline,
+    outline,
     setLabel(value) {
-      const lines = value.split("\n");
-      const below = ((lines.length - 1) / 2) * LINE;
-      let [x, y] = [cx, cy];
-      if (node.shape === "cylinder") y += rim(node.h) / 2;
-      if (node.shape === "person") y = node.y + (head + node.h) / 2 + 2;
-      if (node.shape === "icon") y = node.y + node.h - (lines.length * LINE) / 2;
-      if (node.shape === "frame") [x, y] = [node.x + 12, node.y + 18 + below];
+      const { lines, below, x, y, left: from, top, width: wide, height } = place(value);
+      const around = `M${node.x - 20} ${node.y - 20}h${node.w + 40}v${node.h + 40}h${-node.w - 40}Z`;
+      const words = value ? `M${from - 4} ${top}h${wide + 8}v${height}h${-wide - 8}Z` : "";
+      cut.setAttribute("d", around + words);
       writeText(text, value, x, y, LINE, room);
       const width = Math.min(room, textWidth(lines.at(-1)));
       const left = node.shape === "frame" ? x : x - width / 2;
@@ -531,7 +626,7 @@ export async function mountScene(element, scene) {
     ...frames.map((n) => [n.id, buildNode(frameLayer, n, scene)]),
     ...solids.map((n) => [n.id, buildNode(nodeLayer, n, scene)]),
   ]);
-  const curves = edges.map((e) => clip(e, nodes));
+  const curves = edges.map((e) => clip(e, nodes, nodeViews));
   const edgeViews = Object.fromEntries(
     edges.map((e, i) => [e.id, buildEdge(edgeLayer, labelLayer, e, curves[i])]),
   );

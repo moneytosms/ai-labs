@@ -1,0 +1,24 @@
+[[finding]]
+file = "sync_orders.py"
+line = 49
+why = "SQL built from the supplier's text. See the reason in the check output."
+
+[[finding]]
+file = "sync_orders.py"
+line = 59
+why = "Local time compared with UTC time. See the reason in the check output."
+
+[[finding]]
+file = "sync_orders.py"
+line = 66
+why = "Check, then insert, is not atomic. See the reason in the check output."
+
+[[finding]]
+file = "sync_orders.py"
+line = 42
+why = "Pages by timestamp, so ties are skipped. See the reason in the check output."
+
+[[finding]]
+file = "sync_orders.py"
+line = 90
+why = "A failed order is skipped forever. See the reason in the check output."

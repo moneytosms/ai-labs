@@ -1,0 +1,126 @@
+title = "If you can't measure it, you can't change it safely"
+summary = "A small eval set, honest graders and a baseline catch the change that breaks refunds."
+minutes = 60
+objectives = [
+    "Build an eval that fails when any category gets worse",
+    "Fix graders that report a better score than the model deserves",
+    "Judge whether a score difference is signal or noise",
+]
+needs = ["ai-engineering/01-llm-call"]
+sources = [
+    "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "https://arxiv.org/abs/2306.05685",
+]
+
+[[term]]
+name = "eval"
+meaning = "A repeatable exam for your assistant: the same questions, marked the same way, after every change."
+
+[[term]]
+name = "case"
+meaning = "One exam question, with what a good answer must contain."
+
+[[term]]
+name = "grader"
+meaning = "Whatever marks an answer pass or fail. It can be a few lines of code or another model."
+
+[[term]]
+name = "baseline"
+meaning = "The marks of the version you use today, kept so a new version has something to beat."
+
+[[term]]
+name = "regression"
+meaning = "Something that used to work and now works worse."
+
+[[term]]
+name = "judge"
+meaning = "A second model asked to mark the first one's answer, like a colleague checking your work."
+
+[[quiz]]
+id = "average-hides"
+prompt = "A new prompt raises the overall score from 80% to 85%. Refund cases fell from 90% to 60%. What should the eval do?"
+options = [
+    "Pass, because the total went up",
+    "Fail and name refunds",
+    "Remove the refund cases as outliers",
+]
+answer = 1
+why = "An average lets a large gain in one category pay for a serious loss in another. Compare each category with its own baseline."
+
+[[quiz]]
+id = "which-grader"
+prompt = "The answer must contain the correct refund amount. Which grader comes first?"
+options = [
+    "A model judge asked whether the answer is good",
+    "Code that reads the number and compares it",
+    "A person reading every answer on every change",
+]
+answer = 1
+why = "When code can decide, it is cheaper, repeatable and easy to debug. Keep model judges for what code cannot express, such as tone."
+
+[[quiz]]
+id = "small-sample"
+prompt = "A category has 5 cases. It was 5 of 5 and is now 4 of 5. What do you know?"
+options = [
+    "The new version is exactly 20% worse",
+    "One case changed: read it and rerun before concluding anything",
+    "Nothing changed, one case is always noise",
+]
+answer = 1
+why = "With 5 cases one flip moves the score 20 points, and models vary between runs. It may be a real bug or chance, and only the case itself and repeated runs can tell you."
+
+[[quiz]]
+id = "trust-judge"
+prompt = "How do you find out whether a model grader can be trusted?"
+options = [
+    "Ask the judge how confident it is",
+    "Label a sample by hand and compare its verdicts with yours",
+    "Use a bigger model and assume it is right",
+]
+answer = 1
+why = "A judge is a model with its own errors and biases. Agreement with human labels is the measurement, and the disagreements show what to fix in its instructions."
+
+[[exercise]]
+slug = "first-grader"
+kind = "build"
+title = "Warm-up: your first grader"
+minutes = 6
+hints = [
+    "You need Python's in operator, which asks whether one string is inside another.",
+    "\"Yes\" and \"yes\" are different strings. Lower-case both before comparing.",
+    "return expected.lower() in output.lower()",
+]
+
+[[exercise]]
+slug = "build-score"
+kind = "build"
+title = "Score each category"
+minutes = 12
+hints = [
+    "Start with the worked example in the brief. Make a dict, then loop over the cases, one at a time.",
+    "For each case, make sure its category has {\"passed\": 0, \"total\": 0} (dict.setdefault does that), then add 1 to total before asking for an answer.",
+    "Put answer(case[\"question\"]) and grade(case, output) inside try. Add 1 to passed only if grade returned True. In except Exception, do nothing.",
+]
+
+[[exercise]]
+slug = "build-eval"
+kind = "build"
+title = "Catch the category that got worse"
+minutes = 12
+hints = [
+    "Loop over the categories in baseline, not in current: that is where a missing one shows up.",
+    "A pass rate is passed / total. Collect a name if current does not have it, or its rate there is lower than in baseline.",
+    "worse = []; for name, before in baseline.items(): if name not in current or current[name][\"passed\"] / current[name][\"total\"] < before[\"passed\"] / before[\"total\"]: worse.append(name). Return sorted(worse).",
+]
+
+[[exercise]]
+slug = "debug-grader"
+kind = "debug"
+title = "Fix graders that flatter the model"
+minutes = 20
+hints = [
+    "Run the check and read only the first failing test: its name and message say which function is wrong. Fix one function, run again.",
+    "For each function, find an input where you would disagree with its verdict. Think about: a word inside its own opposite, what happens to a case that raises, which position the new answer is always shown in, and two ways to write one number.",
+    "Look for the three refusal phrases before the plain word. A crash counts in the total as a fail. Call judge twice with the answers swapped and require the same winner both times. Remove the commas from both sides before comparing numbers.",
+]

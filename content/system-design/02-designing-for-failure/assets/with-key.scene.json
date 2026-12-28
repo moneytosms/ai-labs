@@ -1,0 +1,117 @@
+{
+  "title": "With an idempotency key, a retry books once",
+  "width": 880,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "client",
+      "shape": "icon",
+      "x": 20,
+      "y": 160,
+      "w": 170,
+      "h": 120,
+      "label": "Your client",
+      "color": "blue",
+      "icon": "laptop"
+    },
+    {
+      "id": "api",
+      "shape": "icon",
+      "x": 370,
+      "y": 160,
+      "w": 170,
+      "h": 120,
+      "label": "Booking API",
+      "color": "ink",
+      "icon": "api"
+    },
+    {
+      "id": "db",
+      "shape": "icon",
+      "x": 700,
+      "y": 160,
+      "w": 170,
+      "h": 120,
+      "label": "9:00 free",
+      "color": "ink",
+      "icon": "calendar"
+    },
+    {
+      "id": "lost",
+      "shape": "icon",
+      "x": 190,
+      "y": 300,
+      "w": 170,
+      "h": 120,
+      "label": "reply lost",
+      "color": "red",
+      "icon": "lost-letter"
+    },
+    {
+      "id": "key",
+      "shape": "icon",
+      "x": 20,
+      "y": 10,
+      "w": 170,
+      "h": 110,
+      "label": "key K7",
+      "color": "green",
+      "icon": "key"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ask",
+      "from": "client",
+      "to": "api",
+      "label": "book"
+    },
+    {
+      "id": "save",
+      "from": "api",
+      "to": "db",
+      "label": "save"
+    }
+  ],
+  "steps": [
+    {
+      "say": "Make a key once, before the first try. Send it with the booking.",
+      "show": [
+        "key"
+      ],
+      "flow": [
+        "ask",
+        "save"
+      ],
+      "highlight": [
+        "key"
+      ],
+      "label": {
+        "db": "9:00 (K7)"
+      }
+    },
+    {
+      "say": "The API saves the booking with the key. Again the reply is lost.",
+      "show": [
+        "lost"
+      ],
+      "highlight": [
+        "lost"
+      ]
+    },
+    {
+      "say": "The retry sends K7 again. The API finds it, books nothing new, and returns the first answer.",
+      "flow": [
+        "ask"
+      ],
+      "highlight": [
+        "api",
+        "key"
+      ],
+      "label": {
+        "api": "seen K7",
+        "db": "once (K7)"
+      }
+    }
+  ]
+}

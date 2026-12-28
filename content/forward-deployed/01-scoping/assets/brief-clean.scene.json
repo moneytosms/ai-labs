@@ -1,0 +1,55 @@
+{
+  "title": "From a messy export to tidy tickets",
+  "width": 800,
+  "height": 200,
+  "nodes": [
+    {
+      "id": "raw",
+      "shape": "icon",
+      "icon": "spreadsheet",
+      "x": 20,
+      "y": 40,
+      "w": 170,
+      "h": 120,
+      "label": "tickets.csv",
+      "color": "red"
+    },
+    {
+      "id": "clean",
+      "shape": "icon",
+      "icon": "funnel",
+      "x": 310,
+      "y": 40,
+      "w": 170,
+      "h": 120,
+      "label": "clean",
+      "color": "blue"
+    },
+    {
+      "id": "out",
+      "shape": "icon",
+      "icon": "checklist",
+      "x": 620,
+      "y": 40,
+      "w": 160,
+      "h": 120,
+      "label": "tidy list",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "raw",
+      "to": "clean",
+      "label": "messy"
+    },
+    {
+      "id": "b",
+      "from": "clean",
+      "to": "out",
+      "label": "59 tickets"
+    }
+  ],
+  "caption": "Lines go in with repeats, spelling variants and blanks. One tidy ticket per id comes out."
+}

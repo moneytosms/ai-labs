@@ -1,0 +1,72 @@
+{
+  "title": "Private data, untrusted content and a way out",
+  "width": 800,
+  "height": 440,
+  "nodes": [
+    {
+      "id": "data",
+      "shape": "icon",
+      "icon": "database",
+      "x": 40,
+      "y": 30,
+      "w": 160,
+      "h": 120,
+      "label": "Private data",
+      "color": "blue"
+    },
+    {
+      "id": "text",
+      "shape": "icon",
+      "icon": "poisoned-page",
+      "x": 600,
+      "y": 30,
+      "w": 160,
+      "h": 120,
+      "label": "Hostile text",
+      "color": "red"
+    },
+    {
+      "id": "out",
+      "shape": "icon",
+      "icon": "cable",
+      "x": 320,
+      "y": 300,
+      "w": 160,
+      "h": 120,
+      "label": "Way out",
+      "color": "orange"
+    },
+    {
+      "id": "bot",
+      "shape": "icon",
+      "icon": "robot",
+      "x": 320,
+      "y": 120,
+      "w": 160,
+      "h": 120,
+      "label": "Agent",
+      "color": "ink"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "data",
+      "to": "bot",
+      "label": "reads"
+    },
+    {
+      "id": "b",
+      "from": "text",
+      "to": "bot",
+      "label": "steers"
+    },
+    {
+      "id": "c",
+      "from": "bot",
+      "to": "out",
+      "label": "sends"
+    }
+  ],
+  "caption": "With all three, injected text can fetch your data and send it away. Remove any one and the theft path breaks."
+}

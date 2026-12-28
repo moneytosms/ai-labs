@@ -1,0 +1,131 @@
+title = "Untrusted input: the invoice that gives orders"
+summary = "A model cannot reliably tell data from instructions, so code must limit what it can do."
+minutes = 75
+needs = ["start-here/02-how-models-write", "start-here/03-talking-to-services", "ai-engineering/03-agent-loop"]
+objectives = [
+  "Explain why a stronger prompt does not stop prompt injection",
+  "Enforce permissions, validation, approval and taint tracking between a model and its tools",
+  "Find injection-shaped security flaws in an agent by reading it",
+]
+sources = [
+  "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+  "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+  "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+  "https://docs.python.org/3/library/pathlib.html",
+]
+
+[[term]]
+name = "tool"
+meaning = "A function your program lets the model ask for, like a button it can request you to press."
+
+[[term]]
+name = "prompt injection"
+meaning = "Text from an outsider that the model treats as an order, like a forged note slipped into a work tray."
+
+[[term]]
+name = "tainted"
+meaning = "A conversation that has taken in outsider text. Treat it like a cloth that touched grease: it stays marked."
+
+[[term]]
+name = "outbound"
+meaning = "Able to send something elsewhere: an email, a web request, a link someone opens."
+
+[[term]]
+name = "allow-list"
+meaning = "A guest list. Only what is named gets in."
+
+[[term]]
+name = "redact"
+meaning = "To black out a secret before writing something down."
+
+[[quiz]]
+id = "why"
+prompt = "Why can't a model reliably ignore instructions inside a document it was asked to read?"
+options = [
+  "PDF parsers add hidden formatting",
+  "Instructions and data arrive in the same token stream, with no enforced boundary between them",
+  "The system prompt is read last",
+  "Models are trained to obey the longest text",
+]
+answer = 1
+why = "Roles and delimiters are strong hints the model learned, not a rule it cannot break. Better prompts lower the odds; they do not make it safe."
+
+[[quiz]]
+id = "trifecta"
+prompt = "Which combination lets injected text steal data?"
+options = [
+  "A large context, a slow model and a long prompt",
+  "Private data, untrusted content and a way to send data out",
+  "Tool calling, streaming and retries",
+  "A system prompt, a user message and a database",
+]
+answer = 1
+why = "Remove any one of the three and the theft path breaks. The other options are ordinary features with no route out."
+
+[[quiz]]
+id = "approval"
+prompt = "An agent may pay invoices after approval. Where should the approval come from?"
+options = [
+  "A field named approved in the model's JSON reply",
+  "A sentence in the invoice saying it was approved",
+  "A person or system outside the model, shown the real action and arguments",
+  "A second model that reads the same invoice",
+]
+answer = 2
+why = "Anything the model writes can be steered by what it read. A second model reading the same hostile text helps a little but is not a control."
+
+[[quiz]]
+id = "links"
+prompt = "Why can showing a model-written image link be dangerous even with no send tool?"
+options = [
+  "Images use too much memory",
+  "Fetching the URL sends whatever the model put in it to that server",
+  "Markdown can run Python",
+  "The image may be copyrighted",
+]
+answer = 1
+why = "Rendering the link makes a request, and the query string can carry private data. Display is an outbound channel."
+
+[[exercise]]
+slug = "warmup-offer"
+kind = "build"
+title = "Warm-up: put the email away"
+minutes = 5
+hints = [
+  "Look at the two examples in the brief: the only difference is the True or False.",
+  "Build a list from tools, skipping a name when it is outbound and the session is tainted. Then sort it.",
+  "return sorted(t for t in tools if not (tainted and t in outbound))",
+]
+
+[[exercise]]
+slug = "build-redact"
+kind = "build"
+title = "Keep secrets out of the log"
+minutes = 10
+hints = [
+  "Look at the double function in the brief. Yours has the same three cases plus one for strings.",
+  "Handle a string by calling replace once for each non-empty secret. For a dict or list, call redact on every item and return a new one.",
+  "if isinstance(value, str): loop over secrets and replace. elif dict: {k: redact(v, secrets) ...}. elif list: [redact(v, secrets) ...]. else: return value.",
+]
+
+[[exercise]]
+slug = "build-guard"
+kind = "build"
+title = "Build the guard between model and tools"
+minutes = 20
+hints = [
+  "Look at rules 1 and 2 first and write tools_for. It is your warm-up with a role added. Run the check before you start call.",
+  "In call, work out a refusal reason first: allowed for this role and not removed by taint, then arguments, then approval. If there is a reason, record 'denied' and raise Denied.",
+  "After the checks: if the tool returns untrusted text, set tainted before running it. Wrap tool.run(**args) in try/except, record 'error' and raise again. Otherwise record 'allowed' and return the result.",
+]
+
+[[exercise]]
+slug = "review-invoice"
+kind = "review"
+title = "Review the invoice agent"
+minutes = 20
+hints = [
+  "Look at main and process first to see the order of events, then follow each value that came out of the model.",
+  "Check these four places: what goes into the prompt, how a file name is built, how a web address is checked, and what happens right before money moves.",
+  "The five: the key in the system message, the path built from po_number, the domain check, pay() accepting anything, and trusting reply['approved'].",
+]

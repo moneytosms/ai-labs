@@ -1,0 +1,42 @@
+{
+  "title": "Who you interviewed and who else matters",
+  "width": 800,
+  "height": 250,
+  "nodes": [
+    {
+      "id": "dana",
+      "shape": "icon",
+      "icon": "manager",
+      "x": 40,
+      "y": 60,
+      "w": 180,
+      "h": 120,
+      "label": "Dana: ops",
+      "color": "blue"
+    },
+    {
+      "id": "kim",
+      "shape": "icon",
+      "icon": "clerk",
+      "x": 310,
+      "y": 60,
+      "w": 180,
+      "h": 120,
+      "label": "Kim: desk",
+      "color": "teal"
+    },
+    {
+      "id": "marta",
+      "shape": "icon",
+      "icon": "manager",
+      "x": 580,
+      "y": 60,
+      "w": 180,
+      "h": 120,
+      "label": "Marta: owner",
+      "color": "ink"
+    }
+  ],
+  "edges": [],
+  "caption": "Dana runs operations for all shops and Kim works one front desk. Marta owns the company and was not in the room."
+}

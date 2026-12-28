@@ -1,0 +1,82 @@
+{
+  "title": "What surrounds the client you are fixing",
+  "caption": "Every post goes through the Client, which asks the Breaker first. Tests play the server and the clock.",
+  "width": 860,
+  "height": 430,
+  "nodes": [
+    {
+      "id": "app",
+      "shape": "icon",
+      "x": 20,
+      "y": 70,
+      "w": 140,
+      "h": 110,
+      "label": "Your app",
+      "color": "blue",
+      "icon": "laptop"
+    },
+    {
+      "id": "c",
+      "shape": "frame",
+      "x": 290,
+      "y": 20,
+      "w": 220,
+      "h": 390,
+      "label": "client.py",
+      "color": "ink"
+    },
+    {
+      "id": "cl",
+      "shape": "icon",
+      "x": 335,
+      "y": 70,
+      "w": 130,
+      "h": 120,
+      "label": "Client",
+      "color": "orange",
+      "icon": "gear"
+    },
+    {
+      "id": "br",
+      "shape": "icon",
+      "x": 335,
+      "y": 280,
+      "w": 130,
+      "h": 120,
+      "label": "Breaker",
+      "color": "teal",
+      "icon": "breaker-closed"
+    },
+    {
+      "id": "srv",
+      "shape": "icon",
+      "x": 690,
+      "y": 70,
+      "w": 150,
+      "h": 110,
+      "label": "Fake server",
+      "color": "ink",
+      "icon": "server"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "app",
+      "to": "cl",
+      "label": "post"
+    },
+    {
+      "id": "b",
+      "from": "cl",
+      "to": "br",
+      "label": "may I?"
+    },
+    {
+      "id": "d",
+      "from": "cl",
+      "to": "srv",
+      "label": "HTTP"
+    }
+  ]
+}
