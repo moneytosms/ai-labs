@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% macro station(s) %}
+<a class="station{% if s.done %} done{% endif %}" href="/lesson/{{ s.id }}" aria-label="{{ s.title }}{% if s.done %}, passed{% endif %}{% if s.here %}, you are here{% endif %}">
+  {% if s.here %}<circle class="halo" cx="{{ s.x }}" cy="{{ s.y }}" r="23"/>{% endif %}
+  <circle class="dot" cx="{{ s.x }}" cy="{{ s.y }}" r="14"/>
+  {% if s.done %}<path class="tick" d="M{{ s.x - 7 }} {{ s.y }}l5 5 9-10"/>{% endif %}
+  {{ caller() }}
+</a>
+{% endmacro %}
+
+{% block main %}
+<div class="map-page">
+  <h1>Map</h1>
+  <p class="summary">
+    {% if map.next %}Next: <a href="/exercise/{{ map.next.id }}">{{ map.next.title }}</a> ({{ map.next.minutes }} min)
+    {% elif map.wide %}Every exercise is passed.
+    {% else %}No lessons yet.{% endif %}
+  </p>
+  <p class="summary">
+    <span>Streak: <strong>{{ streak }}</strong> {{ "day" if streak == 1 else "days" }}</span>
+    <span>{% if due %}<a href="/review">{{ due }} {{ "question" if due == 1 else "questions" }} due</a>{% else %}No questions due{% endif %}</span>
+  </p>
+
+  <svg class="map wide" viewBox="0 0 1200 {{ map.wide_height }}" role="group" aria-label="Course map">
+    {% for t in map.wide %}
+    <g class="line-{{ t.color }}">
+      <path class="track" d="M250 {{ t.y }}H{{ t.end }}"/>
+      <rect class="terminus" x="236" y="{{ t.y - 18 }}" width="14" height="36"/>
+      <text class="track-name" x="0" y="{{ t.y + 7 }}">{% for part in t.name %}<tspan x="0" {% if not loop.first %}dy="26"{% endif %}>{{ part }}</tspan>{% endfor %}</text>
+      {% for s in t.stations %}
+      {% call station(s) %}
+        {% if s.here %}<rect class="here-box" x="{{ s.x - 62 }}" y="{{ s.y - 54 }}" width="124" height="26"/><text class="here" x="{{ s.x }}" y="{{ s.y - 36 }}">You are here</text>{% endif %}
+        <text class="label" x="{{ s.x }}" y="{{ s.y + 46 }}">{% for part in s.label %}<tspan x="{{ s.x }}" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}{% if s.done %}<tspan class="passed" x="{{ s.x }}" dy="21">Passed</tspan>{% endif %}</text>
+      {% endcall %}
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </svg>
+
+  <svg class="map narrow" viewBox="0 0 360 {{ map.narrow_height }}" role="group" aria-label="Course map">
+    {% for t in map.narrow %}
+    <g class="line-{{ t.color }}">
+      <text class="track-name" x="0" y="{{ t.title_y }}">{{ t.title }}</text>
+      <path class="track" d="M24 {{ t.title_y + 16 }}V{{ t.end }}"/>
+      <rect class="terminus" x="6" y="{{ t.title_y + 12 }}" width="36" height="12"/>
+      {% for s in t.stations %}
+      {% call station(s) %}
+        {% if s.here %}<rect class="here-box" x="56" y="{{ s.y - 36 }}" width="124" height="24"/><text class="here" x="118" y="{{ s.y - 19 }}">You are here</text>{% endif %}
+        <text class="label" x="58" y="{{ s.y + 6 }}">{% for part in s.label %}<tspan x="58" {% if not loop.first %}dy="21"{% endif %}>{{ part }}</tspan>{% endfor %}{% if s.done %}<tspan class="passed" x="58" dy="21">Passed</tspan>{% endif %}</text>
+      {% endcall %}
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </svg>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% macro card(stop, color) -%}
+<section class="card line-{{ color }}" id="ex-{{ stop.slug }}" data-exercise="{{ stop.id }}" aria-label="Exercise: {{ stop.title }}">
+<p class="meta"><span class="kind">{{ stop.kind|capitalize }}</span> <span>{{ stop.minutes }} min</span> <span class="state" data-state="{{ stop.state }}">{{ stop.state }}</span></p>
+<p class="card-title">{{ stop.title }}</p>
+<p class="actions"><a class="button primary" href="/exercise/{{ stop.id }}">Open</a> <button type="button" data-check>Check</button></p>
+<div class="result" role="status"></div>
+</section>
+{%- endmacro %}
+
+{% macro side(line, lesson, here) %}
+<nav class="side line-{{ line.color }}" aria-label="This line">
+  <p class="side-track">{{ line.track }}</p>
+  <p class="side-lesson"><a href="/lesson/{{ lesson.id }}">{{ lesson.title }}</a></p>
+  <ol class="stops">
+    {% for stop in line.stops %}
+    <li class="stop" data-state="{{ stop.state }}" data-stop="{{ stop.id }}">
+      <a href="{% if here == 'lesson' %}#ex-{{ stop.slug }}{% else %}/exercise/{{ stop.id }}{% endif %}" {% if stop.current %}aria-current="page"{% endif %}>{{ stop.title }}</a>
+      <span class="stop-state">{{ stop.state }}{% if stop.current %}, you are here{% endif %}</span>
+    </li>
+    {% endfor %}
+    {% if lesson.quiz %}<li class="stop end"><a href="{% if here != 'lesson' %}/lesson/{{ lesson.id }}{% endif %}#quiz">Quiz</a></li>{% endif %}
+  </ol>
+</nav>
+{% endmacro %}
+
+{% macro quiz(questions) %}
+{% for q in questions %}
+<form class="question" data-question="{{ q.id }}">
+  <fieldset>
+    <legend>{{ q.prompt|markdown }}</legend>
+    {% for option in q.options %}
+    <label><input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}" required> <span>{{ option }}</span> <em class="mark"></em></label>
+    {% endfor %}
+  </fieldset>
+  <button>Answer</button>
+  <div class="result" role="status"></div>
+</form>
+{% endfor %}
+{% endmacro %}
