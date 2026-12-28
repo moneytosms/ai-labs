@@ -79,6 +79,23 @@ function draw() {
       if (isDone) completed += 1;
       else if (!firstUndone) firstUndone = card;
     }
+    const marker = $(".marker-note");
+    if (marker) {
+      if (!firstUndone) {
+        marker.hidden = true;
+      } else {
+        marker.hidden = false;
+        const foot = $(".row-foot", firstUndone);
+        if (foot) {
+          const badge = $(".badge.done", foot);
+          if (badge) foot.insertBefore(marker, badge);
+          else foot.append(marker);
+        }
+        const label = completed ? "You are here" : "Start here";
+        const textNode = [...marker.childNodes].find((n) => n.nodeType === 3);
+        if (textNode) textNode.textContent = label;
+      }
+    }
     const progressText = $("[data-progress]");
     const start = $("[data-start]");
     if (completed) {

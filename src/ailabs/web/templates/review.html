@@ -10,7 +10,7 @@
   <header class="page-head">
     <h1>{{ "Review"|brush(0) }}</h1>
     {% if questions %}
-    <p class="lead"><strong class="count">{{ questions|length }}</strong> {{ "question" if questions|length == 1 else "questions" }} due now. Answer them here; each one is checked as you go.</p>
+    <p class="lead"><strong class="count">{{ questions|length }}</strong> {% if questions|length == 1 %}question due now. Answer it here; it is checked as you go.{% else %}questions due now. Answer them here; each one is checked as you go.{% endif %}</p>
     {% else %}
     <p class="lead">Questions you have answered come back here on a schedule.</p>
     {% endif %}

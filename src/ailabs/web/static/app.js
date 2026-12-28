@@ -169,24 +169,35 @@ for (const form of $$("form[data-question]")) {
 /* Setup. */
 const setup = $("#setup");
 if (setup) {
+  const sourceError = $("#source-error", setup);
+  const pathBox = $(".result", setup);
   setup.addEventListener("change", () => {
     $("#source-row").hidden = new FormData(setup).get("mode") === "new";
+    if (sourceError) sourceError.replaceChildren();
+    pathBox.replaceChildren();
   });
   setup.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(setup);
-    const source = data.get("mode") === "existing" ? data.get("source") : "";
-    const box = $(".result", setup);
-    if (data.get("mode") === "existing" && !source.trim()) {
-      say(box, el("p", { className: "verdict fail" }, "Enter the repo URL or path."));
+    const existing = data.get("mode") === "existing";
+    const source = existing ? data.get("source") : "";
+    if (sourceError) sourceError.replaceChildren();
+    pathBox.replaceChildren();
+    if (existing && !source.trim()) {
+      say(sourceError || pathBox, el("p", { className: "verdict fail" }, "Enter the repo URL or path."));
+      $("#source", setup)?.focus();
       return;
     }
-    say(box, "Setting up…");
+    say(pathBox, "Setting up…");
     try {
       await api("/api/setup", { source, path: data.get("path") });
       location.href = "/";
     } catch (error) {
-      say(box, el("p", { className: "verdict fail" }, error.message));
+      const target = existing && sourceError && /repo|clone|url|source|fetch/i.test(error.message)
+        ? sourceError
+        : pathBox;
+      if (target !== pathBox) pathBox.replaceChildren();
+      say(target, el("p", { className: "verdict fail" }, error.message));
     }
   });
 }
