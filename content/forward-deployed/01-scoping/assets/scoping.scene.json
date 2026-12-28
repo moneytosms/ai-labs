@@ -1,0 +1,192 @@
+{
+  "title": "How a vague wish shrinks to one tested slice",
+  "width": 800,
+  "height": 520,
+  "nodes": [
+    {
+      "id": "wish",
+      "shape": "note",
+      "x": 30,
+      "y": 40,
+      "w": 180,
+      "h": 90,
+      "label": "\"We want AI\nfor the desk\"",
+      "color": "orange"
+    },
+    {
+      "id": "desk",
+      "shape": "box",
+      "x": 310,
+      "y": 45,
+      "w": 160,
+      "h": 80,
+      "label": "Front desk",
+      "color": "blue"
+    },
+    {
+      "id": "tally",
+      "shape": "cylinder",
+      "x": 590,
+      "y": 35,
+      "w": 180,
+      "h": 100,
+      "label": "Tally",
+      "color": "ink"
+    },
+    {
+      "id": "slice",
+      "shape": "box",
+      "x": 590,
+      "y": 260,
+      "w": 180,
+      "h": 80,
+      "label": "All the desk\nwork",
+      "color": "blue"
+    },
+    {
+      "id": "test",
+      "shape": "diamond",
+      "x": 280,
+      "y": 230,
+      "w": 220,
+      "h": 140,
+      "label": "Screen\ncorrect?",
+      "color": "ink"
+    },
+    {
+      "id": "fix",
+      "shape": "note",
+      "x": 30,
+      "y": 260,
+      "w": 180,
+      "h": 80,
+      "label": "Fix the\nworkflow",
+      "color": "red"
+    },
+    {
+      "id": "build",
+      "shape": "box",
+      "x": 310,
+      "y": 440,
+      "w": 160,
+      "h": 60,
+      "label": "Build",
+      "color": "green"
+    }
+  ],
+  "edges": [
+    {
+      "id": "watch",
+      "from": "wish",
+      "to": "desk",
+      "label": "watch"
+    },
+    {
+      "id": "count",
+      "from": "desk",
+      "to": "tally",
+      "label": "count"
+    },
+    {
+      "id": "rank",
+      "from": "tally",
+      "to": "slice",
+      "label": "rank by minutes"
+    },
+    {
+      "id": "check",
+      "from": "slice",
+      "to": "test",
+      "label": "test first"
+    },
+    {
+      "id": "no",
+      "from": "test",
+      "to": "fix",
+      "label": "no"
+    },
+    {
+      "id": "yes",
+      "from": "test",
+      "to": "build",
+      "label": "yes"
+    }
+  ],
+  "steps": [
+    {
+      "say": "Spoke asks for AI at the front desk. Nothing here can be built or measured yet.",
+      "highlight": [
+        "wish"
+      ]
+    },
+    {
+      "say": "Watch the desk work before proposing anything.",
+      "show": [
+        "watch"
+      ],
+      "flow": [
+        "watch"
+      ]
+    },
+    {
+      "say": "Count every contact and its minutes. That is your baseline.",
+      "show": [
+        "count"
+      ],
+      "flow": [
+        "count"
+      ],
+      "label": {
+        "tally": "Tally:\nminutes"
+      }
+    },
+    {
+      "say": "Rank by minutes and keep one slice: repair status questions.",
+      "show": [
+        "rank"
+      ],
+      "flow": [
+        "rank"
+      ],
+      "label": {
+        "slice": "Status\nquestions"
+      }
+    },
+    {
+      "say": "Test the riskiest assumption cheaply: does the screen match the bikes on the rack?",
+      "show": [
+        "check"
+      ],
+      "flow": [
+        "check"
+      ],
+      "highlight": [
+        "test"
+      ]
+    },
+    {
+      "say": "If it does not, the answer is a workflow fix, not a model.",
+      "show": [
+        "no"
+      ],
+      "flow": [
+        "no"
+      ],
+      "highlight": [
+        "fix"
+      ]
+    },
+    {
+      "say": "Build only once the screen can be trusted.",
+      "show": [
+        "yes"
+      ],
+      "flow": [
+        "yes"
+      ],
+      "highlight": [
+        "build"
+      ]
+    }
+  ]
+}

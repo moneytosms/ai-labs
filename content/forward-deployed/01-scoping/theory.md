@@ -4,7 +4,7 @@ Spoke's operations lead opens the call with: "We want AI for the front desk."
 
 That is a wish. There is no user, task or number in it. You cannot build it, and worse, you cannot tell whether you succeeded. Your first job is to turn it into something that can be true or false.
 
-![From wish to build: watch, find the costly step, slice, baseline, test, build](assets/scoping.svg)
+[[scene: scoping]]
 
 ## Watch the work
 

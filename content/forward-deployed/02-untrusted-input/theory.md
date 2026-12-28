@@ -28,7 +28,7 @@ These controls live in code, where no sentence in a PDF can argue with them.
 - **Human approval** for actions you cannot undo, such as payments or deletes. Show the real action and arguments. The answer must come from outside the model.
 - **No secrets in context.** An API key in the prompt can be repeated to anyone. Code holds keys and attaches them to requests itself.
 
-![Model proposes, a guard in code checks, only then does a tool run](assets/guard.svg)
+[[scene: guard]]
 
 ## Three things that must not meet
 
